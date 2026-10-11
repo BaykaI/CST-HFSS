@@ -1,0 +1,24 @@
+{
+    "parameter sweep": {
+        "options": {
+            "restore parameter values after run": "false",
+            "simulation type": "Active Solver",
+            "skip existing combinations": "true"
+        },
+        "sequences": {
+            "Sequence 1": [
+                {
+                    "from": "288.87",
+                    "samples": "5",
+                    "to": "300.87",
+                    "type": "linear",
+                    "varname": "h"
+                },
+                {
+                    "index": 1
+                }
+            ]
+        },
+        "version": 1
+    }
+}

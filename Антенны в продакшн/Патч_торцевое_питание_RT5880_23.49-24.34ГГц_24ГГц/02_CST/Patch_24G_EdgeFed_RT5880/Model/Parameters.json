@@ -1,0 +1,98 @@
+{
+    "parameters": [
+        {
+            "expr": "20",
+            "name": "y",
+            "value": "20"
+        },
+        {
+            "expr": "20",
+            "name": "x",
+            "value": "20"
+        },
+        {
+            "expr": "5.7",
+            "name": "w",
+            "value": "5.7"
+        },
+        {
+            "expr": "3*qw/3.14",
+            "name": "r",
+            "value": "2.77070063694267"
+        },
+        {
+            "expr": "2.9",
+            "name": "qw",
+            "value": "2.9"
+        },
+        {
+            "expr": "3.9",
+            "name": "l",
+            "value": "3.9"
+        },
+        {
+            "expr": "0.8",
+            "name": "depth",
+            "value": "0.8"
+        },
+        {
+            "expr": "0.254",
+            "name": "T",
+            "value": "0.254"
+        },
+        {
+            "expr": "10",
+            "name": "Sy",
+            "value": "10"
+        },
+        {
+            "expr": "10",
+            "name": "Sx",
+            "value": "10"
+        },
+        {
+            "descr": "80.93Ohm",
+            "expr": "0.3",
+            "name": "Mw81",
+            "value": "0.3"
+        },
+        {
+            "expr": "0.4",
+            "name": "Mw70",
+            "value": "0.4"
+        },
+        {
+            "descr": "57.23 Ohm",
+            "expr": "0.58",
+            "name": "Mw57",
+            "value": "0.58"
+        },
+        {
+            "descr": "0.7",
+            "expr": "0.7",
+            "name": "Mw50",
+            "value": "0.7"
+        },
+        {
+            "expr": "0.8",
+            "name": "Mw45",
+            "value": "0.8"
+        },
+        {
+            "expr": "1.27",
+            "name": "Mw35",
+            "value": "1.27"
+        },
+        {
+            "expr": "0.035",
+            "name": "MT",
+            "value": "0.035"
+        },
+        {
+            "expr": "2",
+            "name": "L1",
+            "value": "2"
+        }
+    ],
+    "version": 1
+}

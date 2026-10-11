@@ -1,0 +1,17 @@
+{
+    "parameter sweep": {
+        "options": {
+            "restore parameter values after run": "false",
+            "simulation type": "Active Solver",
+            "skip existing combinations": "true"
+        },
+        "sequences": {
+            "Sequence 1": [
+                {
+                    "index": 1
+                }
+            ]
+        },
+        "version": 1
+    }
+}

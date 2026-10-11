@@ -1,0 +1,19 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "h_diel",
+         "type": "float",
+         "value": 1.93
+      },
+      {
+         "name": "h",
+         "type": "float",
+         "value": 0.035
+      }
+   ],
+   "outputVariables": []
+}

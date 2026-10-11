@@ -1,0 +1,114 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "y",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "x",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "w",
+         "type": "float",
+         "value": 5.4
+      },
+      {
+         "name": "qw2",
+         "type": "float",
+         "value": 2.3
+      },
+      {
+         "name": "qw",
+         "type": "float",
+         "value": 2.3
+      },
+      {
+         "name": "p",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "l",
+         "type": "float",
+         "value": 3.93
+      },
+      {
+         "name": "depth",
+         "type": "float",
+         "value": 0.8
+      },
+      {
+         "name": "T",
+         "type": "float",
+         "value": 0.254
+      },
+      {
+         "name": "Sy",
+         "type": "float",
+         "value": 9.2
+      },
+      {
+         "name": "Sx",
+         "type": "float",
+         "value": 10.0
+      },
+      {
+         "name": "Sw",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "Sl",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "Mw81",
+         "type": "float",
+         "value": 0.3
+      },
+      {
+         "name": "Mw70",
+         "type": "float",
+         "value": 0.4
+      },
+      {
+         "name": "Mw57",
+         "type": "float",
+         "value": 0.58
+      },
+      {
+         "name": "Mw50",
+         "type": "float",
+         "value": 0.7
+      },
+      {
+         "name": "Mw45",
+         "type": "float",
+         "value": 0.8
+      },
+      {
+         "name": "Mw35",
+         "type": "float",
+         "value": 1.27
+      },
+      {
+         "name": "MT",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "L1",
+         "type": "float",
+         "value": 2.0
+      }
+   ],
+   "outputVariables": []
+}

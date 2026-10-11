@@ -1,0 +1,681 @@
+{
+    "general": {
+        "version": "2026.1",
+        "date": "2025-10-22",
+        "acis": "35.0.0",
+        "buildnumber": "20251022",
+        "project_type": "MWS",
+        "length": "mm",
+        "frequency": {
+            "unit": "GHz",
+            "minimum": "13",
+            "maximum": "15.6",
+            "minimum_expr": "fmin",
+            "maximum_expr": "fmax"
+        },
+        "time": "ns",
+        "created": "2026.1|35.0.0|20251022"
+    },
+    "history": [
+        {
+            "caption": "units",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Units",
+                ".SetUnit \"Length\", \"mm\"",
+                ".SetUnit \"Frequency\", \"GHz\"",
+                ".SetUnit \"Time\", \"ns\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "material ABS",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Material",
+                ".Reset",
+                ".Name \"ABS\"",
+                ".Folder \"\"",
+                ".FrqType \"all\"",
+                ".Type \"Normal\"",
+                ".Epsilon \"eps\"",
+                ".Mu \"1\"",
+                ".TanD \"tand\"",
+                ".TanDFreq \"14.3\"",
+                ".TanDGiven \"True\"",
+                ".TanDModel \"ConstKappa\"",
+                ".Colour \"0.95\", \"0.93\", \"0.85\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "component",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Component.New \"ant\""
+            ]
+        },
+        {
+            "caption": "brick pr",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"pr\"",
+                ".Component \"ant\"",
+                ".Material \"Vacuum\"",
+                ".Xrange \"-(a/2)\", \"a/2\"",
+                ".Yrange \"-(b/2)\", \"b/2\"",
+                ".Zrange \"-Lc0-Lt-1\", \"-Lc0-Lt\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "cyl pc",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder",
+                ".Reset",
+                ".Name \"pc\"",
+                ".Component \"ant\"",
+                ".Material \"Vacuum\"",
+                ".OuterRadius \"Dw/2\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"z\"",
+                ".Zrange \"-Lc0\", \"-Lc0+1\"",
+                ".Xcenter \"0\"",
+                ".Ycenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick cav",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromPoint \"ant:pr\", \"0\", \"0\", \"-Lc0-Lt\"",
+                "Pick.PickFaceFromPoint \"ant:pc\", \"0\", \"0\", \"-Lc0\""
+            ]
+        },
+        {
+            "caption": "loft cav",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Loft",
+                ".Reset",
+                ".Name \"cav\"",
+                ".Component \"ant\"",
+                ".Material \"Vacuum\"",
+                ".Tangency \"0.0\"",
+                ".Minimizetwist \"true\"",
+                ".CreateNew",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick diel",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromPoint \"ant:pr\", \"0\", \"0\", \"-Lc0-Lt\"",
+                "Pick.PickFaceFromPoint \"ant:pc\", \"0\", \"0\", \"-Lc0\""
+            ]
+        },
+        {
+            "caption": "loft diel",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Loft",
+                ".Reset",
+                ".Name \"diel\"",
+                ".Component \"ant\"",
+                ".Material \"ABS\"",
+                ".Tangency \"0.0\"",
+                ".Minimizetwist \"true\"",
+                ".CreateNew",
+                "End With"
+            ]
+        },
+        {
+            "caption": "del helpers",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Delete \"ant:pr\"",
+                "Solid.Delete \"ant:pc\""
+            ]
+        },
+        {
+            "caption": "cyl cavc",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder",
+                ".Reset",
+                ".Name \"cavc\"",
+                ".Component \"ant\"",
+                ".Material \"Vacuum\"",
+                ".OuterRadius \"Dw/2\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"z\"",
+                ".Zrange \"-Lc0\", \"0\"",
+                ".Xcenter \"0\"",
+                ".Ycenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "cyl dielc",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder",
+                ".Reset",
+                ".Name \"dielc\"",
+                ".Component \"ant\"",
+                ".Material \"ABS\"",
+                ".OuterRadius \"Dw/2\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"z\"",
+                ".Zrange \"-Lc0\", \"0\"",
+                ".Xcenter \"0\"",
+                ".Ycenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "round add",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Add \"ant:cav\", \"ant:cavc\"",
+                "Solid.Add \"ant:diel\", \"ant:dielc\""
+            ]
+        },
+        {
+            "caption": "cyl body",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder",
+                ".Reset",
+                ".Name \"body\"",
+                ".Component \"ant\"",
+                ".Material \"PEC\"",
+                ".OuterRadius \"Dout/2\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"z\"",
+                ".Zrange \"-Lc0-Lt\", \"-tf\"",
+                ".Xcenter \"0\"",
+                ".Ycenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "cyl flange",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder",
+                ".Reset",
+                ".Name \"flange\"",
+                ".Component \"ant\"",
+                ".Material \"PEC\"",
+                ".OuterRadius \"Df/2\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"z\"",
+                ".Zrange \"-tf\", \"0\"",
+                ".Xcenter \"0\"",
+                ".Ycenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "brick rect",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"rect\"",
+                ".Component \"ant\"",
+                ".Material \"PEC\"",
+                ".Xrange \"-(a/2+tw)\", \"a/2+tw\"",
+                ".Yrange \"-(b/2+tw)\", \"b/2+tw\"",
+                ".Zrange \"-Lc0-Lt-Lr\", \"-Lc0-Lt\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "brick sqf",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"sqf\"",
+                ".Component \"ant\"",
+                ".Material \"PEC\"",
+                ".Xrange \"-(sq/2)\", \"sq/2\"",
+                ".Yrange \"-(sq/2)\", \"sq/2\"",
+                ".Zrange \"-Lc0-Lt-Lr\", \"-Lc0-Lt-Lr+tsq\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "brick cap",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"cap\"",
+                ".Component \"ant\"",
+                ".Material \"PEC\"",
+                ".Xrange \"-(a/2+tw)\", \"a/2+tw\"",
+                ".Yrange \"-(b/2+tw)\", \"b/2+tw\"",
+                ".Zrange \"-Lc0-Lt-Lr-1\", \"-Lc0-Lt-Lr\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "brick rin",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"rin\"",
+                ".Component \"ant\"",
+                ".Material \"Vacuum\"",
+                ".Xrange \"-(a/2)\", \"a/2\"",
+                ".Yrange \"-(b/2)\", \"b/2\"",
+                ".Zrange \"-Lc0-Lt-Lr\", \"-Lc0-Lt\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "metal",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Add \"ant:body\", \"ant:flange\"",
+                "Solid.Add \"ant:body\", \"ant:rect\"",
+                "Solid.Add \"ant:body\", \"ant:sqf\"",
+                "Solid.Add \"ant:body\", \"ant:cap\"",
+                "Solid.Subtract \"ant:body\", \"ant:cav\"",
+                "Solid.Subtract \"ant:body\", \"ant:rin\""
+            ]
+        },
+        {
+            "caption": "cyl keep",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder",
+                ".Reset",
+                ".Name \"keep\"",
+                ".Component \"ant\"",
+                ".Material \"ABS\"",
+                ".OuterRadius \"Dw\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"z\"",
+                ".Zrange \"-Lin\", \"0\"",
+                ".Xcenter \"0\"",
+                ".Ycenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "cyl keep2",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder",
+                ".Reset",
+                ".Name \"keep2\"",
+                ".Component \"ant\"",
+                ".Material \"ABS\"",
+                ".OuterRadius \"Rtr\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"z\"",
+                ".Zrange \"-Lin-Ltr\", \"-Lin\"",
+                ".Xcenter \"0\"",
+                ".Ycenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "keep add",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Add \"ant:keep\", \"ant:keep2\""
+            ]
+        },
+        {
+            "caption": "rod inner",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Intersect \"ant:diel\", \"ant:keep\""
+            ]
+        },
+        {
+            "caption": "cyl rod_p",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder",
+                ".Reset",
+                ".Name \"rod_p\"",
+                ".Component \"ant\"",
+                ".Material \"ABS\"",
+                ".OuterRadius \"Dw/2\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"z\"",
+                ".Zrange \"0\", \"Lp\"",
+                ".Xcenter \"0\"",
+                ".Ycenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "cone rod_c1",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cone",
+                ".Reset",
+                ".Name \"rod_c1\"",
+                ".Component \"ant\"",
+                ".Material \"ABS\"",
+                ".BottomRadius \"Dw/2\"",
+                ".TopRadius \"R1\"",
+                ".Axis \"z\"",
+                ".Zrange \"Lp\", \"Lp+L1\"",
+                ".Xcenter \"0\"",
+                ".Ycenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "cone rod_cone",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cone",
+                ".Reset",
+                ".Name \"rod_cone\"",
+                ".Component \"ant\"",
+                ".Material \"ABS\"",
+                ".BottomRadius \"R1\"",
+                ".TopRadius \"Rt\"",
+                ".Axis \"z\"",
+                ".Zrange \"Lp+L1\", \"Lp+L1+Lc\"",
+                ".Xcenter \"0\"",
+                ".Ycenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "merge rod",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Add \"ant:diel\", \"ant:rod_p\"",
+                "Solid.Add \"ant:diel\", \"ant:rod_c1\"",
+                "Solid.Add \"ant:diel\", \"ant:rod_cone\"",
+                "Solid.Rename \"ant:diel\", \"rod\"",
+                "Solid.Rename \"ant:body\", \"waveguide\""
+            ]
+        },
+        {
+            "caption": "port",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Port",
+                ".Reset",
+                ".PortNumber \"1\"",
+                ".NumberOfModes \"1\"",
+                ".AdjustPolarization \"False\"",
+                ".PolarizationAngle \"0.0\"",
+                ".ReferencePlaneDistance \"0\"",
+                ".Coordinates \"Free\"",
+                ".Orientation \"zmin\"",
+                ".PortOnBound \"False\"",
+                ".ClipPickedPortToBound \"False\"",
+                ".Xrange \"-a/2\", \"a/2\"",
+                ".Yrange \"-b/2\", \"b/2\"",
+                ".Zrange \"-Lc0-Lt-Lr\", \"-Lc0-Lt-Lr\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boundaries",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Boundary",
+                ".Xmin \"expanded open\"",
+                ".Xmax \"expanded open\"",
+                ".Ymin \"expanded open\"",
+                ".Ymax \"expanded open\"",
+                ".Zmin \"expanded open\"",
+                ".Zmax \"expanded open\"",
+                ".Xsymmetry \"magnetic\"",
+                ".Ysymmetry \"electric\"",
+                ".Zsymmetry \"none\"",
+                ".ApplyInAllDirections \"False\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "frequency",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solver.FrequencyRange \"fmin\", \"fmax\""
+            ]
+        },
+        {
+            "caption": "ff 13.9",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=13.9)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"13.9\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "ff 14.1",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=14.1)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"14.1\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "ff 14.3",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=14.3)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"14.3\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "ff 14.5",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=14.5)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"14.5\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "ff 14.7",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=14.7)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"14.7\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "mesh",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Mesh",
+                ".MeshType \"PBA\"",
+                ".SetCreator \"High Frequency\"",
+                "End With",
+                "With MeshSettings",
+                ".SetMeshType \"Hex\"",
+                ".Set \"Version\", 1%",
+                ".Set \"StepsPerWaveNear\", \"25\"",
+                ".Set \"StepsPerWaveFar\", \"25\"",
+                ".Set \"WavelengthRefinementSameAsNear\", \"1\"",
+                ".Set \"StepsPerBoxNear\", \"10\"",
+                ".Set \"StepsPerBoxFar\", \"1\"",
+                ".Set \"RatioLimitGeometry\", \"15\"",
+                ".Set \"EquilibrateOn\", \"1\"",
+                ".Set \"Equilibrate\", \"1.5\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "solver",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "ChangeSolverType \"HF Time Domain\"",
+                "With Solver",
+                ".Method \"Hexahedral\"",
+                ".CalculationType \"TD-S\"",
+                ".StimulationPort \"1\"",
+                ".StimulationMode \"1\"",
+                ".SteadyStateLimit \"-40\"",
+                ".MeshAdaption \"False\"",
+                ".StoreTDResultsInCache \"False\"",
+                ".FullDeembedding \"False\"",
+                "End With"
+            ]
+        }
+    ]
+}

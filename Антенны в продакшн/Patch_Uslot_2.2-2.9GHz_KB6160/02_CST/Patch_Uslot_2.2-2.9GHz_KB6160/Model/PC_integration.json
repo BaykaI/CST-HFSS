@@ -1,0 +1,259 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "h1",
+         "type": "string",
+         "value": "1*1.5"
+      },
+      {
+         "name": "h2",
+         "type": "float",
+         "value": 8.0
+      },
+      {
+         "name": "t",
+         "type": "float",
+         "value": 0.1
+      },
+      {
+         "name": "a",
+         "type": "float",
+         "value": 36.733595560065
+      },
+      {
+         "name": "b",
+         "type": "float",
+         "value": 55.139787200268
+      },
+      {
+         "name": "d1",
+         "type": "float",
+         "value": 3.1641707127711
+      },
+      {
+         "name": "l_port",
+         "type": "string",
+         "value": "4*1.75"
+      },
+      {
+         "name": "h_port",
+         "type": "string",
+         "value": "1.4*1.75"
+      },
+      {
+         "name": "a1",
+         "type": "float",
+         "value": 7.0651888394622
+      },
+      {
+         "name": "b1",
+         "type": "float",
+         "value": 6.4940212974691
+      },
+      {
+         "name": "c1",
+         "type": "float",
+         "value": 6.6649052929553
+      },
+      {
+         "name": "w1",
+         "type": "float",
+         "value": 1.9899550147186
+      },
+      {
+         "name": "h3",
+         "type": "string",
+         "value": "1*1.5"
+      },
+      {
+         "name": "dh",
+         "type": "float",
+         "value": 0.056
+      },
+      {
+         "name": "d_X",
+         "type": "string",
+         "value": "35*1.25*1.75"
+      },
+      {
+         "name": "d_Y",
+         "type": "string",
+         "value": "35*1.25*1.75"
+      },
+      {
+         "name": "f0",
+         "type": "float",
+         "value": 1700000000.0
+      },
+      {
+         "name": "a2",
+         "type": "float",
+         "value": 16.445229997111
+      },
+      {
+         "name": "b2",
+         "type": "float",
+         "value": 18.957532933057
+      },
+      {
+         "name": "c2",
+         "type": "float",
+         "value": 5.285987095954
+      },
+      {
+         "name": "a0",
+         "type": "float",
+         "value": 1.0764888906446
+      },
+      {
+         "name": "coef",
+         "type": "float",
+         "value": 1.05
+      },
+      {
+         "name": "eps",
+         "type": "float",
+         "value": 4.45
+      },
+      {
+         "name": "eps2",
+         "type": "float",
+         "value": 4.45
+      },
+      {
+         "name": "w_T",
+         "type": "float",
+         "value": 1.2837541771554
+      },
+      {
+         "name": "L_T",
+         "type": "float",
+         "value": 13.320023215147
+      },
+      {
+         "name": "t_",
+         "type": "float",
+         "value": 0.1
+      },
+      {
+         "name": "w0",
+         "type": "float",
+         "value": 2.8
+      },
+      {
+         "name": "ang",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "x",
+         "type": "string",
+         "value": "cos(90*pi/180)"
+      },
+      {
+         "name": "w2",
+         "type": "float",
+         "value": 2.6062952959186
+      },
+      {
+         "name": "tand",
+         "type": "float",
+         "value": 0.02
+      },
+      {
+         "name": "tand_f",
+         "type": "float",
+         "value": 2.55
+      },
+      {
+         "name": "sig_cu",
+         "type": "float",
+         "value": 58000000.0
+      },
+      {
+         "name": "p_so",
+         "type": "float",
+         "value": 32.0
+      },
+      {
+         "name": "d_hole",
+         "type": "float",
+         "value": 3.2
+      },
+      {
+         "name": "d_clr",
+         "type": "float",
+         "value": 4.4
+      },
+      {
+         "name": "d_so",
+         "type": "float",
+         "value": 5.5
+      },
+      {
+         "name": "h_head",
+         "type": "float",
+         "value": 2.4
+      },
+      {
+         "name": "eps_ny",
+         "type": "float",
+         "value": 3.5
+      },
+      {
+         "name": "tand_ny",
+         "type": "float",
+         "value": 0.02
+      },
+      {
+         "name": "k_x",
+         "type": "float",
+         "value": 32.0
+      },
+      {
+         "name": "d_key",
+         "type": "float",
+         "value": 1.6
+      },
+      {
+         "name": "d_kclr",
+         "type": "float",
+         "value": 2.8
+      },
+      {
+         "name": "sma_x",
+         "type": "float",
+         "value": 3.4
+      },
+      {
+         "name": "sma_w",
+         "type": "float",
+         "value": 2.2
+      },
+      {
+         "name": "sma_l",
+         "type": "float",
+         "value": 3.25
+      },
+      {
+         "name": "sma_e",
+         "type": "float",
+         "value": 1.5
+      },
+      {
+         "name": "via_d",
+         "type": "float",
+         "value": 0.6
+      },
+      {
+         "name": "via_y",
+         "type": "float",
+         "value": 2.5
+      }
+   ],
+   "outputVariables": []
+}

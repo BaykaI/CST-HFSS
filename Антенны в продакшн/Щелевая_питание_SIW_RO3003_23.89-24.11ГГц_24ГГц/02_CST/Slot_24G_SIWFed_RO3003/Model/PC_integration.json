@@ -1,0 +1,124 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "x",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "width",
+         "type": "float",
+         "value": 5.0
+      },
+      {
+         "name": "wavelength",
+         "type": "string",
+         "value": "3/240*1000"
+      },
+      {
+         "name": "subThick",
+         "type": "float",
+         "value": 0.254
+      },
+      {
+         "name": "slotW",
+         "type": "float",
+         "value": 3.7
+      },
+      {
+         "name": "slotP",
+         "type": "float",
+         "value": -3.2
+      },
+      {
+         "name": "metalThick",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "dia",
+         "type": "float",
+         "value": 0.4
+      },
+      {
+         "name": "d9",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d8",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d7",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d6",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d5",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d4",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d3",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d2",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d15",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d14",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d13",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d12",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d11",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d10",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "d1",
+         "type": "float",
+         "value": 0.5
+      }
+   ],
+   "outputVariables": []
+}

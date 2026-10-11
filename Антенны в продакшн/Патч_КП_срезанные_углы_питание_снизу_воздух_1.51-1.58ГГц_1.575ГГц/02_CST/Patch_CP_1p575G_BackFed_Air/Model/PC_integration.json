@@ -1,0 +1,84 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "x2",
+         "type": "float",
+         "value": 7.0
+      },
+      {
+         "name": "x1",
+         "type": "float",
+         "value": 4.0
+      },
+      {
+         "name": "thick",
+         "type": "float",
+         "value": 3.5
+      },
+      {
+         "name": "sma2",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "sma1",
+         "type": "float",
+         "value": 1.3
+      },
+      {
+         "name": "p",
+         "type": "float",
+         "value": 22.0
+      },
+      {
+         "name": "ground",
+         "type": "float",
+         "value": 150.0
+      },
+      {
+         "name": "fixed",
+         "type": "float",
+         "value": 15.0
+      },
+      {
+         "name": "f",
+         "type": "float",
+         "value": 1.575
+      },
+      {
+         "name": "er",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "dg",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "delta",
+         "type": "float",
+         "value": -5.6
+      },
+      {
+         "name": "d",
+         "type": "float",
+         "value": 1.3
+      },
+      {
+         "name": "cut",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "T",
+         "type": "float",
+         "value": 1.0
+      }
+   ],
+   "outputVariables": []
+}

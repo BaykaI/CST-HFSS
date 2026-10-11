@@ -1,0 +1,195 @@
+{
+    "parameters": [
+        {
+            "expr": "16",
+            "name": "a",
+            "value": "16"
+        },
+        {
+            "expr": "8",
+            "name": "b",
+            "value": "8"
+        },
+        {
+            "expr": "35",
+            "name": "cube",
+            "value": "35"
+        },
+        {
+            "expr": "10",
+            "name": "Lg",
+            "value": "10"
+        },
+        {
+            "expr": "cube/2+Lg",
+            "name": "Lx",
+            "value": "27.5"
+        },
+        {
+            "expr": "cube/2+Lg",
+            "name": "Ly",
+            "value": "27.5"
+        },
+        {
+            "expr": "cube/2+Lg",
+            "name": "Lz",
+            "value": "27.5"
+        },
+        {
+            "expr": "14.3184",
+            "name": "xV",
+            "value": "14.3184"
+        },
+        {
+            "expr": "6.279",
+            "name": "yV",
+            "value": "6.279"
+        },
+        {
+            "expr": "34.4",
+            "name": "zV",
+            "value": "34.4"
+        },
+        {
+            "expr": "4.2679",
+            "name": "xV2",
+            "value": "4.2679"
+        },
+        {
+            "expr": "18.2417",
+            "name": "zV2",
+            "value": "18.2417"
+        },
+        {
+            "expr": "xV",
+            "name": "xV3",
+            "value": "14.3184"
+        },
+        {
+            "expr": "7.3801",
+            "name": "yV3",
+            "value": "7.3801"
+        },
+        {
+            "expr": "9.0792",
+            "name": "zV3",
+            "value": "9.0792"
+        },
+        {
+            "expr": "1.8508",
+            "name": "r1",
+            "value": "1.8508"
+        },
+        {
+            "expr": "3.0601",
+            "name": "h1",
+            "value": "3.0601"
+        },
+        {
+            "expr": "13.3453",
+            "name": "x1",
+            "value": "13.3453"
+        },
+        {
+            "expr": "2.5564",
+            "name": "x2",
+            "value": "2.5564"
+        },
+        {
+            "expr": "6.4109",
+            "name": "z2",
+            "value": "6.4109"
+        },
+        {
+            "expr": "14.276",
+            "name": "h2",
+            "value": "14.276"
+        },
+        {
+            "expr": "1.1379",
+            "name": "hs",
+            "value": "1.1379"
+        },
+        {
+            "expr": "15.5",
+            "name": "xV4",
+            "value": "15.5"
+        },
+        {
+            "expr": "5.3",
+            "name": "yV4",
+            "value": "5.3"
+        },
+        {
+            "expr": "8.6",
+            "name": "zV4",
+            "value": "8.6"
+        },
+        {
+            "expr": "18",
+            "name": "yd",
+            "value": "18"
+        },
+        {
+            "expr": "1",
+            "name": "td",
+            "value": "1"
+        },
+        {
+            "expr": "1",
+            "name": "wd",
+            "value": "1"
+        },
+        {
+            "expr": "3.5751",
+            "name": "ls",
+            "value": "3.5751"
+        },
+        {
+            "expr": "8.195",
+            "name": "xc",
+            "value": "8.195"
+        },
+        {
+            "expr": "0.8",
+            "name": "rc1",
+            "value": "0.8"
+        },
+        {
+            "expr": "1.1",
+            "name": "dh1",
+            "value": "1.1"
+        },
+        {
+            "expr": "0.5",
+            "name": "rc2",
+            "value": "0.5"
+        },
+        {
+            "expr": "0.8",
+            "name": "dh2",
+            "value": "0.8"
+        },
+        {
+            "expr": "13.3",
+            "name": "f_min",
+            "value": "13.3"
+        },
+        {
+            "expr": "15.3",
+            "name": "f_max",
+            "value": "15.3"
+        },
+        {
+            "expr": "(b-yV)/2",
+            "name": "y0",
+            "value": "0.8605"
+        },
+        {
+            "expr": "(b+yV)/2",
+            "name": "y1",
+            "value": "7.1395"
+        }
+    ],
+    "version": 1
+}

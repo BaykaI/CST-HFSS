@@ -1,0 +1,92 @@
+{
+    "parameters": [
+        {
+            "expr": "3.4",
+            "name": "width",
+            "value": "3.4"
+        },
+        {
+            "expr": "2.48",
+            "name": "length",
+            "value": "2.48"
+        },
+        {
+            "expr": "length",
+            "name": "inter",
+            "value": "2.48"
+        },
+        {
+            "expr": "0.34",
+            "name": "insert",
+            "value": "0.34"
+        },
+        {
+            "expr": "Wantenna+0.4",
+            "name": "gap",
+            "value": "0.72"
+        },
+        {
+            "expr": "4",
+            "name": "feed",
+            "value": "4"
+        },
+        {
+            "descr": "0.3",
+            "expr": "0.32",
+            "name": "Wantenna",
+            "value": "0.32"
+        },
+        {
+            "descr": "0.42",
+            "expr": "0.32",
+            "name": "W_50ohm",
+            "value": "0.32"
+        },
+        {
+            "expr": "0.6",
+            "name": "W_35ohm",
+            "value": "0.6"
+        },
+        {
+            "expr": "0.2",
+            "name": "W_100ohm",
+            "value": "0.2"
+        },
+        {
+            "expr": "W1*0.4083",
+            "name": "W3",
+            "value": "1.42905"
+        },
+        {
+            "expr": "W1*0.8628",
+            "name": "W2",
+            "value": "3.0198"
+        },
+        {
+            "expr": "3.5",
+            "name": "W1",
+            "value": "3.5"
+        },
+        {
+            "expr": "feed*2+length*5+inter*4",
+            "name": "S_y",
+            "value": "30.32"
+        },
+        {
+            "expr": "10",
+            "name": "S_x",
+            "value": "10"
+        },
+        {
+            "expr": "0.254",
+            "name": "S_thick",
+            "value": "0.254"
+        },
+        {
+            "expr": "0.035",
+            "name": "M_thick",
+            "value": "0.035"
+        }
+    ],
+    "version": 1
+}

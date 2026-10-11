@@ -1,0 +1,44 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "width",
+         "type": "float",
+         "value": 1.64
+      },
+      {
+         "name": "thick",
+         "type": "float",
+         "value": 8.5
+      },
+      {
+         "name": "slit_width",
+         "type": "float",
+         "value": 14.24
+      },
+      {
+         "name": "period",
+         "type": "float",
+         "value": 22.0
+      },
+      {
+         "name": "gro_width",
+         "type": "float",
+         "value": 18.3
+      },
+      {
+         "name": "deep",
+         "type": "float",
+         "value": 8.0
+      },
+      {
+         "name": "b",
+         "type": "float",
+         "value": 10.0
+      }
+   ],
+   "outputVariables": []
+}

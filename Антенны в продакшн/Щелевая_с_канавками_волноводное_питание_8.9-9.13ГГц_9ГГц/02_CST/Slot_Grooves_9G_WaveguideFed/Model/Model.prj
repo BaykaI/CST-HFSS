@@ -1,0 +1,13 @@
+{
+   "Author": "",
+   "Comment": "",
+   "Last Problem Type": "High Frequency",
+   "Last Solver Type": "HF Time Domain",
+   "Last Solver Type Abb": "t",
+   "Mesh Cells": "530,100",
+   "Mesh Type": "Hexahedral",
+   "Modeler Unique ID": "5:slot_grooves_9g_waveguidefed.cst?f3a37a873b4982a1e19f82d7969c3315?55787:numberofparameters=6:port=1>mode=1>zre=0>zim=0:::base?deep?period?slitwidth?thick?width",
+   "ProjectVersion": "'# MWS Version: Version 2026.1 - Oct 22 2025 - ACIS 35.0.0 -",
+   "Results": "Time Domain: S-Parameter",
+   "Version": "3"
+}

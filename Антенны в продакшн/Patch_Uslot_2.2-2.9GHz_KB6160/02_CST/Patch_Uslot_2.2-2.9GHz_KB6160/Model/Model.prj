@@ -1,0 +1,13 @@
+{
+   "Author": "danzo",
+   "Comment": "",
+   "Last Problem Type": "High Frequency",
+   "Last Solver Type": "HF Time Domain",
+   "Last Solver Type Abb": "t",
+   "Mesh Cells": "649,350",
+   "Mesh Type": "Hexahedral",
+   "Modeler Unique ID": "5:prod.cst?3250fe66ac5b8857237fab344cff2107?188366:numberofparameters=46:port=1>mode=1>zre=0>zim=0:::l_t?a?a0?a1?a2?ang?b?b1?b2?c1?c2?d1?d4?d_t?d_x?d_y?d_clr?d_hole?d_kclr?d_key?d_so?eps?eps2?eps_ny?h1?h2?h3?h_head?k_x?p_so?sig_cu?sma_e?sma_l?sma_w?sma_x?t?t_?tand?tand_f?tand_ny?via_d?via_y?w0?w1?w2?w_t",
+   "ProjectVersion": "'# MWS Version: Version 2026.1 - Oct 22 2025 - ACIS 35.0.0 -",
+   "Results": "Time Domain: S-Parameter",
+   "Version": "3"
+}

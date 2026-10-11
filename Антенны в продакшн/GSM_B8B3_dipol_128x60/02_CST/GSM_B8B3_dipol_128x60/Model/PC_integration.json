@@ -1,0 +1,174 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "sleeve",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "Lb",
+         "type": "float",
+         "value": 128.16327360282983
+      },
+      {
+         "name": "Wb",
+         "type": "float",
+         "value": 60.0
+      },
+      {
+         "name": "t_sub",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "t_cu",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "eps",
+         "type": "float",
+         "value": 4.5
+      },
+      {
+         "name": "tand",
+         "type": "float",
+         "value": 0.022
+      },
+      {
+         "name": "ec",
+         "type": "float",
+         "value": 0.3
+      },
+      {
+         "name": "xf",
+         "type": "float",
+         "value": 60.2365481322035
+      },
+      {
+         "name": "g",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "wcen",
+         "type": "float",
+         "value": 8.0
+      },
+      {
+         "name": "ws",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "Lsl",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "tp",
+         "type": "float",
+         "value": 3.743619622187288
+      },
+      {
+         "name": "hp",
+         "type": "float",
+         "value": 1.9918361058483316
+      },
+      {
+         "name": "L3",
+         "type": "float",
+         "value": 48.13904858855602
+      },
+      {
+         "name": "w3",
+         "type": "float",
+         "value": 2.9545869244499796
+      },
+      {
+         "name": "s3",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "xn",
+         "type": "float",
+         "value": 4.377441158608648
+      },
+      {
+         "name": "wn",
+         "type": "float",
+         "value": 1.567901792194679
+      },
+      {
+         "name": "tn0",
+         "type": "float",
+         "value": 2.508539366413969
+      },
+      {
+         "name": "yn",
+         "type": "float",
+         "value": 4.046195254419668
+      },
+      {
+         "name": "wm",
+         "type": "float",
+         "value": 1.9
+      },
+      {
+         "name": "vr",
+         "type": "float",
+         "value": 0.3
+      },
+      {
+         "name": "Lcab",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "rcab",
+         "type": "float",
+         "value": 1.5
+      },
+      {
+         "name": "sma",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "Lsma",
+         "type": "float",
+         "value": 8.0
+      },
+      {
+         "name": "ffmon",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "fmin",
+         "type": "float",
+         "value": 0.6
+      },
+      {
+         "name": "fmax",
+         "type": "float",
+         "value": 2.4
+      },
+      {
+         "name": "Wc",
+         "type": "float",
+         "value": 60.0
+      },
+      {
+         "name": "ci",
+         "type": "float",
+         "value": 1.0
+      }
+   ],
+   "outputVariables": []
+}

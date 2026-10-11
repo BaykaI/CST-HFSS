@@ -1,0 +1,69 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "width",
+         "type": "float",
+         "value": 4.4
+      },
+      {
+         "name": "length",
+         "type": "float",
+         "value": 3.42
+      },
+      {
+         "name": "insert",
+         "type": "float",
+         "value": 1.1
+      },
+      {
+         "name": "half_wl",
+         "type": "float",
+         "value": 6.25
+      },
+      {
+         "name": "Wantenna",
+         "type": "float",
+         "value": 0.3
+      },
+      {
+         "name": "W_50ohm",
+         "type": "float",
+         "value": 0.32
+      },
+      {
+         "name": "W_35ohm",
+         "type": "float",
+         "value": 0.6
+      },
+      {
+         "name": "W_100ohm",
+         "type": "float",
+         "value": 0.2
+      },
+      {
+         "name": "S_y",
+         "type": "float",
+         "value": 10.0
+      },
+      {
+         "name": "S_x",
+         "type": "float",
+         "value": 10.0
+      },
+      {
+         "name": "S_thick",
+         "type": "float",
+         "value": 0.254
+      },
+      {
+         "name": "M_thick",
+         "type": "float",
+         "value": 0.035
+      }
+   ],
+   "outputVariables": []
+}

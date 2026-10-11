@@ -1,0 +1,31 @@
+{
+    "parameter sweep": {
+        "options": {
+            "restore parameter values after run": "false",
+            "simulation type": "Active Solver",
+            "skip existing combinations": "true"
+        },
+        "sequences": {
+            "Sequence 1": [
+                {
+                    "from": "4",
+                    "samples": "13",
+                    "to": "10",
+                    "type": "linear",
+                    "varname": "cut"
+                },
+                {
+                    "from": "-10",
+                    "samples": "14",
+                    "to": "-3",
+                    "type": "linear",
+                    "varname": "delta"
+                },
+                {
+                    "index": 1
+                }
+            ]
+        },
+        "version": 1
+    }
+}

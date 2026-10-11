@@ -1,0 +1,14 @@
+G04 Patch U-slot 5-6 GHz, board A (feed), FR4 1.0 mm - board outline (milling contour), 35.00 x 35.00 mm*
+%FSLAX46Y46*%
+%MOMM*%
+%TF.FileFunction,Profile,NP*%
+%ADD10C,0.100000*%
+G01*
+%LPD*%
+D10*
+X0Y0D02*
+X35000000Y0D01*
+X35000000Y35000000D01*
+X0Y35000000D01*
+X0Y0D01*
+M02*

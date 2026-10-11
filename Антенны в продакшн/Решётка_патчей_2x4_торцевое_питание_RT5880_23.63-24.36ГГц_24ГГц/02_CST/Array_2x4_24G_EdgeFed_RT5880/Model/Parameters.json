@@ -1,0 +1,134 @@
+{
+    "parameters": [
+        {
+            "expr": "20",
+            "name": "y",
+            "value": "20"
+        },
+        {
+            "expr": "20",
+            "name": "x",
+            "value": "20"
+        },
+        {
+            "descr": "+-0.1",
+            "expr": "5.4",
+            "name": "w",
+            "value": "5.4"
+        },
+        {
+            "expr": "3*qw/3.14",
+            "name": "r",
+            "value": "2.19745222929936"
+        },
+        {
+            "expr": "2.3",
+            "name": "qw2",
+            "value": "2.3"
+        },
+        {
+            "expr": "1.82",
+            "name": "qw1_3",
+            "value": "1.82"
+        },
+        {
+            "descr": "2.3",
+            "expr": "2.3",
+            "name": "qw",
+            "value": "2.3"
+        },
+        {
+            "expr": "6",
+            "name": "p",
+            "value": "6"
+        },
+        {
+            "descr": "+-0.02",
+            "expr": "3.93",
+            "name": "l",
+            "value": "3.93"
+        },
+        {
+            "expr": "0.8",
+            "name": "depth",
+            "value": "0.8"
+        },
+        {
+            "expr": "0.254",
+            "name": "T",
+            "value": "0.254"
+        },
+        {
+            "descr": "13.2",
+            "expr": "9.2",
+            "name": "Sy",
+            "value": "9.2"
+        },
+        {
+            "expr": "9.2",
+            "name": "Sx",
+            "value": "9.2"
+        },
+        {
+            "expr": "2",
+            "name": "Sw",
+            "value": "2"
+        },
+        {
+            "expr": "1",
+            "name": "Sl",
+            "value": "1"
+        },
+        {
+            "descr": "80.93Ohm",
+            "expr": "0.3",
+            "name": "Mw81",
+            "value": "0.3"
+        },
+        {
+            "expr": "0.4",
+            "name": "Mw70",
+            "value": "0.4"
+        },
+        {
+            "descr": "57.23 Ohm",
+            "expr": "0.58",
+            "name": "Mw57",
+            "value": "0.58"
+        },
+        {
+            "descr": "0.7",
+            "expr": "0.7",
+            "name": "Mw50",
+            "value": "0.7"
+        },
+        {
+            "descr": "44.98 Ohm",
+            "expr": "0.8",
+            "name": "Mw45",
+            "value": "0.8"
+        },
+        {
+            "descr": "40.5",
+            "expr": "1.",
+            "name": "Mw40",
+            "value": "1."
+        },
+        {
+            "expr": "1.27",
+            "name": "Mw35",
+            "value": "1.27"
+        },
+        {
+            "expr": "0.035",
+            "name": "MT",
+            "value": "0.035"
+        },
+        {
+            "expr": "2",
+            "name": "L1",
+            "value": "2"
+        }
+    ],
+    "version": 1
+}

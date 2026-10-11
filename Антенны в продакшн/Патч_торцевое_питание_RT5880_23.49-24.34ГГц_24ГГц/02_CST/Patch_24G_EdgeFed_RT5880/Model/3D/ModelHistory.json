@@ -1,0 +1,2038 @@
+{
+    "general": {
+        "version": "2026.1",
+        "date": "2025-10-22",
+        "acis": "35.0.0",
+        "buildnumber": "20251022",
+        "project_type": "MWS",
+        "length": "mm",
+        "frequency": {
+            "unit": "GHz",
+            "minimum": "20",
+            "maximum": "30",
+            "minimum_expr": "20",
+            "maximum_expr": "30"
+        },
+        "time": "ns"
+    },
+    "history": [
+        {
+            "caption": "use template: Antenna (Planar)",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "' Template for Antenna in Free Space",
+                "' ==================================",
+                "' (CSTxMWSxONLY)",
+                "' draw the bounding box",
+                "Plot.DrawBox True",
+                "' set units to mm, ghz",
+                "With Units ",
+                "     .Geometry \"mm\" ",
+                "     .Frequency \"ghz\" ",
+                "     .Time \"ns\" ",
+                "End With ",
+                "' set background material to vacuum",
+                "With Background ",
+                "     .Type \"Normal\" ",
+                "     .Epsilon \"1.0\" ",
+                "     .Mue \"1.0\" ",
+                "     .XminSpace \"0.0\" ",
+                "     .XmaxSpace \"0.0\" ",
+                "     .YminSpace \"0.0\" ",
+                "     .YmaxSpace \"0.0\" ",
+                "     .ZminSpace \"0.0\" ",
+                "     .ZmaxSpace \"0.0\" ",
+                "End With ",
+                "' set boundary conditions to open",
+                "With Boundary",
+                "     .Xmin \"expanded open\" ",
+                "     .Xmax \"expanded open\" ",
+                "     .Ymin \"expanded open\" ",
+                "     .Ymax \"expanded open\" ",
+                "     .Zmin \"expanded open\" ",
+                "     .Zmax \"expanded open\" ",
+                "     .Xsymmetry \"none\" ",
+                "     .Ysymmetry \"none\" ",
+                "     .Zsymmetry \"none\" ",
+                "End With",
+                "' optimize mesh settings for planar structures",
+                "With Mesh ",
+                "     .MergeThinPECLayerFixpoints \"True\" ",
+                "     .RatioLimit \"20\" ",
+                "     .AutomeshRefineAtPecLines \"True\", \"6\"",
+                "     .FPBAAvoidNonRegUnite \"True\" ",
+                "     .ConsiderSpaceForLowerMeshLimit \"False\" ",
+                "     .MinimumStepNumber \"5\" ",
+                "     .AnisotropicCurvatureRefinement \"True\"",
+                "     .AnisotropicCurvatureRefinementFSM \"True\"",
+                "End With ",
+                "MeshSettings.SetMeshType \"HexTLM\" ",
+                "With MeshSettings ",
+                "     .Set \"RatioLimitGeometry\", \"20\" ",
+                "End With ",
+                "' change mesh adaption scheme to energy ",
+                "' \t\t(planar structures tend to store high energy ",
+                "'     \t locally at edges rather than globally in volume)",
+                "MeshAdaption3D.SetAdaptionStrategy \"Energy\" ",
+                "' switch on FD-TET setting for accurate farfields",
+                "FDSolver.ExtrudeOpenBC \"True\""
+            ]
+        },
+        {
+            "caption": "define material: Rogers RT5880 (lossy)",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Material",
+                "     .Reset",
+                "     .Name \"Rogers RT5880 (lossy)\"",
+                "     .Folder \"\"",
+                ".FrqType \"all\" ",
+                ".Type \"Normal\" ",
+                ".SetMaterialUnit \"GHz\", \"mm\"",
+                ".Epsilon \"2.2\" ",
+                ".Mue \"1.0\" ",
+                ".Kappa \"0.0\" ",
+                ".TanD \"0.0009\" ",
+                ".TanDFreq \"10.0\" ",
+                ".TanDGiven \"True\" ",
+                ".TanDModel \"ConstTanD\" ",
+                ".KappaM \"0.0\" ",
+                ".TanDM \"0.0\" ",
+                ".TanDMFreq \"0.0\" ",
+                ".TanDMGiven \"False\" ",
+                ".TanDMModel \"ConstKappa\" ",
+                ".DispModelEps \"None\" ",
+                ".DispModelMue \"None\" ",
+                ".DispersiveFittingSchemeEps \"General 1st\" ",
+                ".DispersiveFittingSchemeMue \"General 1st\" ",
+                ".UseGeneralDispersionEps \"False\" ",
+                ".UseGeneralDispersionMue \"False\" ",
+                ".Rho \"0.0\" ",
+                ".ThermalType \"Normal\" ",
+                ".ThermalConductivity \"0.20\" ",
+                ".SetActiveMaterial \"all\" ",
+                ".Colour \"0.94\", \"0.82\", \"0.76\" ",
+                ".Wireframe \"False\" ",
+                ".Transparency \"0\" ",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "new component: sub",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Component.New \"sub\""
+            ]
+        },
+        {
+            "caption": "define brick: sub:solid1",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid1\" ",
+                "     .Component \"sub\" ",
+                "     .Material \"Rogers RT5880 (lossy)\" ",
+                "     .Xrange \"-x/2\", \"x/2\" ",
+                "     .Yrange \"-y/2\", \"y/2\" ",
+                "     .Zrange \"0\", \"T\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define material: Copper (annealed)",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Material",
+                "     .Reset",
+                "     .Name \"Copper (annealed)\"",
+                "     .Folder \"\"",
+                ".FrqType \"static\" ",
+                ".Type \"Normal\" ",
+                ".SetMaterialUnit \"Hz\", \"mm\" ",
+                ".Epsilon \"1\" ",
+                ".Mue \"1.0\" ",
+                ".Kappa \"5.8e+007\" ",
+                ".TanD \"0.0\" ",
+                ".TanDFreq \"0.0\" ",
+                ".TanDGiven \"False\" ",
+                ".TanDModel \"ConstTanD\" ",
+                ".KappaM \"0\" ",
+                ".TanDM \"0.0\" ",
+                ".TanDMFreq \"0.0\" ",
+                ".TanDMGiven \"False\" ",
+                ".TanDMModel \"ConstTanD\" ",
+                ".DispModelEps \"None\" ",
+                ".DispModelMue \"None\" ",
+                ".DispersiveFittingSchemeEps \"1st Order\" ",
+                ".DispersiveFittingSchemeMue \"1st Order\" ",
+                ".UseGeneralDispersionEps \"False\" ",
+                ".UseGeneralDispersionMue \"False\" ",
+                ".FrqType \"all\" ",
+                ".Type \"Lossy metal\" ",
+                ".SetMaterialUnit \"GHz\", \"mm\" ",
+                ".Mue \"1.0\" ",
+                ".Kappa \"5.8e+007\" ",
+                ".Rho \"8930.0\" ",
+                ".ThermalType \"Normal\" ",
+                ".ThermalConductivity \"401.0\" ",
+                ".HeatCapacity \"0.39\" ",
+                ".MetabolicRate \"0\" ",
+                ".BloodFlow \"0\" ",
+                ".VoxelConvection \"0\" ",
+                ".MechanicsType \"Isotropic\" ",
+                ".YoungsModulus \"120\" ",
+                ".PoissonsRatio \"0.33\" ",
+                ".ThermalExpansionRate \"17\" ",
+                ".Colour \"1\", \"1\", \"0\" ",
+                ".Wireframe \"False\" ",
+                ".Reflection \"False\" ",
+                ".Allowoutline \"True\" ",
+                ".Transparentoutline \"False\" ",
+                ".Transparency \"0\" ",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "new component: ground",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Component.New \"ground\""
+            ]
+        },
+        {
+            "caption": "define brick: ground:solid2",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid2\" ",
+                "     .Component \"ground\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Xrange \"-x/2\", \"x/2\" ",
+                "     .Yrange \"-y/2\", \"y/2\" ",
+                "     .Zrange \"-MT\", \"0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define curve arc: curve1:arc1",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Arc",
+                "     .Reset ",
+                "     .Name \"arc1\" ",
+                "     .Curve \"curve1\" ",
+                "     .Orientation \"Clockwise\" ",
+                "     .XCenter \"0\" ",
+                "     .YCenter \"0\" ",
+                "     .X1 \"0.0\" ",
+                "     .Y1 \"r\" ",
+                "     .X2 \"0.0\" ",
+                "     .Y2 \"0.0\" ",
+                "     .Angle \"90\" ",
+                "     .UseAngle \"True\" ",
+                "     .Segments \"0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform: translate ground",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"ground\" ",
+                "     .Vector \"0\", \"0\", \"-T\" ",
+                "     .UsePickedPoints \"False\" ",
+                "     .InvertPickedPoints \"False\" ",
+                "     .MultipleObjects \"False\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"1\" ",
+                "     .MultipleSelection \"True\" ",
+                "     .Transform \"Shape\", \"Translate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform: translate sub",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"sub\" ",
+                "     .Vector \"0\", \"0\", \"-T\" ",
+                "     .UsePickedPoints \"False\" ",
+                "     .InvertPickedPoints \"False\" ",
+                "     .MultipleObjects \"False\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"1\" ",
+                "     .MultipleSelection \"False\" ",
+                "     .Transform \"Shape\", \"Translate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform curve: rotate curve1:arc1",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"curve1:arc1\" ",
+                "     .Origin \"Free\" ",
+                "     .Center \"0\", \"0\", \"0\" ",
+                "     .Angle \"0\", \"0\", \"180\" ",
+                "     .MultipleObjects \"True\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"1\" ",
+                "     .MultipleSelection \"False\" ",
+                "     .Destination \"\" ",
+                "     .Transform \"Curve\", \"Rotate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "new component: top",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Component.New \"top\""
+            ]
+        },
+        {
+            "caption": "define tracefromcurve: top:solid3",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With TraceFromCurve ",
+                "     .Reset ",
+                "     .Name \"solid3\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Curve \"curve1:arc1\" ",
+                "     .Thickness \"MT\" ",
+                "     .Width \"Mw50\" ",
+                "     .RoundStart \"False\" ",
+                "     .RoundEnd \"False\" ",
+                "     .GapType \"2\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define tracefromcurve: top:solid4",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With TraceFromCurve ",
+                "     .Reset ",
+                "     .Name \"solid4\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Curve \"curve1:arc1_1\" ",
+                "     .Thickness \"MT\" ",
+                "     .Width \"Mw50\" ",
+                "     .RoundStart \"False\" ",
+                "     .RoundEnd \"False\" ",
+                "     .GapType \"2\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define curve arc: curve1:arc1",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Arc",
+                "     .Reset ",
+                "     .Name \"arc1\" ",
+                "     .Curve \"curve1\" ",
+                "     .Orientation \"Clockwise\" ",
+                "     .XCenter \"0\" ",
+                "     .YCenter \"0\" ",
+                "     .X1 \"r\" ",
+                "     .Y1 \"0.0\" ",
+                "     .X2 \"0.0\" ",
+                "     .Y2 \"0.0\" ",
+                "     .Angle \"90\" ",
+                "     .UseAngle \"True\" ",
+                "     .Segments \"0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define tracefromcurve: top:solid5",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With TraceFromCurve ",
+                "     .Reset ",
+                "     .Name \"solid5\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Curve \"curve1:arc1\" ",
+                "     .Thickness \"MT\" ",
+                "     .Width \"Mw35\" ",
+                "     .RoundStart \"False\" ",
+                "     .RoundEnd \"False\" ",
+                "     .GapType \"2\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform: rotate top:solid5",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"top:solid5\" ",
+                "     .Origin \"Free\" ",
+                "     .Center \"0\", \"0\", \"0\" ",
+                "     .Angle \"0\", \"0\", \"180\" ",
+                "     .MultipleObjects \"True\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"1\" ",
+                "     .MultipleSelection \"False\" ",
+                "     .Destination \"\" ",
+                "     .Material \"\" ",
+                "     .Transform \"Shape\", \"Rotate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define curve line: curve1:line1",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Line",
+                "     .Reset ",
+                "     .Name \"line1\" ",
+                "     .Curve \"curve1\" ",
+                "     .X1 \"r\" ",
+                "     .Y1 \"0.0\" ",
+                "     .X2 \"x/2\" ",
+                "     .Y2 \"0.0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define tracefromcurve: top:solid6",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With TraceFromCurve ",
+                "     .Reset ",
+                "     .Name \"solid6\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Curve \"curve1:line1\" ",
+                "     .Thickness \"MT\" ",
+                "     .Width \"Mw50\" ",
+                "     .RoundStart \"False\" ",
+                "     .RoundEnd \"False\" ",
+                "     .GapType \"2\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform: rotate top:solid6",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"top:solid6\" ",
+                "     .Origin \"Free\" ",
+                "     .Center \"0\", \"0\", \"0\" ",
+                "     .Angle \"0\", \"0\", \"90\" ",
+                "     .MultipleObjects \"True\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"3\" ",
+                "     .MultipleSelection \"False\" ",
+                "     .Destination \"\" ",
+                "     .Material \"\" ",
+                "     .Transform \"Shape\", \"Rotate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick face",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromId \"top:solid6_3\", \"2\""
+            ]
+        },
+        {
+            "caption": "define port: 1",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Port ",
+                "     .Reset ",
+                "     .PortNumber \"1\" ",
+                "     .Label \"\" ",
+                "     .NumberOfModes \"1\" ",
+                "     .AdjustPolarization \"False\" ",
+                "     .PolarizationAngle \"0.0\" ",
+                "     .ReferencePlaneDistance \"0\" ",
+                "     .TextSize \"50\" ",
+                "     .Coordinates \"Picks\" ",
+                "     .Orientation \"positive\" ",
+                "     .PortOnBound \"True\" ",
+                "     .ClipPickedPortToBound \"False\" ",
+                "     .Xrange \"-0.35\", \"0.35\" ",
+                "     .Yrange \"-10\", \"-10\" ",
+                "     .Zrange \"0\", \"0.035\" ",
+                "     .XrangeAdd \"Mw50*5\", \"Mw50*5\" ",
+                "     .YrangeAdd \"0.0\", \"0.0\" ",
+                "     .ZrangeAdd \"T\", \"T*8\" ",
+                "     .SingleEnded \"False\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform port: rotate port1",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"port1\" ",
+                "     .Origin \"Free\" ",
+                "     .Center \"0\", \"0\", \"0\" ",
+                "     .Angle \"0\", \"0\", \"90\" ",
+                "     .MultipleObjects \"True\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"3\" ",
+                "     .MultipleSelection \"False\" ",
+                "     .Transform \"Port\", \"Rotate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define frequency range",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solver.FrequencyRange \"20\", \"30\""
+            ]
+        },
+        {
+            "caption": "define background",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Background ",
+                "     .ResetBackground ",
+                "     .XminSpace \"0.0\" ",
+                "     .XmaxSpace \"0.0\" ",
+                "     .YminSpace \"0.0\" ",
+                "     .YmaxSpace \"0.0\" ",
+                "     .ZminSpace \"0.0\" ",
+                "     .ZmaxSpace \"0.0\" ",
+                "     .ApplyInAllDirections \"False\" ",
+                "End With ",
+                "With Material ",
+                "     .Reset ",
+                "     .FrqType \"all\"",
+                "     .Type \"Normal\"",
+                "     .SetMaterialUnit \"Hz\", \"m\"",
+                "     .Epsilon \"1.0\"",
+                "     .Mue \"1.0\"",
+                "     .ThinPanel \"False\"",
+                "     .Thickness \"0\"",
+                "     .Kappa \"0.0\"",
+                "     .TanD \"0.0\"",
+                "     .TanDFreq \"0.0\"",
+                "     .TanDGiven \"False\"",
+                "     .TanDModel \"ConstKappa\"",
+                "     .ConstTanDModelOrderEps \"1\"",
+                "     .ReferenceCoordSystem \"Global\"",
+                "     .CoordSystemType \"Cartesian\"",
+                "     .KappaM \"0\"",
+                "     .TanDM \"0.0\"",
+                "     .TanDMFreq \"0.0\"",
+                "     .TanDMGiven \"False\"",
+                "     .TanDMModel \"ConstKappa\"",
+                "     .ConstTanDModelOrderMue \"1\"",
+                "     .DispModelEps  \"None\"",
+                "     .DispModelMue \"None\"",
+                "     .DispersiveFittingSchemeEps \"1st Order\"",
+                "     .DispersiveFittingSchemeMue \"1st Order\"",
+                "     .UseGeneralDispersionEps \"False\"",
+                "     .UseGeneralDispersionMue \"False\"",
+                "     .NLAnisotropy \"False\"",
+                "     .NLAStackingFactor \"1\"",
+                "     .NLADirectionX \"1\"",
+                "     .NLADirectionY \"0\"",
+                "     .NLADirectionZ \"0\"",
+                "     .Rho \"0.0\"",
+                "     .ThermalType \"Normal\"",
+                "     .ThermalConductivity \"0.0\"",
+                "     .HeatCapacity \"0.0\"",
+                "     .MetabolicRate \"0\"",
+                "     .BloodFlow \"0\"",
+                "     .VoxelConvection \"0\"",
+                "     .MechanicsType \"Unused\"",
+                "     .Colour \"0.6\", \"0.6\", \"0.6\" ",
+                "     .Wireframe \"False\" ",
+                "     .Reflection \"False\" ",
+                "     .Allowoutline \"True\" ",
+                "     .Transparentoutline \"False\" ",
+                "     .Transparency \"0\" ",
+                "     .ChangeBackgroundMaterial",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: e-field (f=24)",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"e-field (f=24)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Efield\" ",
+                "     .Frequency \"24\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: h-field (f=24)",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"h-field (f=24)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Hfield\" ",
+                "     .Frequency \"24\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set mesh properties",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With MeshSettings",
+                "     .SetMeshType \"Hex\" ",
+                "     .Set \"Version\", 0%",
+                "End With",
+                "With Mesh ",
+                "     .UseRatioLimit \"True\" ",
+                "     .RatioLimit \"20\" ",
+                "     .LinesPerWavelength \"10\" ",
+                "     .MinimumStepNumber \"5\" ",
+                "     .Automesh \"True\" ",
+                "     .MeshType \"PBA\" ",
+                "     .SetCreator \"High Frequency\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define time domain solver parameters",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "With Solver ",
+                "     .Method \"Hexahedral\"",
+                "     .CalculationType \"TD-S\"",
+                "     .StimulationPort \"1\"",
+                "     .StimulationMode \"1\"",
+                "     .SteadyStateLimit \"-30.0\"",
+                "     .MeshAdaption \"False\"",
+                "     .CalculateModesOnly \"False\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "     .UseSensitivityAnalysis \"False\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "switch working plane",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Plot.DrawWorkplane \"false\""
+            ]
+        },
+        {
+            "caption": "clear picks",
+            "version": "2012.4|22.0.0|20120707",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.ClearAllPicks"
+            ]
+        },
+        {
+            "caption": "set units in materials",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Material.SetUnitInMaterial \"$CoilMaterial$\", \"GHz\", \"mm\""
+            ]
+        },
+        {
+            "caption": "set mesh properties (for backward compatibility)",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With MeshSettings",
+                "     .SetMeshType \"Tet\"",
+                "     .Set \"Version\", 0%",
+                "     .SetMeshType \"Srf\"",
+                "     .Set \"Version\", 0%",
+                "End With",
+                "With MeshSettings ",
+                "     .SetMeshType \"Tet\" ",
+                "     .Set \"CellsPerWavelengthPolicy\", \"cellsperwavelength\" ",
+                "     .Set \"CurvatureOrderPolicy\", \"off\" ",
+                "     .SetMeshType \"Plane\" ",
+                "     .Set \"CurvatureOrderPolicy\", \"off\" ",
+                "End With ",
+                "With MeshSettings ",
+                "    .SetMeshType \"Hex\"",
+                "    .Set \"PlaneMergeVersion\", 0",
+                "End With"
+            ]
+        },
+        {
+            "caption": "change solver type",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "ChangeSolverType \"HF Time Domain\""
+            ]
+        },
+        {
+            "caption": "set mesh properties (Hexahedral)",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Mesh ",
+                "     .MeshType \"PBA\" ",
+                "     .SetCreator \"High Frequency\"",
+                "End With ",
+                "With MeshSettings ",
+                "     .SetMeshType \"Hex\" ",
+                "     .Set \"Version\", 1%",
+                "     'MAX CELL - WAVELENGTH REFINEMENT ",
+                "     .Set \"StepsPerWaveNear\", \"20\" ",
+                "     .Set \"StepsPerWaveFar\", \"20\" ",
+                "     .Set \"WavelengthRefinementSameAsNear\", \"1\" ",
+                "     'MAX CELL - GEOMETRY REFINEMENT ",
+                "     .Set \"StepsPerBoxNear\", \"20\" ",
+                "     .Set \"StepsPerBoxFar\", \"1\" ",
+                "     .Set \"MaxStepNear\", \"0\" ",
+                "     .Set \"MaxStepFar\", \"0\" ",
+                "     .Set \"ModelBoxDescrNear\", \"maxedge\" ",
+                "     .Set \"ModelBoxDescrFar\", \"maxedge\" ",
+                "     .Set \"UseMaxStepAbsolute\", \"0\" ",
+                "     .Set \"GeometryRefinementSameAsNear\", \"0\" ",
+                "     'MIN CELL ",
+                "     .Set \"UseRatioLimitGeometry\", \"1\" ",
+                "     .Set \"RatioLimitGeometry\", \"20\" ",
+                "     .Set \"MinStepGeometryX\", \"0\" ",
+                "     .Set \"MinStepGeometryY\", \"0\" ",
+                "     .Set \"MinStepGeometryZ\", \"0\" ",
+                "     .Set \"UseSameMinStepGeometryXYZ\", \"1\" ",
+                "End With ",
+                "With MeshSettings ",
+                "     .SetMeshType \"Hex\" ",
+                "     .Set \"FaceRefinementOn\", \"0\" ",
+                "     .Set \"FaceRefinementPolicy\", \"2\" ",
+                "     .Set \"FaceRefinementRatio\", \"2\" ",
+                "     .Set \"FaceRefinementStep\", \"0\" ",
+                "     .Set \"FaceRefinementNSteps\", \"2\" ",
+                "     .Set \"EllipseRefinementOn\", \"0\" ",
+                "     .Set \"EllipseRefinementPolicy\", \"2\" ",
+                "     .Set \"EllipseRefinementRatio\", \"2\" ",
+                "     .Set \"EllipseRefinementStep\", \"0\" ",
+                "     .Set \"EllipseRefinementNSteps\", \"2\" ",
+                "     .Set \"FaceRefinementBufferLines\", \"3\" ",
+                "     .Set \"EdgeRefinementOn\", \"1\" ",
+                "     .Set \"EdgeRefinementPolicy\", \"1\" ",
+                "     .Set \"EdgeRefinementRatio\", \"2\" ",
+                "     .Set \"EdgeRefinementStep\", \"0\" ",
+                "     .Set \"EdgeRefinementBufferLines\", \"3\" ",
+                "     .Set \"RefineEdgeMaterialGlobal\", \"0\" ",
+                "     .Set \"RefineAxialEdgeGlobal\", \"0\" ",
+                "     .Set \"BufferLinesNear\", \"3\" ",
+                "     .Set \"UseDielectrics\", \"1\" ",
+                "     .Set \"EquilibrateOn\", \"0\" ",
+                "     .Set \"Equilibrate\", \"1.5\" ",
+                "     .Set \"IgnoreThinPanelMaterial\", \"0\" ",
+                "End With ",
+                "With MeshSettings ",
+                "     .SetMeshType \"Hex\" ",
+                "     .Set \"SnapToAxialEdges\", \"1\"",
+                "     .Set \"SnapToPlanes\", \"1\"",
+                "     .Set \"SnapToSpheres\", \"1\"",
+                "     .Set \"SnapToEllipses\", \"1\"",
+                "     .Set \"SnapToCylinders\", \"1\"",
+                "     .Set \"SnapToCylinderCenters\", \"1\"",
+                "     .Set \"SnapToEllipseCenters\", \"1\"",
+                "End With ",
+                "With Discretizer ",
+                "     .MeshType \"PBA\" ",
+                "     .PBAType \"Fast PBA\" ",
+                "     .AutomaticPBAType \"True\" ",
+                "     .FPBAAccuracyEnhancement \"enable\"",
+                "     .ConnectivityCheck \"False\"",
+                "     .ConvertGeometryDataAfterMeshing \"True\" ",
+                "     .UsePecEdgeModel \"True\" ",
+                "     .GapDetection \"False\" ",
+                "     .FPBAGapTolerance \"1e-3\" ",
+                "     .SetMaxParallelMesherThreads \"Hex\", \"12\"",
+                "     .SetParallelMesherMode \"Hex\", \"Maximum\"",
+                "     .PointAccEnhancement \"0\" ",
+                "     .UseSplitComponents \"True\" ",
+                "     .EnableSubgridding \"False\" ",
+                "     .PBAFillLimit \"99\" ",
+                "     .AlwaysExcludePec \"False\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define curve circle: curve1:circle1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Circle",
+                "     .Reset ",
+                "     .Name \"circle1\" ",
+                "     .Curve \"curve1\" ",
+                "     .Radius \"r\" ",
+                "     .Xcenter \"0.0\" ",
+                "     .Ycenter \"0.0\" ",
+                "     .Segments \"0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "new component: top",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Component.New \"top\""
+            ]
+        },
+        {
+            "caption": "define tracefromcurve: top:solid3",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With TraceFromCurve ",
+                "     .Reset ",
+                "     .Name \"solid3\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Curve \"curve1:circle1\" ",
+                "     .Thickness \"MT\" ",
+                "     .Width \"Mw70\" ",
+                "     .RoundStart \"False\" ",
+                "     .RoundEnd \"False\" ",
+                "     .GapType \"2\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define curve line: curve1:line1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Line",
+                "     .Reset ",
+                "     .Name \"line1\" ",
+                "     .Curve \"curve1\" ",
+                "     .X1 \"r\" ",
+                "     .Y1 \"0.0\" ",
+                "     .X2 \"x/2\" ",
+                "     .Y2 \"0.0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define tracefromcurve: top:solid4",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With TraceFromCurve ",
+                "     .Reset ",
+                "     .Name \"solid4\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Curve \"curve1:line1\" ",
+                "     .Thickness \"MT\" ",
+                "     .Width \"Mw50\" ",
+                "     .RoundStart \"False\" ",
+                "     .RoundEnd \"False\" ",
+                "     .GapType \"2\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform: mirror top:solid4",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"top:solid4\" ",
+                "     .Origin \"Free\" ",
+                "     .Center \"0\", \"0\", \"0\" ",
+                "     .PlaneNormal \"1\", \"0\", \"0\" ",
+                "     .MultipleObjects \"True\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"1\" ",
+                "     .MultipleSelection \"False\" ",
+                "     .Destination \"\" ",
+                "     .Material \"\" ",
+                "     .Transform \"Shape\", \"Mirror\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform: rotate top:solid4",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"top:solid4\" ",
+                "     .Origin \"Free\" ",
+                "     .Center \"0\", \"0\", \"0\" ",
+                "     .Angle \"0\", \"0\", \"60\" ",
+                "     .MultipleObjects \"True\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"3\" ",
+                "     .MultipleSelection \"False\" ",
+                "     .Destination \"\" ",
+                "     .Material \"\" ",
+                "     .Transform \"Shape\", \"Rotate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick mid point",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickMidpointFromId \"top:solid4_1\", \"7\""
+            ]
+        },
+        {
+            "caption": "define discrete port: 1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With DiscretePort ",
+                "     .Reset ",
+                "     .PortNumber \"1\" ",
+                "     .Type \"SParameter\" ",
+                "     .Label \"\" ",
+                "     .Impedance \"50.0\" ",
+                "     .VoltagePortImpedance \"0.0\" ",
+                "     .Voltage \"1.0\" ",
+                "     .Current \"1.0\" ",
+                "     .SetP1 \"True\", \"5\", \"8.6602540378444\", \"0\" ",
+                "     .SetP2 \"False\", \"x/4\", \"x/2*sqr(3)/2\", \"-T\" ",
+                "     .InvertDirection \"False\" ",
+                "     .LocalCoordinates \"False\" ",
+                "     .Monitor \"True\" ",
+                "     .Radius \"0.0\" ",
+                "     .Wire \"\" ",
+                "     .Position \"end1\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick mid point",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickMidpointFromId \"top:solid4_2\", \"7\""
+            ]
+        },
+        {
+            "caption": "define discrete port: 2",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With DiscretePort ",
+                "     .Reset ",
+                "     .PortNumber \"2\" ",
+                "     .Type \"SParameter\" ",
+                "     .Label \"\" ",
+                "     .Impedance \"50.0\" ",
+                "     .VoltagePortImpedance \"0.0\" ",
+                "     .Voltage \"1.0\" ",
+                "     .Current \"1.0\" ",
+                "     .SetP1 \"True\", \"-5\", \"8.6602540378444\", \"0\" ",
+                "     .SetP2 \"False\", \"-x/4\", \"x/2*sqr(3)/2\", \"-T\" ",
+                "     .InvertDirection \"False\" ",
+                "     .LocalCoordinates \"False\" ",
+                "     .Monitor \"True\" ",
+                "     .Radius \"0.0\" ",
+                "     .Wire \"\" ",
+                "     .Position \"end1\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick face",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromId \"top:solid4\", \"2\""
+            ]
+        },
+        {
+            "caption": "define port: 3",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Port ",
+                "     .Reset ",
+                "     .PortNumber \"3\" ",
+                "     .Label \"\" ",
+                "     .NumberOfModes \"1\" ",
+                "     .AdjustPolarization \"False\" ",
+                "     .PolarizationAngle \"0.0\" ",
+                "     .ReferencePlaneDistance \"0\" ",
+                "     .TextSize \"50\" ",
+                "     .Coordinates \"Picks\" ",
+                "     .Orientation \"positive\" ",
+                "     .PortOnBound \"False\" ",
+                "     .ClipPickedPortToBound \"False\" ",
+                "     .Xrange \"10\", \"10\" ",
+                "     .Yrange \"-0.35\", \"0.35\" ",
+                "     .Zrange \"0\", \"0.035\" ",
+                "     .XrangeAdd \"0.0\", \"0.0\" ",
+                "     .YrangeAdd \"Mw50*5\", \"Mw50*5\" ",
+                "     .ZrangeAdd \"T\", \"T*8\" ",
+                "     .SingleEnded \"False\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform port: rotate port3",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"port3\" ",
+                "     .Origin \"Free\" ",
+                "     .Center \"0\", \"0\", \"0\" ",
+                "     .Angle \"0\", \"0\", \"180\" ",
+                "     .MultipleObjects \"True\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"1\" ",
+                "     .MultipleSelection \"False\" ",
+                "     .Transform \"Port\", \"Rotate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define time domain solver parameters",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "With Solver ",
+                "     .Method \"Hexahedral\"",
+                "     .CalculationType \"TD-S\"",
+                "     .StimulationPort \"1\"",
+                "     .StimulationMode \"1\"",
+                "     .SteadyStateLimit \"-30.0\"",
+                "     .MeshAdaption \"False\"",
+                "     .CalculateModesOnly \"False\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "     .UseSensitivityAnalysis \"False\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete ports",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Port.Delete \"3\" ",
+                "Port.Delete \"4\""
+            ]
+        },
+        {
+            "caption": "pick mid point",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickMidpointFromId \"sub:solid1\", \"3\""
+            ]
+        },
+        {
+            "caption": "define discrete port: 3",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With DiscretePort ",
+                "     .Reset ",
+                "     .PortNumber \"3\" ",
+                "     .Type \"SParameter\" ",
+                "     .Label \"\" ",
+                "     .Impedance \"50.0\" ",
+                "     .VoltagePortImpedance \"0.0\" ",
+                "     .Voltage \"1.0\" ",
+                "     .Current \"1.0\" ",
+                "     .SetP1 \"True\", \"-10\", \"0\", \"0\" ",
+                "     .SetP2 \"False\", \"-x/2\", \"0.0\", \"-T\" ",
+                "     .InvertDirection \"False\" ",
+                "     .LocalCoordinates \"False\" ",
+                "     .Monitor \"True\" ",
+                "     .Radius \"0.0\" ",
+                "     .Wire \"\" ",
+                "     .Position \"end1\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick mid point",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickMidpointFromId \"sub:solid1\", \"1\""
+            ]
+        },
+        {
+            "caption": "define discrete port: 4",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With DiscretePort ",
+                "     .Reset ",
+                "     .PortNumber \"4\" ",
+                "     .Type \"SParameter\" ",
+                "     .Label \"\" ",
+                "     .Impedance \"50.0\" ",
+                "     .VoltagePortImpedance \"0.0\" ",
+                "     .Voltage \"1.0\" ",
+                "     .Current \"1.0\" ",
+                "     .SetP1 \"True\", \"10\", \"0\", \"0\" ",
+                "     .SetP2 \"False\", \"x/2\", \"0.0\", \"-T\" ",
+                "     .InvertDirection \"False\" ",
+                "     .LocalCoordinates \"False\" ",
+                "     .Monitor \"True\" ",
+                "     .Radius \"0.0\" ",
+                "     .Wire \"\" ",
+                "     .Position \"end1\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "new component: top",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Component.New \"top\""
+            ]
+        },
+        {
+            "caption": "define brick: top:solid3",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid3\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Xrange \"-w/2\", \"w/2\" ",
+                "     .Yrange \"-l/2\", \"l/2\" ",
+                "     .Zrange \"0\", \"MT\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define brick: top:solid4",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid4\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Xrange \"-Mw81/2-0.4\", \"Mw81/2+0.4\" ",
+                "     .Yrange \"-l/2\", \"-l/2+depth\" ",
+                "     .Zrange \"0\", \"MT\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: top:solid3, top:solid4",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"top:solid3\", \"top:solid4\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define brick: top:solid4",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid4\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Xrange \"-Mw81/2\", \"Mw81/2\" ",
+                "     .Yrange \"-y/2\", \"-l/2+depth\" ",
+                "     .Zrange \"0\", \"MT\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick face",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromId \"top:solid4\", \"3\""
+            ]
+        },
+        {
+            "caption": "define port: 1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Port ",
+                "     .Reset ",
+                "     .PortNumber \"1\" ",
+                "     .Label \"\" ",
+                "     .NumberOfModes \"1\" ",
+                "     .AdjustPolarization \"False\" ",
+                "     .PolarizationAngle \"0.0\" ",
+                "     .ReferencePlaneDistance \"0\" ",
+                "     .TextSize \"50\" ",
+                "     .Coordinates \"Picks\" ",
+                "     .Orientation \"positive\" ",
+                "     .PortOnBound \"False\" ",
+                "     .ClipPickedPortToBound \"False\" ",
+                "     .Xrange \"-0.1\", \"0.1\" ",
+                "     .Yrange \"-10\", \"-10\" ",
+                "     .Zrange \"0\", \"0.035\" ",
+                "     .XrangeAdd \"Mw81*8\", \"Mw81*8\" ",
+                "     .YrangeAdd \"0.0\", \"0.0\" ",
+                "     .ZrangeAdd \"T\", \"T*8\" ",
+                "     .SingleEnded \"False\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=24)",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=24)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "     .Frequency \"24\" ",
+                "     .UseSubvolume \"False\" ",
+                "     .ExportFarfieldSource \"False\" ",
+                "     .SetSubvolume  \"-12.99792458\",  \"12.99792458\",  \"-12.99792458\",  \"12.99792458\",  \"-3.28692458\",  \"5.06492458\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define time domain solver parameters",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "With Solver ",
+                "     .Method \"Hexahedral\"",
+                "     .CalculationType \"TD-S\"",
+                "     .StimulationPort \"1\"",
+                "     .StimulationMode \"1\"",
+                "     .SteadyStateLimit \"-30.0\"",
+                "     .MeshAdaption \"False\"",
+                "     .CalculateModesOnly \"False\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "     .UseSensitivityAnalysis \"False\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set mesh properties (Hexahedral)",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Mesh ",
+                "     .MeshType \"PBA\" ",
+                "     .SetCreator \"High Frequency\"",
+                "End With ",
+                "With MeshSettings ",
+                "     .SetMeshType \"Hex\" ",
+                "     .Set \"Version\", 1%",
+                "     'MAX CELL - WAVELENGTH REFINEMENT ",
+                "     .Set \"StepsPerWaveNear\", \"10\" ",
+                "     .Set \"StepsPerWaveFar\", \"10\" ",
+                "     .Set \"WavelengthRefinementSameAsNear\", \"1\" ",
+                "     'MAX CELL - GEOMETRY REFINEMENT ",
+                "     .Set \"StepsPerBoxNear\", \"5\" ",
+                "     .Set \"StepsPerBoxFar\", \"1\" ",
+                "     .Set \"MaxStepNear\", \"0\" ",
+                "     .Set \"MaxStepFar\", \"0\" ",
+                "     .Set \"ModelBoxDescrNear\", \"maxedge\" ",
+                "     .Set \"ModelBoxDescrFar\", \"maxedge\" ",
+                "     .Set \"UseMaxStepAbsolute\", \"0\" ",
+                "     .Set \"GeometryRefinementSameAsNear\", \"0\" ",
+                "     'MIN CELL ",
+                "     .Set \"UseRatioLimitGeometry\", \"1\" ",
+                "     .Set \"RatioLimitGeometry\", \"20\" ",
+                "     .Set \"MinStepGeometryX\", \"0\" ",
+                "     .Set \"MinStepGeometryY\", \"0\" ",
+                "     .Set \"MinStepGeometryZ\", \"0\" ",
+                "     .Set \"UseSameMinStepGeometryXYZ\", \"1\" ",
+                "End With ",
+                "With MeshSettings ",
+                "     .SetMeshType \"Hex\" ",
+                "     .Set \"FaceRefinementOn\", \"0\" ",
+                "     .Set \"FaceRefinementPolicy\", \"2\" ",
+                "     .Set \"FaceRefinementRatio\", \"2\" ",
+                "     .Set \"FaceRefinementStep\", \"0\" ",
+                "     .Set \"FaceRefinementNSteps\", \"2\" ",
+                "     .Set \"EllipseRefinementOn\", \"0\" ",
+                "     .Set \"EllipseRefinementPolicy\", \"2\" ",
+                "     .Set \"EllipseRefinementRatio\", \"2\" ",
+                "     .Set \"EllipseRefinementStep\", \"0\" ",
+                "     .Set \"EllipseRefinementNSteps\", \"2\" ",
+                "     .Set \"FaceRefinementBufferLines\", \"3\" ",
+                "     .Set \"EdgeRefinementOn\", \"1\" ",
+                "     .Set \"EdgeRefinementPolicy\", \"1\" ",
+                "     .Set \"EdgeRefinementRatio\", \"2\" ",
+                "     .Set \"EdgeRefinementStep\", \"0\" ",
+                "     .Set \"EdgeRefinementBufferLines\", \"3\" ",
+                "     .Set \"RefineEdgeMaterialGlobal\", \"0\" ",
+                "     .Set \"RefineAxialEdgeGlobal\", \"0\" ",
+                "     .Set \"BufferLinesNear\", \"3\" ",
+                "     .Set \"UseDielectrics\", \"1\" ",
+                "     .Set \"EquilibrateOn\", \"0\" ",
+                "     .Set \"Equilibrate\", \"1.5\" ",
+                "     .Set \"IgnoreThinPanelMaterial\", \"0\" ",
+                "End With ",
+                "With MeshSettings ",
+                "     .SetMeshType \"Hex\" ",
+                "     .Set \"SnapToAxialEdges\", \"1\"",
+                "     .Set \"SnapToPlanes\", \"1\"",
+                "     .Set \"SnapToSpheres\", \"1\"",
+                "     .Set \"SnapToEllipses\", \"1\"",
+                "     .Set \"SnapToCylinders\", \"1\"",
+                "     .Set \"SnapToCylinderCenters\", \"1\"",
+                "     .Set \"SnapToEllipseCenters\", \"1\"",
+                "End With ",
+                "With Discretizer ",
+                "     .MeshType \"PBA\" ",
+                "     .PBAType \"Fast PBA\" ",
+                "     .AutomaticPBAType \"True\" ",
+                "     .FPBAAccuracyEnhancement \"enable\"",
+                "     .ConnectivityCheck \"False\"",
+                "     .ConvertGeometryDataAfterMeshing \"True\" ",
+                "     .UsePecEdgeModel \"True\" ",
+                "     .GapDetection \"False\" ",
+                "     .FPBAGapTolerance \"1e-3\" ",
+                "     .SetMaxParallelMesherThreads \"Hex\", \"12\"",
+                "     .SetParallelMesherMode \"Hex\", \"Maximum\"",
+                "     .PointAccEnhancement \"0\" ",
+                "     .UseSplitComponents \"True\" ",
+                "     .EnableSubgridding \"False\" ",
+                "     .PBAFillLimit \"99\" ",
+                "     .AlwaysExcludePec \"False\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform: translate top",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"top\" ",
+                "     .Vector \"Sx\", \"0\", \"0\" ",
+                "     .UsePickedPoints \"False\" ",
+                "     .InvertPickedPoints \"False\" ",
+                "     .MultipleObjects \"True\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"1\" ",
+                "     .MultipleSelection \"False\" ",
+                "     .Destination \"\" ",
+                "     .Material \"\" ",
+                "     .Transform \"Shape\", \"Translate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform: translate ground",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"ground\" ",
+                "     .Vector \"Sx\", \"0\", \"0\" ",
+                "     .UsePickedPoints \"False\" ",
+                "     .InvertPickedPoints \"False\" ",
+                "     .MultipleObjects \"True\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"1\" ",
+                "     .MultipleSelection \"True\" ",
+                "     .Destination \"\" ",
+                "     .Material \"\" ",
+                "     .Transform \"Shape\", \"Translate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "transform: translate sub",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Transform ",
+                "     .Reset ",
+                "     .Name \"sub\" ",
+                "     .Vector \"Sx\", \"0\", \"0\" ",
+                "     .UsePickedPoints \"False\" ",
+                "     .InvertPickedPoints \"False\" ",
+                "     .MultipleObjects \"True\" ",
+                "     .GroupObjects \"False\" ",
+                "     .Repetitions \"1\" ",
+                "     .MultipleSelection \"False\" ",
+                "     .Destination \"\" ",
+                "     .Material \"\" ",
+                "     .Transform \"Shape\", \"Translate\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean insert shapes: sub:solid1_1, sub:solid1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Insert \"sub:solid1_1\", \"sub:solid1\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define curve line: curve1:line1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Line",
+                "     .Reset ",
+                "     .Name \"line1\" ",
+                "     .Curve \"curve1\" ",
+                "     .X1 \"Mw81/2\" ",
+                "     .Y1 \"-l/2-L1\" ",
+                "     .X2 \"Sx-Mw81/2\" ",
+                "     .Y2 \"-l/2-L1\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define tracefromcurve: top:solid5",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With TraceFromCurve ",
+                "     .Reset ",
+                "     .Name \"solid5\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Curve \"curve1:line1\" ",
+                "     .Thickness \"MT\" ",
+                "     .Width \"Mw81\" ",
+                "     .RoundStart \"False\" ",
+                "     .RoundEnd \"False\" ",
+                "     .GapType \"2\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete port: port1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Port.Delete \"1\""
+            ]
+        },
+        {
+            "caption": "pick edge",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickEdgeFromId \"top:solid4\", \"9\", \"4\""
+            ]
+        },
+        {
+            "caption": "boolean add shapes: top:solid4, top:solid4_1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Solid.Add \"top:solid4\", \"top:solid4_1\""
+            ]
+        },
+        {
+            "caption": "boolean add shapes: top:solid4, top:solid5",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Solid.Add \"top:solid4\", \"top:solid5\""
+            ]
+        },
+        {
+            "caption": "clear picks",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.ClearAllPicks"
+            ]
+        },
+        {
+            "caption": "pick edge",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickEdgeFromId \"top:solid4\", \"33\", \"20\""
+            ]
+        },
+        {
+            "caption": "chamfer edges of: top:solid4",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Solid.ChamferEdge \"0.3\", \"45\", \"False\", \"9\""
+            ]
+        },
+        {
+            "caption": "pick edge",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickEdgeFromId \"top:solid4\", \"22\", \"9\""
+            ]
+        },
+        {
+            "caption": "chamfer edges of: top:solid4",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Solid.ChamferEdge \"0.3\", \"45\", \"False\", \"12\""
+            ]
+        },
+        {
+            "caption": "define curve line: curve1:line1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Line",
+                "     .Reset ",
+                "     .Name \"line1\" ",
+                "     .Curve \"curve1\" ",
+                "     .X1 \"Sx/2\" ",
+                "     .Y1 \"-l/2-L1-qw\" ",
+                "     .X2 \"Sx/2\" ",
+                "     .Y2 \"-l/2-L1\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define tracefromcurve: top:solid5",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With TraceFromCurve ",
+                "     .Reset ",
+                "     .Name \"solid5\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Curve \"curve1:line1\" ",
+                "     .Thickness \"MT\" ",
+                "     .Width \"Mw57\" ",
+                "     .RoundStart \"False\" ",
+                "     .RoundEnd \"False\" ",
+                "     .GapType \"2\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick face",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromId \"top:solid5\", \"4\""
+            ]
+        },
+        {
+            "caption": "define port: 1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Port ",
+                "     .Reset ",
+                "     .PortNumber \"1\" ",
+                "     .Label \"\" ",
+                "     .NumberOfModes \"1\" ",
+                "     .AdjustPolarization \"False\" ",
+                "     .PolarizationAngle \"0.0\" ",
+                "     .ReferencePlaneDistance \"0\" ",
+                "     .TextSize \"50\" ",
+                "     .Coordinates \"Picks\" ",
+                "     .Orientation \"positive\" ",
+                "     .PortOnBound \"False\" ",
+                "     .ClipPickedPortToBound \"False\" ",
+                "     .Xrange \"4.7\", \"5.3\" ",
+                "     .Yrange \"-10\", \"-10\" ",
+                "     .Zrange \"0\", \"0.035\" ",
+                "     .XrangeAdd \"Mw57*8\", \"Mw57*8\" ",
+                "     .YrangeAdd \"0.0\", \"0.0\" ",
+                "     .ZrangeAdd \"T\", \"T*8\" ",
+                "     .SingleEnded \"False\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define time domain solver parameters",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "With Solver ",
+                "     .Method \"Hexahedral\"",
+                "     .CalculationType \"TD-S\"",
+                "     .StimulationPort \"1\"",
+                "     .StimulationMode \"1\"",
+                "     .SteadyStateLimit \"-30.0\"",
+                "     .MeshAdaption \"False\"",
+                "     .CalculateModesOnly \"True\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "     .UseSensitivityAnalysis \"False\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete port: port1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Port.Delete \"1\""
+            ]
+        },
+        {
+            "caption": "define curve line: curve1:line1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Line",
+                "     .Reset ",
+                "     .Name \"line1\" ",
+                "     .Curve \"curve1\" ",
+                "     .X1 \"Sx/2\" ",
+                "     .Y1 \"-l/2-L1-qw\" ",
+                "     .X2 \"Sx/2\" ",
+                "     .Y2 \"-y/2\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define tracefromcurve: top:solid6",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With TraceFromCurve ",
+                "     .Reset ",
+                "     .Name \"solid6\" ",
+                "     .Component \"top\" ",
+                "     .Material \"Copper (annealed)\" ",
+                "     .Curve \"curve1:line1\" ",
+                "     .Thickness \"MT\" ",
+                "     .Width \"Mw81\" ",
+                "     .RoundStart \"False\" ",
+                "     .RoundEnd \"False\" ",
+                "     .GapType \"2\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick face",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromId \"top:solid6\", \"2\""
+            ]
+        },
+        {
+            "caption": "define port: 1",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": true,
+            "type": "vba",
+            "code": [
+                "With Port ",
+                "     .Reset ",
+                "     .PortNumber \"1\" ",
+                "     .Label \"\" ",
+                "     .NumberOfModes \"1\" ",
+                "     .AdjustPolarization \"False\" ",
+                "     .PolarizationAngle \"0.0\" ",
+                "     .ReferencePlaneDistance \"0\" ",
+                "     .TextSize \"50\" ",
+                "     .Coordinates \"Picks\" ",
+                "     .Orientation \"positive\" ",
+                "     .PortOnBound \"False\" ",
+                "     .ClipPickedPortToBound \"False\" ",
+                "     .Xrange \"4.85\", \"5.15\" ",
+                "     .Yrange \"-10\", \"-10\" ",
+                "     .Zrange \"0\", \"0.035\" ",
+                "     .XrangeAdd \"Mw81*8\", \"Mw81*8\" ",
+                "     .YrangeAdd \"0.0\", \"0.0\" ",
+                "     .ZrangeAdd \"T\", \"T*8\" ",
+                "     .SingleEnded \"False\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define time domain solver parameters",
+            "version": "2014.5|23.0.0|20141010",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "With Solver ",
+                "     .Method \"Hexahedral\"",
+                "     .CalculationType \"TD-S\"",
+                "     .StimulationPort \"1\"",
+                "     .StimulationMode \"1\"",
+                "     .SteadyStateLimit \"-30.0\"",
+                "     .MeshAdaption \"False\"",
+                "     .CalculateModesOnly \"False\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "     .UseSensitivityAnalysis \"False\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set parametersweep options",
+            "version": "2015.6|24.0.2|20151030",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "    .SetSimulationType \"Transient\" ",
+                "End With "
+            ]
+        },
+        {
+            "caption": "time domain solver: bwc handling for reference solver frequency",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solver",
+                "     .PhaseReferenceFrequency \"Center\", \"25\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 23.493",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=23.493)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"23.493\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 23.634",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=23.634)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"23.634\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 23.775",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=23.775)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"23.775\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 23.917",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=23.917)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"23.917\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 24.058",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=24.058)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"24.058\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 24.199",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=24.199)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"24.199\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 24.34",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=24.34)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"24.34\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        }
+    ]
+}

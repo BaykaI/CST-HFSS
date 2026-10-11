@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SchematicTopology Version="2.5" Seed="1" Grid="25">
+    <BasePath>C:\Users\Svyatoslav\Desktop\DXF_corr\Vivaldi_freq\Model\DS</BasePath>
+    <Block Id="1" ForeignId="77620244" Class="MWSSCHEM" ImageIndex="1">
+        <Size Height="150" Width="150"/>
+        <Pins Options="" Distribution="Custom">
+            <Pin Index="0" Port="0" BlockPosition="Left">
+                <Label>1</Label>
+            </Pin>
+            <Ports>
+                <Port Name="1" Label=""/>
+            </Ports>
+        </Pins>
+        <Image FileName="../3D/Model.dib" Scale="AutoFit">
+            <Size Height="928" Width="1213"/>
+        </Image>
+        <Pos X="25" Y="-25"/>
+        <ToolTip>CST MICROWAVE STUDIO schematic block MWSSCHEM1</ToolTip>
+    </Block>
+</SchematicTopology>

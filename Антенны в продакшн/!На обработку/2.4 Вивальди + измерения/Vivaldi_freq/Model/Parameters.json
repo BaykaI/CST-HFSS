@@ -1,0 +1,15 @@
+{
+    "parameters": [
+        {
+            "expr": "1.93",
+            "name": "h_diel",
+            "value": "1.93"
+        },
+        {
+            "expr": "0.035",
+            "name": "h",
+            "value": "0.035"
+        }
+    ],
+    "version": 1
+}

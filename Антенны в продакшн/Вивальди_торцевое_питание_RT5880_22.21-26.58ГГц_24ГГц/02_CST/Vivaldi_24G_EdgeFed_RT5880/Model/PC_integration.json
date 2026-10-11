@@ -1,0 +1,89 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "y",
+         "type": "float",
+         "value": 25.0
+      },
+      {
+         "name": "x",
+         "type": "float",
+         "value": 13.0
+      },
+      {
+         "name": "m",
+         "type": "float",
+         "value": 0.2
+      },
+      {
+         "name": "Ws",
+         "type": "float",
+         "value": 0.2
+      },
+      {
+         "name": "Wmt",
+         "type": "float",
+         "value": 0.7
+      },
+      {
+         "name": "Wmc",
+         "type": "float",
+         "value": 0.2868
+      },
+      {
+         "name": "T",
+         "type": "float",
+         "value": 0.254
+      },
+      {
+         "name": "Smc",
+         "type": "float",
+         "value": 0.1434
+      },
+      {
+         "name": "Rs",
+         "type": "float",
+         "value": 1.316
+      },
+      {
+         "name": "MT",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "Ls",
+         "type": "float",
+         "value": 0.2868
+      },
+      {
+         "name": "Lmt",
+         "type": "float",
+         "value": 4.152
+      },
+      {
+         "name": "Lmc",
+         "type": "float",
+         "value": 1.599
+      },
+      {
+         "name": "Lf",
+         "type": "float",
+         "value": 19.0
+      },
+      {
+         "name": "Ft",
+         "type": "float",
+         "value": 180.0
+      },
+      {
+         "name": "Dc",
+         "type": "float",
+         "value": 1.599
+      }
+   ],
+   "outputVariables": []
+}

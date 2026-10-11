@@ -1,0 +1,66 @@
+{
+    "parameters": [
+        {
+            "expr": "15",
+            "name": "w",
+            "value": "15"
+        },
+        {
+            "expr": "11.5",
+            "name": "l",
+            "value": "11.5"
+        },
+        {
+            "expr": "3",
+            "name": "insert",
+            "value": "3"
+        },
+        {
+            "expr": "1",
+            "name": "gap",
+            "value": "1"
+        },
+        {
+            "expr": "20",
+            "name": "dis",
+            "value": "20"
+        },
+        {
+            "descr": "Antenna Length",
+            "expr": "35",
+            "name": "Y",
+            "value": "35"
+        },
+        {
+            "descr": "Antenna Width",
+            "expr": "35",
+            "name": "X",
+            "value": "35"
+        },
+        {
+            "descr": "Substrate Thickness",
+            "expr": "1.57",
+            "name": "SubT",
+            "value": "1.57"
+        },
+        {
+            "descr": "50 Ohm Microstrip line",
+            "expr": "2.8",
+            "name": "MlineW",
+            "value": "2.8"
+        },
+        {
+            "descr": "Metal Thickness",
+            "expr": "0.035",
+            "name": "MetT",
+            "value": "0.035"
+        },
+        {
+            "descr": "82.14",
+            "expr": "1",
+            "name": "MW82",
+            "value": "1"
+        }
+    ],
+    "version": 1
+}

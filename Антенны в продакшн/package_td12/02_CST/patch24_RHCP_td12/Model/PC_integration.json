@@ -1,0 +1,149 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "h",
+         "type": "float",
+         "value": 9.2
+      },
+      {
+         "name": "G",
+         "type": "float",
+         "value": 45.0
+      },
+      {
+         "name": "S",
+         "type": "float",
+         "value": 45.0
+      },
+      {
+         "name": "rp",
+         "type": "float",
+         "value": 0.635
+      },
+      {
+         "name": "rd",
+         "type": "float",
+         "value": 2.91
+      },
+      {
+         "name": "td",
+         "type": "float",
+         "value": 1.2
+      },
+      {
+         "name": "Lx",
+         "type": "float",
+         "value": 24.22
+      },
+      {
+         "name": "Ly",
+         "type": "float",
+         "value": 24.22
+      },
+      {
+         "name": "c",
+         "type": "float",
+         "value": 8.824
+      },
+      {
+         "name": "xf",
+         "type": "float",
+         "value": 11.21
+      },
+      {
+         "name": "hand",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "eps",
+         "type": "float",
+         "value": 4.4
+      },
+      {
+         "name": "tand",
+         "type": "float",
+         "value": 0.02
+      },
+      {
+         "name": "tcu",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "tgnd",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "ri",
+         "type": "float",
+         "value": 0.635
+      },
+      {
+         "name": "ro",
+         "type": "float",
+         "value": 2.05
+      },
+      {
+         "name": "tsh",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "Lcx",
+         "type": "float",
+         "value": 150.0
+      },
+      {
+         "name": "fmin",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "fmax",
+         "type": "float",
+         "value": 2.9
+      },
+      {
+         "name": "hw",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "tw",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "wdir",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "ga",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "hb",
+         "type": "float",
+         "value": 1.6
+      },
+      {
+         "name": "fl",
+         "type": "float",
+         "value": 12.7
+      },
+      {
+         "name": "flt",
+         "type": "float",
+         "value": 1.6
+      }
+   ],
+   "outputVariables": []
+}

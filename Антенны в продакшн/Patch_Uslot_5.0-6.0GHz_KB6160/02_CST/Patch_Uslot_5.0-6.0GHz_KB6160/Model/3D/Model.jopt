@@ -1,0 +1,362 @@
+{
+    "Optimizer": {
+        "Goals": [
+            {
+                "Complex Type": "MagdB20",
+                "Goal Name": "Result 1DC",
+                "Goal Norm": "MaxDiff",
+                "Goal active": "True",
+                "Operator": "<",
+                "Range From": "5.0",
+                "Range To": "6.0",
+                "Range Type": "Range",
+                "Result List": [
+                    {
+                        "Data Source": "Solver",
+                        "Treepath": "1D Results\\S-Parameters\\S1,1",
+                        "Type": "1D Complex"
+                    }
+                ],
+                "Target": "-20",
+                "Target Max": "0.0",
+                "Use Slope": "False",
+                "Weight": "1.0"
+            }
+        ],
+        "Parameters": {
+            "Parameter List": [
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "15.006334554497",
+                    "Max Value": "16.454",
+                    "Min Value": "13.462",
+                    "Parameter Name": "a"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "0.57442027135571",
+                    "Max Value": "0.6253",
+                    "Min Value": "0.5116",
+                    "Parameter Name": "a0"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "3.2471859578411",
+                    "Max Value": "3.5604",
+                    "Min Value": "2.913",
+                    "Parameter Name": "a1"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "9.4146210974165",
+                    "Max Value": "10.445",
+                    "Min Value": "8.546",
+                    "Parameter Name": "a2"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "0",
+                    "Max Value": "0.1",
+                    "Min Value": "-0.1",
+                    "Parameter Name": "ang"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "23.281555941072",
+                    "Max Value": "25.606",
+                    "Min Value": "20.95",
+                    "Parameter Name": "b"
+                },
+                {
+                    "Active": "True",
+                    "Anchors": "5",
+                    "Initial Value": "2.6972244646864",
+                    "Max Value": "2.9669",
+                    "Min Value": "2.6",
+                    "Parameter Name": "b1"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "6.8557782653218",
+                    "Max Value": "7.541",
+                    "Min Value": "6.17",
+                    "Parameter Name": "b2"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "3.5665991797775",
+                    "Max Value": "3.89",
+                    "Min Value": "3.1827",
+                    "Parameter Name": "c1"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "2.8404741337462",
+                    "Max Value": "3.1456",
+                    "Min Value": "2.5737",
+                    "Parameter Name": "c2"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "1.05",
+                    "Max Value": "1.26",
+                    "Min Value": "0.84",
+                    "Parameter Name": "coef"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "1.5",
+                    "Max Value": "1.1",
+                    "Min Value": "0.9",
+                    "Parameter Name": "d1"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "3.5",
+                    "Max Value": "2.53",
+                    "Min Value": "2.07",
+                    "Parameter Name": "d2"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "3.2654289666049",
+                    "Max Value": "3.6485",
+                    "Min Value": "2.9851",
+                    "Parameter Name": "d4"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "0.056",
+                    "Max Value": "0.22",
+                    "Min Value": "0.18",
+                    "Parameter Name": "dh"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "2",
+                    "Max Value": "2.1",
+                    "Min Value": "1.9",
+                    "Parameter Name": "d_T"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "35",
+                    "Max Value": "55",
+                    "Min Value": "45",
+                    "Parameter Name": "d_X"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "35",
+                    "Max Value": "55",
+                    "Min Value": "45",
+                    "Parameter Name": "d_Y"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "4.45",
+                    "Max Value": "1.575",
+                    "Min Value": "1.425",
+                    "Parameter Name": "eps"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "4.45",
+                    "Max Value": "1.575",
+                    "Min Value": "1.425",
+                    "Parameter Name": "eps2"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "1.7e+09",
+                    "Max Value": "6.38e+9",
+                    "Min Value": "5.22e+9",
+                    "Parameter Name": "f0"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "1",
+                    "Max Value": "1.1",
+                    "Min Value": "0.9",
+                    "Parameter Name": "h1"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "3",
+                    "Max Value": "2.5948",
+                    "Min Value": "1.8408",
+                    "Parameter Name": "h2"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "1",
+                    "Max Value": "1.1",
+                    "Min Value": "0.9",
+                    "Parameter Name": "h3"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "1.4",
+                    "Max Value": "2.2",
+                    "Min Value": "1.8",
+                    "Parameter Name": "h_port"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "4",
+                    "Max Value": "3.3",
+                    "Min Value": "2.7",
+                    "Parameter Name": "l_port"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "3.3551669671785",
+                    "Max Value": "3.6594",
+                    "Min Value": "2.9941",
+                    "Parameter Name": "L_T"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "0.1",
+                    "Max Value": "0.0385",
+                    "Min Value": "0.0315",
+                    "Parameter Name": "t"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "0.1",
+                    "Max Value": "0.105",
+                    "Min Value": "0.095",
+                    "Parameter Name": "t_"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "1.9",
+                    "Max Value": "1.995",
+                    "Min Value": "1.805",
+                    "Parameter Name": "w0"
+                },
+                {
+                    "Active": "True",
+                    "Anchors": "5",
+                    "Initial Value": "0.7126439066435",
+                    "Max Value": "0.7839",
+                    "Min Value": "0.6414",
+                    "Parameter Name": "w1"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "1.1313062332163",
+                    "Max Value": "1.2428",
+                    "Min Value": "1.0169",
+                    "Parameter Name": "w2"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "1.1889128397633",
+                    "Max Value": "1.3144",
+                    "Min Value": "1.0754",
+                    "Parameter Name": "w_T"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "cos(90*pi/180)",
+                    "Max Value": "0.1",
+                    "Min Value": "-0.1",
+                    "Parameter Name": "x"
+                }
+            ],
+            "Range Percentage": "10",
+            "Start From Current": "True"
+        },
+        "Settings": {
+            "CMAES Settings": {
+                "Maximal Iterations": 3000,
+                "Seed": 1,
+                "Sigma": "0.2",
+                "Use External Anchor": "True",
+                "Use Maximal Iterations": "True"
+            },
+            "Classic Powell Settings": {
+                "Accuracy": "0.01"
+            },
+            "General Settings": {
+                "Algorithm Type": "Trust Region Framework",
+                "Data Storage Type": "All",
+                "Goal Summary Type": "Sum of all goals",
+                "Move Mesh": "False",
+                "Start Active Solver": "True",
+                "Use Data Of Prev Calculations": "True"
+            },
+            "Genetic Algorithm Settings": {
+                "Generation Size": 32,
+                "Goal Function Level": "0",
+                "Initial Distribution": "Latin Hypercube Distribution",
+                "Interpolation": "No Interpolation",
+                "Maximal Iterations": 30,
+                "Mutation Rate": 60,
+                "Seed": 1
+            },
+            "Nelder Mead Simplex Settings": {
+                "Goal Function Level": "0",
+                "Initial Distribution": "Noisy Latin Hypercube Distribution",
+                "Maximal Iterations": 250,
+                "Min Simplex Size": "1e-06",
+                "Seed": 1,
+                "Use External Anchor": "True",
+                "Use Maximal Iterations": "False"
+            },
+            "Particle Swarm Settings": {
+                "Generation Size": 30,
+                "Goal Function Level": "0",
+                "Initial Distribution": "Latin Hypercube Distribution",
+                "Interpolation": "No Interpolation",
+                "Maximal Iterations": 15,
+                "Seed": 1
+            },
+            "Quasi Newton Settings": {
+                "Refinements": "1"
+            },
+            "Trust Region Settings": {
+                "Domain Accuracy": "0.01",
+                "Finite Differences Delta": "Automatic",
+                "Maximal Iterations": 500,
+                "Sigma": "0.2",
+                "Use Maximal Iterations": "False"
+            }
+        },
+        "Version": 1
+    }
+}

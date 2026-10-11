@@ -1,0 +1,66 @@
+{
+    "SENSITIVITY_ANALYSIS_USER_PARAMETER": {
+        "items": []
+    },
+    "SUPPORT_MANAGEMENT": {
+        "items": [],
+        "number_of_items": 0,
+        "version": 202001
+    },
+    "probes_positions": [
+        {
+            "id": 0,
+            "xpos": 0.0,
+            "ypos": 0.0,
+            "zpos": 100000.0
+        },
+        {
+            "id": 1,
+            "xpos": 45.0,
+            "ypos": 0.0,
+            "zpos": 100000.0
+        },
+        {
+            "id": 2,
+            "xpos": 45.0,
+            "ypos": 45.0,
+            "zpos": 100000.0
+        },
+        {
+            "id": 3,
+            "xpos": 45.0,
+            "ypos": 90.0,
+            "zpos": 100000.0
+        },
+        {
+            "id": 4,
+            "xpos": 45.0,
+            "ypos": 135.0,
+            "zpos": 100000.0
+        },
+        {
+            "id": 5,
+            "xpos": 45.0,
+            "ypos": 180.0,
+            "zpos": 100000.0
+        },
+        {
+            "id": 6,
+            "xpos": 45.0,
+            "ypos": 225.0,
+            "zpos": 100000.0
+        },
+        {
+            "id": 7,
+            "xpos": 45.0,
+            "ypos": 270.0,
+            "zpos": 100000.0
+        },
+        {
+            "id": 8,
+            "xpos": 45.0,
+            "ypos": 315.0,
+            "zpos": 100000.0
+        }
+    ]
+}

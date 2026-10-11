@@ -1,0 +1,15 @@
+G04 Patch U-slot 2.2-2.9 GHz board A (feed)*
+G04 units mm, origin = lower left board corner, view from top*
+%FSLAX46Y46*%
+%MOMM*%
+%TF.FileFunction,Profile,NP*%
+%ADD10C,0.100000*%
+G01*
+%LPD*%
+D10*
+X0Y0D02*
+X76562500Y0D01*
+X76562500Y76562500D01*
+X0Y76562500D01*
+X0Y0D01*
+M02*

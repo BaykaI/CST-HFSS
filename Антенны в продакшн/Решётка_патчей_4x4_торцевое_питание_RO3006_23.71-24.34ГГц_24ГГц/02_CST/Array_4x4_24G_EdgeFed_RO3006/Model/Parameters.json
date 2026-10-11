@@ -1,0 +1,103 @@
+{
+    "parameters": [
+        {
+            "expr": "3.4",
+            "name": "width",
+            "value": "3.4"
+        },
+        {
+            "expr": "1.4",
+            "name": "qw35",
+            "value": "1.4"
+        },
+        {
+            "expr": "1.66",
+            "name": "qw25",
+            "value": "1.66"
+        },
+        {
+            "expr": "2.38",
+            "name": "length",
+            "value": "2.38"
+        },
+        {
+            "expr": "0.9",
+            "name": "insert",
+            "value": "0.9"
+        },
+        {
+            "descr": "6.25",
+            "expr": "6.1",
+            "name": "half_wl",
+            "value": "6.1"
+        },
+        {
+            "expr": "W_50ohm+0.4",
+            "name": "gap",
+            "value": "0.72"
+        },
+        {
+            "expr": "0.4",
+            "name": "edge",
+            "value": "0.4"
+        },
+        {
+            "expr": "1.2",
+            "name": "delay1",
+            "value": "1.2"
+        },
+        {
+            "expr": "1.1",
+            "name": "delay",
+            "value": "1.1"
+        },
+        {
+            "descr": "0.3",
+            "expr": "W_50ohm",
+            "name": "Wantenna",
+            "value": "0.32"
+        },
+        {
+            "descr": "0.42",
+            "expr": "0.32",
+            "name": "W_50ohm",
+            "value": "0.32"
+        },
+        {
+            "expr": "0.6",
+            "name": "W_35ohm",
+            "value": "0.6"
+        },
+        {
+            "expr": "1.03",
+            "name": "W_25ohm",
+            "value": "1.03"
+        },
+        {
+            "expr": "0.2",
+            "name": "W_100ohm",
+            "value": "0.2"
+        },
+        {
+            "expr": "15",
+            "name": "S_y",
+            "value": "15"
+        },
+        {
+            "expr": "15",
+            "name": "S_x",
+            "value": "15"
+        },
+        {
+            "expr": "0.254",
+            "name": "S_thick",
+            "value": "0.254"
+        },
+        {
+            "expr": "0.035",
+            "name": "M_thick",
+            "value": "0.035"
+        }
+    ],
+    "version": 1
+}

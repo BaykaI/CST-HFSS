@@ -1,0 +1,35 @@
+{
+    "parameters": [
+        {
+            "expr": "2.9",
+            "name": "R2",
+            "value": "2.9"
+        },
+        {
+            "expr": "8.8",
+            "name": "lam",
+            "value": "8.8"
+        },
+        {
+            "expr": "3.6",
+            "name": "R1",
+            "value": "3.6"
+        },
+        {
+            "expr": "16.5",
+            "name": "Lkr",
+            "value": "16.5"
+        },
+        {
+            "expr": "1.41",
+            "name": "Rtr",
+            "value": "1.41"
+        },
+        {
+            "expr": "2.42",
+            "name": "Ltr",
+            "value": "2.42"
+        }
+    ],
+    "version": 1
+}

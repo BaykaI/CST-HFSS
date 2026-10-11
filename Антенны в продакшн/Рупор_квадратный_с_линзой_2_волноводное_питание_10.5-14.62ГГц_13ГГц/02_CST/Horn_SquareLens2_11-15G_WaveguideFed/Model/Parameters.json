@@ -1,0 +1,40 @@
+{
+    "parameters": [
+        {
+            "expr": "-sqr((930.25*2/b/b+1)*a*a)",
+            "name": "z",
+            "value": "-19.5833136327718"
+        },
+        {
+            "expr": "14.5",
+            "name": "w",
+            "value": "14.5"
+        },
+        {
+            "expr": "2.3",
+            "name": "lll",
+            "value": "2.3"
+        },
+        {
+            "expr": "6",
+            "name": "ll",
+            "value": "6"
+        },
+        {
+            "expr": "9",
+            "name": "b",
+            "value": "9"
+        },
+        {
+            "expr": "4",
+            "name": "a",
+            "value": "4"
+        },
+        {
+            "expr": "110",
+            "name": "L",
+            "value": "110"
+        }
+    ],
+    "version": 1
+}

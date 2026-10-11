@@ -1,0 +1,55 @@
+{
+    "parameters": [
+        {
+            "expr": "40",
+            "name": "w",
+            "value": "40"
+        },
+        {
+            "expr": "29.1",
+            "name": "l",
+            "value": "29.1"
+        },
+        {
+            "expr": "7",
+            "name": "insert",
+            "value": "7"
+        },
+        {
+            "expr": "1.5",
+            "name": "gap",
+            "value": "1.5"
+        },
+        {
+            "descr": "Antenna Length",
+            "expr": "70",
+            "name": "Y",
+            "value": "70"
+        },
+        {
+            "descr": "Antenna Width",
+            "expr": "70",
+            "name": "X",
+            "value": "70"
+        },
+        {
+            "descr": "Substrate Thickness",
+            "expr": "1.57",
+            "name": "SubT",
+            "value": "1.57"
+        },
+        {
+            "descr": "50 Ohm Microstrip line",
+            "expr": "2.8",
+            "name": "MlineW",
+            "value": "2.8"
+        },
+        {
+            "descr": "Metal Thickness",
+            "expr": "0.035",
+            "name": "MetT",
+            "value": "0.035"
+        }
+    ],
+    "version": 1
+}

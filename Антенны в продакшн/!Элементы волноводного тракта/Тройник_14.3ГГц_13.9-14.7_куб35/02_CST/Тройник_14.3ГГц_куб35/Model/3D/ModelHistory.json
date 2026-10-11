@@ -1,0 +1,376 @@
+{
+    "general": {
+        "version": "2026.1",
+        "date": "2025-10-22",
+        "acis": "35.0.0",
+        "buildnumber": "20251022",
+        "project_type": "MWS",
+        "length": "mm",
+        "frequency": {
+            "unit": "GHz",
+            "minimum": "13.300000000000001",
+            "maximum": "15.300000000000001",
+            "minimum_expr": "f_min",
+            "maximum_expr": "f_max"
+        },
+        "time": "ns",
+        "created": "2026.1|35.0.0|20251022"
+    },
+    "history": [
+        {
+            "caption": "units",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Units",
+                ".Geometry \"mm\"",
+                ".Frequency \"GHz\"",
+                ".Time \"ns\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "background pec",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Background",
+                ".ResetBackground",
+                ".Type \"Pec\"",
+                ".XminSpace \"0\"",
+                ".XmaxSpace \"0\"",
+                ".YminSpace \"0\"",
+                ".YmaxSpace \"0\"",
+                ".ZminSpace \"0\"",
+                ".ZmaxSpace \"0\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boundaries",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Boundary",
+                ".Xmin \"electric\"",
+                ".Xmax \"electric\"",
+                ".Ymin \"electric\"",
+                ".Ymax \"electric\"",
+                ".Zmin \"electric\"",
+                ".Zmax \"electric\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "side arm -z",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"SideM\"",
+                ".Component \"Vac\"",
+                ".Material \"Vacuum\"",
+                ".Xrange \"0\", \"a\"",
+                ".Yrange \"0\", \"b\"",
+                ".Zrange \"-Lz\", \"-zV/2\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "side arm +z",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"SideP\"",
+                ".Component \"Vac\"",
+                ".Material \"Vacuum\"",
+                ".Xrange \"0\", \"a\"",
+                ".Yrange \"0\", \"b\"",
+                ".Zrange \"zV/2\", \"Lz\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "central section",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"Core\"",
+                ".Component \"Vac\"",
+                ".Material \"Vacuum\"",
+                ".Xrange \"0\", \"xV\"",
+                ".Yrange \"y0\", \"y1\"",
+                ".Zrange \"-zV/2\", \"zV/2\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "H window",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"HWin\"",
+                ".Component \"Vac\"",
+                ".Material \"Vacuum\"",
+                ".Xrange \"xV\", \"xV+xV2\"",
+                ".Yrange \"y0\", \"y1\"",
+                ".Zrange \"-zV2/2\", \"zV2/2\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "H arm",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"HArm\"",
+                ".Component \"Vac\"",
+                ".Material \"Vacuum\"",
+                ".Xrange \"xV+xV2\", \"a/2+Lx\"",
+                ".Yrange \"0\", \"b\"",
+                ".Zrange \"-a/2\", \"a/2\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "E step",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"EStep\"",
+                ".Component \"Vac\"",
+                ".Material \"Vacuum\"",
+                ".Xrange \"a/2-xV3/2\", \"a/2+xV3/2\"",
+                ".Yrange \"y1\", \"y1+yV3\"",
+                ".Zrange \"-zV3/2\", \"zV3/2\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "E arm",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"EArm\"",
+                ".Component \"Vac\"",
+                ".Material \"Vacuum\"",
+                ".Xrange \"0\", \"a\"",
+                ".Yrange \"y1+yV3\", \"b/2+Ly\"",
+                ".Zrange \"-b/2\", \"b/2\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "unite",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Add \"Vac:Core\", \"Vac:SideM\"",
+                "Solid.Add \"Vac:Core\", \"Vac:SideP\"",
+                "Solid.Add \"Vac:Core\", \"Vac:HWin\"",
+                "Solid.Add \"Vac:Core\", \"Vac:HArm\"",
+                "Solid.Add \"Vac:Core\", \"Vac:EStep\"",
+                "Solid.Add \"Vac:Core\", \"Vac:EArm\""
+            ]
+        },
+        {
+            "caption": "post 1",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder",
+                ".Reset",
+                ".Name \"Post1\"",
+                ".Component \"Cut\"",
+                ".Material \"PEC\"",
+                ".OuterRadius \"r1\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"y\"",
+                ".Yrange \"y0\", \"h1\"",
+                ".Xcenter \"x1\"",
+                ".Zcenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With",
+                "Solid.Subtract \"Vac:Core\", \"Cut:Post1\""
+            ]
+        },
+        {
+            "caption": "block",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"Block\"",
+                ".Component \"Cut\"",
+                ".Material \"PEC\"",
+                ".Xrange \"0\", \"x2\"",
+                ".Yrange \"y0\", \"h2\"",
+                ".Zrange \"-z2/2\", \"z2/2\"",
+                ".Create",
+                "End With",
+                "Solid.Subtract \"Vac:Core\", \"Cut:Block\""
+            ]
+        },
+        {
+            "caption": "H floor step",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                ".Reset",
+                ".Name \"HStep\"",
+                ".Component \"Cut\"",
+                ".Material \"PEC\"",
+                ".Xrange \"xV+xV2\", \"xV+xV2+ls\"",
+                ".Yrange \"0\", \"hs\"",
+                ".Zrange \"-a/2\", \"a/2\"",
+                ".Create",
+                "End With",
+                "Solid.Subtract \"Vac:Core\", \"Cut:HStep\""
+            ]
+        },
+        {
+            "caption": "center stepped post",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder",
+                ".Reset",
+                ".Name \"Cone1\"",
+                ".Component \"Cut\"",
+                ".Material \"PEC\"",
+                ".OuterRadius \"rc1\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"y\"",
+                ".Yrange \"y0\", \"y0+dh1\"",
+                ".Xcenter \"xc\"",
+                ".Zcenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With",
+                "With Cylinder",
+                ".Reset",
+                ".Name \"Cone2\"",
+                ".Component \"Cut\"",
+                ".Material \"PEC\"",
+                ".OuterRadius \"rc2\"",
+                ".InnerRadius \"0\"",
+                ".Axis \"y\"",
+                ".Yrange \"y0+dh1\", \"y0+dh1+dh2\"",
+                ".Xcenter \"xc\"",
+                ".Zcenter \"0\"",
+                ".Segments \"0\"",
+                ".Create",
+                "End With",
+                "Solid.Subtract \"Vac:Core\", \"Cut:Cone1\"",
+                "Solid.Subtract \"Vac:Core\", \"Cut:Cone2\""
+            ]
+        },
+        {
+            "caption": "ports",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Port",
+                ".Reset",
+                ".PortNumber \"1\"",
+                ".NumberOfModes \"1\"",
+                ".Coordinates \"Free\"",
+                ".Orientation \"xmax\"",
+                ".PortOnBound \"True\"",
+                ".ClipPickedPortToBound \"False\"",
+                ".Xrange \"a/2+Lx\", \"a/2+Lx\"",
+                ".Yrange \"0\", \"b\"",
+                ".Zrange \"-a/2\", \"a/2\"",
+                ".Create",
+                "End With",
+                "With Port",
+                ".Reset",
+                ".PortNumber \"2\"",
+                ".NumberOfModes \"1\"",
+                ".Coordinates \"Free\"",
+                ".Orientation \"ymax\"",
+                ".PortOnBound \"True\"",
+                ".ClipPickedPortToBound \"False\"",
+                ".Xrange \"0\", \"a\"",
+                ".Yrange \"b/2+Ly\", \"b/2+Ly\"",
+                ".Zrange \"-b/2\", \"b/2\"",
+                ".Create",
+                "End With",
+                "With Port",
+                ".Reset",
+                ".PortNumber \"3\"",
+                ".NumberOfModes \"1\"",
+                ".Coordinates \"Free\"",
+                ".Orientation \"zmin\"",
+                ".PortOnBound \"True\"",
+                ".ClipPickedPortToBound \"False\"",
+                ".Xrange \"0\", \"a\"",
+                ".Yrange \"0\", \"b\"",
+                ".Zrange \"-Lz\", \"-Lz\"",
+                ".Create",
+                "End With",
+                "With Port",
+                ".Reset",
+                ".PortNumber \"4\"",
+                ".NumberOfModes \"1\"",
+                ".Coordinates \"Free\"",
+                ".Orientation \"zmax\"",
+                ".PortOnBound \"True\"",
+                ".ClipPickedPortToBound \"False\"",
+                ".Xrange \"0\", \"a\"",
+                ".Yrange \"0\", \"b\"",
+                ".Zrange \"Lz\", \"Lz\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "freq",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solver.FrequencyRange \"f_min\", \"f_max\""
+            ]
+        }
+    ]
+}

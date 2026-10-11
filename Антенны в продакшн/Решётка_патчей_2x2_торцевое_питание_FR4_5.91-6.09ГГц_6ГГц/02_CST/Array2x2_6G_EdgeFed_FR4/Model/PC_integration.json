@@ -1,0 +1,89 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "w",
+         "type": "float",
+         "value": 16.0
+      },
+      {
+         "name": "l",
+         "type": "float",
+         "value": 11.0
+      },
+      {
+         "name": "insert",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "gap",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "dis",
+         "type": "float",
+         "value": 30.0
+      },
+      {
+         "name": "Y",
+         "type": "float",
+         "value": 35.0
+      },
+      {
+         "name": "X",
+         "type": "float",
+         "value": 35.0
+      },
+      {
+         "name": "SubT",
+         "type": "float",
+         "value": 1.57
+      },
+      {
+         "name": "QW58",
+         "type": "float",
+         "value": 9.0
+      },
+      {
+         "name": "QW45",
+         "type": "float",
+         "value": 5.125
+      },
+      {
+         "name": "MlineW",
+         "type": "float",
+         "value": 2.8
+      },
+      {
+         "name": "MetT",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "MW82",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "MW58",
+         "type": "float",
+         "value": 2.5
+      },
+      {
+         "name": "MW45",
+         "type": "float",
+         "value": 3.4
+      },
+      {
+         "name": "LineToPatch",
+         "type": "float",
+         "value": 3.0
+      }
+   ],
+   "outputVariables": []
+}

@@ -1,0 +1,142 @@
+{
+    "Optimizer": {
+        "Goals": [
+            {
+                "Goal Name": "Result Template",
+                "Goal Norm": "Diff",
+                "Goal active": "True",
+                "Operator": ">",
+                "Result List": [
+                    {
+                        "Data Source": "TBPP",
+                        "Template": "Directivity,theta=0,phi=90.0,Value",
+                        "Type": "0D"
+                    }
+                ],
+                "Target": "16",
+                "Target Max": "0.0",
+                "Use Slope": "False",
+                "Weight": "1.0"
+            }
+        ],
+        "Parameters": {
+            "Parameter List": [
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "10",
+                    "Max Value": "11",
+                    "Min Value": "9",
+                    "Parameter Name": "b"
+                },
+                {
+                    "Active": "True",
+                    "Anchors": "5",
+                    "Initial Value": "2.9835",
+                    "Max Value": "3.2818",
+                    "Min Value": "2.6851",
+                    "Parameter Name": "deep"
+                },
+                {
+                    "Active": "True",
+                    "Anchors": "5",
+                    "Initial Value": "9.7499387075416",
+                    "Max Value": "10.725",
+                    "Min Value": "8.775",
+                    "Parameter Name": "gro_width"
+                },
+                {
+                    "Active": "True",
+                    "Anchors": "5",
+                    "Initial Value": "19.1675",
+                    "Max Value": "21.084",
+                    "Min Value": "17.251",
+                    "Parameter Name": "period"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "11.77",
+                    "Max Value": "12.947",
+                    "Min Value": "10.593",
+                    "Parameter Name": "slit_width"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "12",
+                    "Max Value": "13.2",
+                    "Min Value": "10.8",
+                    "Parameter Name": "thick"
+                },
+                {
+                    "Active": "False",
+                    "Anchors": "5",
+                    "Initial Value": "2.89",
+                    "Max Value": "3.179",
+                    "Min Value": "2.601",
+                    "Parameter Name": "width"
+                }
+            ],
+            "Range Percentage": "10",
+            "Start From Current": "True"
+        },
+        "Settings": {
+            "CMAES Settings": {
+                "Maximal Iterations": 3000,
+                "Seed": 1,
+                "Sigma": "0.2",
+                "Use External Anchor": "True",
+                "Use Maximal Iterations": "True"
+            },
+            "Classic Powell Settings": {
+                "Accuracy": "0.01"
+            },
+            "General Settings": {
+                "Algorithm Type": "Interpolated Quasi Newton",
+                "Data Storage Type": "None",
+                "Goal Summary Type": "Sum of all goals",
+                "Move Mesh": "False",
+                "Start Active Solver": "True",
+                "Use Data Of Prev Calculations": "False"
+            },
+            "Genetic Algorithm Settings": {
+                "Generation Size": 32,
+                "Goal Function Level": "0",
+                "Initial Distribution": "Latin Hypercube Distribution",
+                "Interpolation": "No Interpolation",
+                "Maximal Iterations": 30,
+                "Mutation Rate": 60,
+                "Seed": 1
+            },
+            "Nelder Mead Simplex Settings": {
+                "Goal Function Level": "0",
+                "Initial Distribution": "Noisy Latin Hypercube Distribution",
+                "Maximal Iterations": 250,
+                "Min Simplex Size": "1e-06",
+                "Seed": 1,
+                "Use External Anchor": "True",
+                "Use Maximal Iterations": "False"
+            },
+            "Particle Swarm Settings": {
+                "Generation Size": 30,
+                "Goal Function Level": "0",
+                "Initial Distribution": "Latin Hypercube Distribution",
+                "Interpolation": "No Interpolation",
+                "Maximal Iterations": 15,
+                "Seed": 1
+            },
+            "Quasi Newton Settings": {
+                "Refinements": "1"
+            },
+            "Trust Region Settings": {
+                "Domain Accuracy": "0.01",
+                "Finite Differences Delta": "Automatic",
+                "Maximal Iterations": 500,
+                "Sigma": "0.2",
+                "Use Maximal Iterations": "False"
+            }
+        },
+        "Version": 1
+    }
+}

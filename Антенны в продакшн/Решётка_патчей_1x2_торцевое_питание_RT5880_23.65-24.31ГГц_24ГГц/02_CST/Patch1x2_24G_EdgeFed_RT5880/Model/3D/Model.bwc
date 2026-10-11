@@ -1,0 +1,265 @@
+3500 0 14 0           
+13 CST_HEXMESHER 12 ACIS 35.0 NT 24 Thu Oct  8 17:40:19 2026 
+1 9.9999999999999995e-07 1e-10 
+T @77 676C56UPAUK_KMVNSYW74U3DW8RUQEN3S8RBQ2Q2QCDVSRP8UCGVPMQDY8PBQ854YCTKFG5WEAQKF 
+face $14 -1 -1 $-1 $-1 $15 $-1 $-1 $16 reversed single F F #
+face $17 -1 -1 $-1 $-1 $18 $-1 $-1 $19 forward single F F #
+edge $20 -1 -1 $-1 $21 0 $22 0.035000000000000003 $-1 $23 forward @7 unknown F #
+vertex $24 -1 -1 $-1 $-1 $25 #
+face $26 -1 -1 $-1 $-1 $27 $-1 $-1 $28 forward single F F #
+edge $29 -1 -1 $-1 $30 0 $31 0.035000000000000003 $-1 $32 forward @7 unknown F #
+vertex $33 -1 -1 $-1 $-1 $34 #
+face $35 -1 -1 $-1 $-1 $36 $-1 $-1 $37 forward single F F #
+edge $38 -1 -1 $-1 $39 0 $40 0.035000000000000003 $-1 $41 forward @7 unknown F #
+vertex $42 -1 -1 $-1 $-1 $43 #
+face $44 -1 -1 $-1 $-1 $45 $-1 $-1 $46 forward single F F #
+edge $47 -1 -1 $-1 $48 0 $49 0.035000000000000003 $-1 $50 forward @7 unknown F #
+vertex $51 -1 -1 $-1 $-1 $52 #
+face $53 -1 -1 $-1 $-1 $54 $-1 $-1 $55 forward single F F #
+name_attrib-gen-attrib $-1 -1 $56 $-1 $0 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid4 #
+loop $-1 -1 -1 $-1 $-1 $57 $0 F unknown #
+plane-surface $-1 -1 -1 $-1 0 -5.0250000000000004 0.017500000000000002 0 1 0 0 0 1 forward_v I I I I #
+name_attrib-gen-attrib $-1 -1 $58 $-1 $1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid6 #
+loop $-1 -1 -1 $-1 $-1 $59 $1 F unknown #
+plane-surface $-1 -1 -1 $-1 7.5 -3.9750000000000001 0 1 0 -0 -0 1 -0 forward_v I I I I #
+name_attrib-gen-attrib $-1 -1 $60 $-1 $2 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+vertex $-1 -1 -1 $-1 $2 $61 #
+vertex $-1 -1 -1 $-1 $2 $62 #
+straight-curve $-1 -1 -1 $-1 0.14999999999999991 -5.3250000000000002 0 0 0 1 1 I I #
+name_attrib-gen-attrib $-1 -1 $63 $-1 $3 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+point $-1 -1 -1 $-1 0.14999999999999991 -5.3250000000000002 0 #
+name_attrib-gen-attrib $-1 -1 $64 $-1 $4 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+loop $-1 -1 -1 $-1 $-1 $65 $4 F unknown #
+plane-surface $-1 -1 -1 $-1 -0.85000000000000009 -5.3250000000000002 0 0 -1 0 1 0 0 forward_v I I I I #
+name_attrib-gen-attrib $-1 -1 $66 $-1 $5 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+vertex $-1 -1 -1 $-1 $5 $67 #
+vertex $-1 -1 -1 $-1 $5 $68 #
+straight-curve $-1 -1 -1 $-1 0.14999999999999991 -6.0249999999999995 0 0 0 1 1 I I #
+name_attrib-gen-attrib $-1 -1 $69 $-1 $6 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+point $-1 -1 -1 $-1 0.14999999999999991 -6.0249999999999995 0 #
+name_attrib-gen-attrib $-1 -1 $70 $-1 $7 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+loop $-1 -1 -1 $-1 $-1 $71 $7 F unknown #
+plane-surface $-1 -1 -1 $-1 0.14999999999999991 -6.1749999999999998 0 1 0 0 0 1 0 forward_v I I I I #
+name_attrib-gen-attrib $-1 -1 $72 $-1 $8 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+vertex $-1 -1 -1 $-1 $8 $73 #
+vertex $-1 -1 -1 $-1 $8 $74 #
+straight-curve $-1 -1 -1 $-1 -2.1499999999999999 -6.3250000000000002 0 0 0 1 1 I I #
+name_attrib-gen-attrib $-1 -1 $75 $-1 $9 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+point $-1 -1 -1 $-1 -2.1499999999999999 -6.3250000000000002 0 #
+name_attrib-gen-attrib $-1 -1 $76 $-1 $10 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+loop $-1 -1 -1 $-1 $-1 $77 $10 F unknown #
+plane-surface $-1 -1 -1 $-1 -2.1499999999999999 -5.6749999999999998 0 -1 0 0 0 -1 0 forward_v I I I I #
+name_attrib-gen-attrib $-1 -1 $78 $-1 $11 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+vertex $-1 -1 -1 $-1 $11 $79 #
+vertex $-1 -1 -1 $-1 $11 $80 #
+straight-curve $-1 -1 -1 $-1 -2.1499999999999999 -5.0250000000000004 0 0 0 1 1 I I #
+name_attrib-gen-attrib $-1 -1 $81 $-1 $12 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+point $-1 -1 -1 $-1 -2.1499999999999999 -5.0250000000000004 0 #
+name_attrib-gen-attrib $-1 -1 $82 $-1 $13 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @11 ntop:solid7 #
+loop $-1 -1 -1 $-1 $-1 $83 $13 F unknown #
+plane-surface $-1 -1 -1 $-1 -1 -5.0250000000000004 0 0 1 0 -1 -0 -0 forward_v I I I I #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $84 $14 $0 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+coedge $-1 -1 -1 $-1 $85 $86 $-1 $87 forward $15 $-1 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $88 $17 $1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+coedge $-1 -1 -1 $-1 $89 $90 $-1 $91 forward $18 $-1 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $92 $20 $2 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+point $-1 -1 -1 $-1 0.14999999999999991 -5.3250000000000002 0 #
+point $-1 -1 -1 $-1 0.14999999999999991 -5.3250000000000002 0.035000000000000003 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $93 $24 $3 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 2 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $94 $26 $4 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+coedge $-1 -1 -1 $-1 $95 $96 $-1 $97 forward $27 $-1 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $98 $29 $5 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+point $-1 -1 -1 $-1 0.14999999999999991 -6.0249999999999995 0 #
+point $-1 -1 -1 $-1 0.14999999999999991 -6.0249999999999995 0.035000000000000003 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $99 $33 $6 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 2 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $100 $35 $7 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+coedge $-1 -1 -1 $-1 $101 $102 $-1 $103 forward $36 $-1 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $104 $38 $8 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+point $-1 -1 -1 $-1 -2.1499999999999999 -6.3250000000000002 0 #
+point $-1 -1 -1 $-1 -2.1499999999999999 -6.3250000000000002 0.035000000000000003 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $105 $42 $9 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 2 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $106 $44 $10 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+coedge $-1 -1 -1 $-1 $107 $108 $-1 $109 forward $45 $-1 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $110 $47 $11 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+point $-1 -1 -1 $-1 -2.1499999999999999 -5.0250000000000004 0 #
+point $-1 -1 -1 $-1 -2.1499999999999999 -5.0250000000000004 0.035000000000000003 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $111 $51 $12 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 2 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $112 $53 $13 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+coedge $-1 -1 -1 $-1 $113 $114 $-1 $115 forward $54 $-1 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $116 $56 $0 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 61 #
+coedge $-1 -1 -1 $-1 $117 $57 $-1 $118 reversed $15 $-1 #
+coedge $-1 -1 -1 $-1 $57 $117 $-1 $119 reversed $15 $-1 #
+edge $120 -1 -1 $-1 $121 -0.017500000000000002 $122 0.017500000000000002 $57 $123 forward @7 unknown F #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $124 $58 $1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 102 #
+coedge $-1 -1 -1 $-1 $125 $59 $-1 $126 reversed $18 $-1 #
+coedge $-1 -1 -1 $-1 $59 $125 $-1 $127 forward $18 $-1 #
+edge $128 -1 -1 $-1 $129 0 $130 0.29999999999999982 $59 $131 forward @7 unknown F #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $132 $60 $2 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 111 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $133 $63 $3 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 111 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $134 $64 $4 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 112 #
+coedge $-1 -1 -1 $-1 $135 $65 $-1 $136 reversed $27 $-1 #
+coedge $-1 -1 -1 $-1 $65 $135 $-1 $137 forward $27 $-1 #
+edge $138 -1 -1 $-1 $139 -2.1499999999999999 $140 -0.14999999999999991 $65 $141 forward @7 unknown F #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $142 $66 $5 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 113 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $143 $69 $6 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 113 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $144 $70 $7 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 114 #
+coedge $-1 -1 -1 $-1 $145 $71 $-1 $146 reversed $36 $-1 #
+coedge $-1 -1 -1 $-1 $71 $145 $-1 $147 forward $36 $-1 #
+edge $148 -1 -1 $-1 $149 0 $150 0.30000000000000071 $71 $151 forward @7 unknown F #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $152 $72 $8 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 115 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $153 $75 $9 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 115 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $154 $76 $10 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 116 #
+coedge $-1 -1 -1 $-1 $155 $77 $-1 $156 reversed $45 $-1 #
+coedge $-1 -1 -1 $-1 $77 $155 $-1 $157 forward $45 $-1 #
+edge $158 -1 -1 $-1 $159 -1.150000000000001 $160 0.15000000000000005 $77 $161 forward @7 unknown F #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $162 $78 $11 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 117 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $163 $81 $12 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 117 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $164 $82 $13 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 118 #
+coedge $-1 -1 -1 $-1 $165 $83 $-1 $166 reversed $54 $-1 #
+coedge $-1 -1 -1 $-1 $83 $165 $-1 $167 forward $54 $-1 #
+edge $168 -1 -1 $-1 $169 -0.14999999999999991 $170 2.1499999999999999 $83 $171 forward @7 unknown F #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $172 $84 $0 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 3 #
+coedge $-1 -1 -1 $-1 $86 $85 $-1 $173 reversed $15 $-1 #
+edge $174 -1 -1 $-1 $175 -0.14999999999999999 $122 0.14999999999999999 $85 $176 forward @7 unknown F #
+edge $177 -1 -1 $-1 $121 -0.14999999999999999 $178 0.14999999999999999 $86 $179 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $87 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $87 $180 #
+vertex $-1 -1 -1 $-1 $87 $181 #
+straight-curve $-1 -1 -1 $-1 -0.14999999999999999 -5.0250000000000004 0.017500000000000002 0 0 -1 1 I I #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $182 $88 $1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 2 #
+coedge $-1 -1 -1 $-1 $90 $89 $-1 $183 reversed $18 $-1 #
+edge $184 -1 -1 $-1 $185 0 $130 0.035000000000000003 $89 $186 forward @7 unknown F #
+edge $187 -1 -1 $-1 $188 0 $129 0.035000000000000003 $90 $189 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $91 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $127 $190 #
+vertex $-1 -1 -1 $-1 $126 $191 #
+straight-curve $-1 -1 -1 $-1 7.5 -3.8250000000000002 0.035000000000000003 0 -1 0 1 I I #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $192 $92 $2 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 18 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $93 $3 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 14 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $193 $94 $4 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 7 #
+coedge $-1 -1 -1 $-1 $96 $95 $-1 $194 forward $27 $-1 #
+edge $195 -1 -1 $-1 $196 0 $140 0.035000000000000003 $95 $197 forward @7 unknown F #
+edge $198 -1 -1 $-1 $199 0 $139 0.035000000000000003 $96 $200 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $97 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $137 $201 #
+vertex $-1 -1 -1 $-1 $136 $202 #
+straight-curve $-1 -1 -1 $-1 -2 -5.3250000000000002 0.035000000000000003 -1 -0 -0 1 I I #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $203 $98 $5 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 2 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $99 $6 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 3 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $204 $100 $7 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 2 #
+coedge $-1 -1 -1 $-1 $102 $101 $-1 $205 reversed $36 $-1 #
+edge $206 -1 -1 $-1 $207 0 $150 0.035000000000000003 $101 $208 forward @7 unknown F #
+edge $209 -1 -1 $-1 $210 0 $149 0.035000000000000003 $102 $211 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $103 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $147 $212 #
+vertex $-1 -1 -1 $-1 $146 $213 #
+straight-curve $-1 -1 -1 $-1 0.14999999999999991 -6.0249999999999995 0.035000000000000003 0 -1 0 1 I I #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $214 $104 $8 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 9 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $105 $9 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 8 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $215 $106 $10 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 4 #
+coedge $-1 -1 -1 $-1 $108 $107 $-1 $216 forward $45 $-1 #
+edge $217 -1 -1 $-1 $218 0 $160 0.035000000000000003 $107 $219 forward @7 unknown F #
+edge $220 -1 -1 $-1 $221 0 $159 0.035000000000000003 $108 $222 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $109 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $157 $223 #
+vertex $-1 -1 -1 $-1 $156 $224 #
+straight-curve $-1 -1 -1 $-1 -2.1499999999999999 -5.1749999999999998 0.035000000000000003 0 1 0 0.99999999999999911 I I #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $225 $110 $11 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 12 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $111 $12 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 10 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $226 $112 $13 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 5 #
+coedge $-1 -1 -1 $-1 $114 $113 $-1 $227 reversed $54 $-1 #
+edge $228 -1 -1 $-1 $229 0 $170 0.035000000000000003 $113 $230 forward @7 unknown F #
+edge $231 -1 -1 $-1 $232 0 $169 0.035000000000000003 $114 $233 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $115 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $167 $234 #
+vertex $-1 -1 -1 $-1 $166 $235 #
+straight-curve $-1 -1 -1 $-1 -2 -5.0250000000000004 0.035000000000000003 1 0 0 1 I I #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $116 $0 2 0 0 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 fif 0 #
+edge $236 -1 -1 $-1 $178 -0.017500000000000002 $175 0.017500000000000002 $117 $237 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $118 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $173 $238 #
+straight-curve $-1 -1 -1 $-1 0 -5.0250000000000004 0 -1 0 0 1 I I #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $119 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $173 $239 #
+straight-curve $-1 -1 -1 $-1 0 -5.0250000000000004 0.035000000000000003 1 0 0 1 I I #
+point $-1 -1 -1 $-1 -0.14999999999999999 -5.0250000000000004 0.035000000000000003 #
+point $-1 -1 -1 $-1 -0.14999999999999999 -5.0250000000000004 0 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $124 $1 2 0 0 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 fif 0 #
+edge $240 -1 -1 $-1 $188 0 $185 0.29999999999999982 $125 $241 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $126 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $183 $242 #
+straight-curve $-1 -1 -1 $-1 7.5 -4.125 0 0 0 1 1 I I #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $127 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $127 $243 #
+straight-curve $-1 -1 -1 $-1 7.5 -3.8250000000000002 0 0 0 1 1 I I #
+point $-1 -1 -1 $-1 7.5 -3.8250000000000002 0.035000000000000003 #
+point $-1 -1 -1 $-1 7.5 -4.125 0.035000000000000003 #
+name_attrib-gen-attrib $-1 -1 $-1 $132 $2 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $134 $4 2 0 0 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 fif 0 #
+edge $244 -1 -1 $-1 $196 0.14999999999999991 $199 2.1499999999999999 $135 $245 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $136 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $136 $246 #
+straight-curve $-1 -1 -1 $-1 -1.8500000000000001 -5.3250000000000002 0 0 0 1 1 I I #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $137 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $194 $247 #
+straight-curve $-1 -1 -1 $-1 0.14999999999999991 -5.3250000000000002 0 0 0 1 1 I I #
+point $-1 -1 -1 $-1 0.14999999999999991 -5.3250000000000002 0.035000000000000003 #
+point $-1 -1 -1 $-1 -1.8500000000000001 -5.3250000000000002 0.035000000000000003 #
+name_attrib-gen-attrib $-1 -1 $-1 $142 $5 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $144 $7 2 0 0 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 fif 0 #
+edge $248 -1 -1 $-1 $210 0 $207 0.30000000000000071 $145 $249 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $146 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $146 $250 #
+straight-curve $-1 -1 -1 $-1 0.14999999999999991 -6.3250000000000002 0 0 0 1 1 I I #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $147 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $205 $251 #
+straight-curve $-1 -1 -1 $-1 0.14999999999999991 -6.0249999999999995 0 0 0 1 1 I I #
+point $-1 -1 -1 $-1 0.14999999999999991 -6.0249999999999995 0.035000000000000003 #
+point $-1 -1 -1 $-1 0.14999999999999991 -6.3250000000000002 0.035000000000000003 #
+name_attrib-gen-attrib $-1 -1 $-1 $152 $8 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $154 $10 2 0 0 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 fif 0 #
+edge $252 -1 -1 $-1 $218 -0.15000000000000005 $221 1.150000000000001 $155 $253 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $156 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $156 $254 #
+straight-curve $-1 -1 -1 $-1 -2.1499999999999999 -5.0250000000000004 0 0 0 1 1 I I #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $157 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $216 $255 #
+straight-curve $-1 -1 -1 $-1 -2.1499999999999999 -6.3250000000000002 0 0 0 1 1 I I #
+point $-1 -1 -1 $-1 -2.1499999999999999 -6.3250000000000002 0.035000000000000003 #
+point $-1 -1 -1 $-1 -2.1499999999999999 -5.0250000000000004 0.035000000000000003 #
+name_attrib-gen-attrib $-1 -1 $-1 $162 $11 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $164 $13 2 0 0 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 fif 0 #
+edge $256 -1 -1 $-1 $232 -0.14999999999999991 $229 2.1499999999999999 $165 $257 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $166 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $227 $258 #
+straight-curve $-1 -1 -1 $-1 0.14999999999999991 -5.0250000000000004 0 0 0 1 1 I I #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $167 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $227 $259 #
+straight-curve $-1 -1 -1 $-1 -2.1499999999999999 -5.0250000000000004 0 0 0 1 1 I I #
+point $-1 -1 -1 $-1 -2.1499999999999999 -5.0250000000000004 0.035000000000000003 #
+point $-1 -1 -1 $-1 0.14999999999999991 -5.0250000000000004 0.035000000000000003 #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $173 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+straight-curve $-1 -1 -1 $-1 0.14999999999999999 -5.0250000000000004 0.017500000000000002 0 0 -1 1 I I #
+point $-1 -1 -1 $-1 0.14999999999999999 -5.0250000000000004 0 #
+point $-1 -1 -1 $-1 0.14999999999999999 -5.0250000000000004 0.035000000000000003 #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $183 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+straight-curve $-1 -1 -1 $-1 7.5 -3.8250000000000002 0 0 -1 0 1 I I #
+point $-1 -1 -1 $-1 7.5 -4.125 0 #
+point $-1 -1 -1 $-1 7.5 -3.8250000000000002 0 #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $194 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+straight-curve $-1 -1 -1 $-1 -2 -5.3250000000000002 0 1 0 0 1 I I #
+point $-1 -1 -1 $-1 -1.8500000000000001 -5.3250000000000002 0 #
+point $-1 -1 -1 $-1 0.14999999999999991 -5.3250000000000002 0 #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $205 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+straight-curve $-1 -1 -1 $-1 0.14999999999999991 -6.0249999999999995 0 0 -1 0 1 I I #
+point $-1 -1 -1 $-1 0.14999999999999991 -6.3250000000000002 0 #
+point $-1 -1 -1 $-1 0.14999999999999991 -6.0249999999999995 0 #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $216 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+straight-curve $-1 -1 -1 $-1 -2.1499999999999999 -5.1749999999999998 0 0 -1 0 0.99999999999999911 I I #
+point $-1 -1 -1 $-1 -2.1499999999999999 -5.0250000000000004 0 #
+point $-1 -1 -1 $-1 -2.1499999999999999 -6.3250000000000002 0 #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $227 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+straight-curve $-1 -1 -1 $-1 -2 -5.0250000000000004 0 1 0 0 1 I I #
+point $-1 -1 -1 $-1 0.14999999999999991 -5.0250000000000004 0 #
+point $-1 -1 -1 $-1 -2.1499999999999999 -5.0250000000000004 0 #
+End-of-ACIS-data 

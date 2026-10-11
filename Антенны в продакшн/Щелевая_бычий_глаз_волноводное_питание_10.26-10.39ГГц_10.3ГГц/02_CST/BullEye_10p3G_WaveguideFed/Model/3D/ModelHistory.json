@@ -1,0 +1,4384 @@
+{
+    "general": {
+        "version": "2026.1",
+        "date": "2025-10-22",
+        "acis": "35.0.0",
+        "buildnumber": "20251022",
+        "project_type": "MWS",
+        "length": "mm",
+        "frequency": {
+            "unit": "GHz",
+            "minimum": "8",
+            "maximum": "13",
+            "minimum_expr": "8",
+            "maximum_expr": "13"
+        },
+        "time": "ns"
+    },
+    "history": [
+        {
+            "caption": "use template: Antenna (Horn, Waveguide)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "' Template for Antenna in Free Space",
+                "' ==================================",
+                "' (CSTxMWSxONLY)",
+                "' draw the bounding box",
+                "Plot.DrawBox True",
+                "' set units to mm, ghz",
+                "With Units ",
+                "     .Geometry \"mm\" ",
+                "     .Frequency \"ghz\" ",
+                "     .Time \"ns\" ",
+                "End With ",
+                "' set background material to vacuum",
+                "With Background ",
+                "     .Type \"Normal\" ",
+                "     .Epsilon \"1.0\" ",
+                "     .Mue \"1.0\" ",
+                "     .XminSpace \"0.0\" ",
+                "     .XmaxSpace \"0.0\" ",
+                "     .YminSpace \"0.0\" ",
+                "     .YmaxSpace \"0.0\" ",
+                "     .ZminSpace \"0.0\" ",
+                "     .ZmaxSpace \"0.0\" ",
+                "End With ",
+                "' set boundary conditions to open",
+                "With Boundary",
+                "     .Xmin \"expanded open\" ",
+                "     .Xmax \"expanded open\" ",
+                "     .Ymin \"expanded open\" ",
+                "     .Ymax \"expanded open\" ",
+                "     .Zmin \"expanded open\" ",
+                "     .Zmax \"expanded open\" ",
+                "     .Xsymmetry \"none\" ",
+                "     .Ysymmetry \"none\" ",
+                "     .Zsymmetry \"none\" ",
+                "End With",
+                "' switch on FD-TET setting for accurate farfields",
+                "FDSolver.ExtrudeOpenBC \"True\" ",
+                "Mesh.FPBAAvoidNonRegUnite \"True\" ",
+                "Mesh.ConsiderSpaceForLowerMeshLimit \"False\" ",
+                "Mesh.MinimumStepNumber \"5\""
+            ]
+        },
+        {
+            "caption": "new component: component1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Component.New \"component1\""
+            ]
+        },
+        {
+            "caption": "define brick: component1:base",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"base\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .Xrange \"-period*8\", \"period*8\" ",
+                "     .Yrange \"-period*8\", \"period*8\" ",
+                "     .Zrange \"0\", \"thick\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define brick: component1:solid1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid1\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .Xrange \"-1\", \"1\" ",
+                "     .Yrange \"-slit_width/2\", \"slit_width/2\" ",
+                "     .Zrange \"0\", \"0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define brick: component1:solid2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid2\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .Xrange \"-width\", \"width\" ",
+                "     .Yrange \"-slit_width/2\", \"slit_width/2\" ",
+                "     .Zrange \"thick\", \"thick\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "fill calculation domain: component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.FillUpSpaceAdvanced \"solid3\", \"component1\", \"PEC\""
+            ]
+        },
+        {
+            "caption": "delete shape: component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Delete \"component1:solid3\""
+            ]
+        },
+        {
+            "caption": "pick face",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromId \"component1:solid1\", \"1\""
+            ]
+        },
+        {
+            "caption": "pick face",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromId \"component1:solid2\", \"1\""
+            ]
+        },
+        {
+            "caption": "define loft: component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Loft ",
+                "     .Reset ",
+                "     .Name \"solid3\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .Tangency \"0.0\" ",
+                "     .CreateNew ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:base, component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:base\", \"component1:solid3\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick face",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromId \"component1:base\", \"8\""
+            ]
+        },
+        {
+            "caption": "define port: 1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Port ",
+                "     .Reset ",
+                "     .PortNumber \"1\" ",
+                "     .NumberOfModes \"1\" ",
+                "     .AdjustPolarization False ",
+                "     .PolarizationAngle \"0.0\" ",
+                "     .ReferencePlaneDistance \"0\" ",
+                "     .TextSize \"50\" ",
+                "     .Coordinates \"Picks\" ",
+                "     .Orientation \"positive\" ",
+                "     .PortOnBound \"True\" ",
+                "     .ClipPickedPortToBound \"False\" ",
+                "     .Xrange \"-80\", \"80\" ",
+                "     .Yrange \"-80\", \"80\" ",
+                "     .Zrange \"0\", \"0\" ",
+                "     .XrangeAdd \"0.0\", \"0.0\" ",
+                "     .YrangeAdd \"0.0\", \"0.0\" ",
+                "     .ZrangeAdd \"0.0\", \"0.0\" ",
+                "     .SingleEnded \"False\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define frequency range",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solver.FrequencyRange \"10\", \"22\""
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=16)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=16)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"16\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define solver parameters",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "With Solver ",
+                "     .CalculationType \"TD-S\"",
+                "     .StimulationPort \"All\"",
+                "     .StimulationMode \"All\"",
+                "     .SteadyStateLimit \"-30.0\"",
+                "     .MeshAdaption \"False\"",
+                "     .AutoNormImpedance \"False\"",
+                "     .NormingImpedance \"50\"",
+                "     .CalculateModesOnly \"False\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set pba mesh type",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.MeshType \"PBA\""
+            ]
+        },
+        {
+            "caption": "delete port: port1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Port.Delete \"1\""
+            ]
+        },
+        {
+            "caption": "delete shape: component1:solid2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Delete \"component1:solid2\""
+            ]
+        },
+        {
+            "caption": "delete shape: component1:solid1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Delete \"component1:solid1\""
+            ]
+        },
+        {
+            "caption": "pick face",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromId \"component1:base\", \"8\""
+            ]
+        },
+        {
+            "caption": "define port: 1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Port ",
+                "     .Reset ",
+                "     .PortNumber \"1\" ",
+                "     .NumberOfModes \"1\" ",
+                "     .AdjustPolarization False ",
+                "     .PolarizationAngle \"0.0\" ",
+                "     .ReferencePlaneDistance \"0\" ",
+                "     .TextSize \"50\" ",
+                "     .Coordinates \"Picks\" ",
+                "     .Orientation \"positive\" ",
+                "     .PortOnBound \"False\" ",
+                "     .ClipPickedPortToBound \"False\" ",
+                "     .Xrange \"-80\", \"80\" ",
+                "     .Yrange \"-80\", \"80\" ",
+                "     .Zrange \"0\", \"0\" ",
+                "     .XrangeAdd \"0.0\", \"0.0\" ",
+                "     .YrangeAdd \"0.0\", \"0.0\" ",
+                "     .ZrangeAdd \"0.0\", \"0.0\" ",
+                "     .SingleEnded \"False\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete port: port1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Port.Delete \"1\""
+            ]
+        },
+        {
+            "caption": "new component: component2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Component.New \"component2\""
+            ]
+        },
+        {
+            "caption": "define brick: component2:waveguide",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"waveguide\" ",
+                "     .Component \"component2\" ",
+                "     .Material \"PEC\" ",
+                "     .Xrange \"-5.08\", \"5.08\" ",
+                "     .Yrange \"-11.43\", \"11.43\" ",
+                "     .Zrange \"-10\", \"0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define brick: component2:solid1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid1\" ",
+                "     .Component \"component2\" ",
+                "     .Material \"PEC\" ",
+                "     .Xrange \"-7.08\", \"7.08\" ",
+                "     .Yrange \"-13.43\", \"13.43\" ",
+                "     .Zrange \"-10\", \"0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "rename block: component2:solid1 to: component2:waveguide1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Rename \"component2:solid1\", \"waveguide1\""
+            ]
+        },
+        {
+            "caption": "rename block: component2:waveguide to: component2:waveguide0",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Rename \"component2:waveguide\", \"waveguide0\""
+            ]
+        },
+        {
+            "caption": "rename block: component2:waveguide1 to: component2:waveguide",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Rename \"component2:waveguide1\", \"waveguide\""
+            ]
+        },
+        {
+            "caption": "rename block: component2:waveguide0 to: component2:waveguide1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Rename \"component2:waveguide0\", \"waveguide1\""
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component2:waveguide, component2:waveguide1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component2:waveguide\", \"component2:waveguide1\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid1\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period\" ",
+                "     .InnerRadius \"slit_width/2+period-gro_width\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"thick-deep\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid2\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+2*period\" ",
+                "     .InnerRadius \"slit_width/2+2*period-gro_width\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"thick-deep\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid3\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period*3\" ",
+                "     .InnerRadius \"slit_width/2+period*3-gro_width\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"thick-deep\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid4",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid4\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period*4\" ",
+                "     .InnerRadius \"slit_width/2+period*4-gro_width\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"thick-deep\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid5",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid5\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period*5\" ",
+                "     .InnerRadius \"slit_width/2+period*5-gro_width\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"thick-deep\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid6",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid6\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period*6\" ",
+                "     .InnerRadius \"slit_width/2+period*6-gro_width\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"thick-deep\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:base, component1:solid1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:base\", \"component1:solid1\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:base, component1:solid2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:base\", \"component1:solid2\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:base, component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:base\", \"component1:solid3\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:base, component1:solid4",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:base\", \"component1:solid4\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:base, component1:solid5",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:base\", \"component1:solid5\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:base, component1:solid6",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:base\", \"component1:solid6\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "pick face",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.PickFaceFromId \"component2:waveguide\", \"8\""
+            ]
+        },
+        {
+            "caption": "define port: 1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Port ",
+                "     .Reset ",
+                "     .PortNumber \"1\" ",
+                "     .NumberOfModes \"1\" ",
+                "     .AdjustPolarization False ",
+                "     .PolarizationAngle \"0.0\" ",
+                "     .ReferencePlaneDistance \"0\" ",
+                "     .TextSize \"50\" ",
+                "     .Coordinates \"Picks\" ",
+                "     .Orientation \"positive\" ",
+                "     .PortOnBound \"False\" ",
+                "     .ClipPickedPortToBound \"False\" ",
+                "     .Xrange \"-7\", \"7\" ",
+                "     .Yrange \"-12\", \"12\" ",
+                "     .Zrange \"-10\", \"-10\" ",
+                "     .XrangeAdd \"0.0\", \"0.0\" ",
+                "     .YrangeAdd \"0.0\", \"0.0\" ",
+                "     .ZrangeAdd \"0.0\", \"0.0\" ",
+                "     .SingleEnded \"False\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define frequency range",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solver.FrequencyRange \"10\", \"22\""
+            ]
+        },
+        {
+            "caption": "define monitor: h-field (f=16)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"h-field (f=16)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Hfield\" ",
+                "     .Frequency \"16\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define solver parameters",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "With Solver ",
+                "     .CalculationType \"TD-S\"",
+                "     .StimulationPort \"All\"",
+                "     .StimulationMode \"All\"",
+                "     .SteadyStateLimit \"-30.0\"",
+                "     .MeshAdaption \"False\"",
+                "     .AutoNormImpedance \"False\"",
+                "     .NormingImpedance \"50\"",
+                "     .CalculateModesOnly \"False\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: h-field (f=13)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Delete \"h-field (f=16)\" ",
+                "End With ",
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"h-field (f=13)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Hfield\" ",
+                "     .Frequency \"13\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=13)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Delete \"farfield (f=16)\" ",
+                "End With ",
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=13)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"13\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "switch working plane",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Plot.DrawWorkplane \"false\""
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"Polar\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"1\" ",
+                "     .Step2 \"1\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"False\" ",
+                "     .SymmetricRange \"False\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"13\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"False\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 0.000000e+000 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set parametersweep options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "    .SetSimulationType \"Transient\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add watch: |S1,1| in dB",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddSparameterWatch \"magdB\", \"1\", \"1\", \"1\", \"1\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep sequence: Sequence 1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddSequence \"Sequence 1\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:slit_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"slit_width\", \"True\", \"8\", \"14\", \"2\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:slit_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"slit_width\" ",
+                "     .AddParameter \"Sequence 1\", \"slit_width\", \"True\", \"11\", \"12\", \"10\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define frequency range",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solver.FrequencyRange \"12\", \"14\""
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:slit_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"slit_width\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"width\", \"True\", \"2\", \"4\", \"10\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete monitor: h-field (f=13)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"h-field (f=13)\""
+            ]
+        },
+        {
+            "caption": "delete monitor: farfield (f=13)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"farfield (f=13)\""
+            ]
+        },
+        {
+            "caption": "define solver parameters",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "With Solver ",
+                "     .CalculationType \"TD-S\"",
+                "     .StimulationPort \"All\"",
+                "     .StimulationMode \"All\"",
+                "     .SteadyStateLimit \"-30.0\"",
+                "     .MeshAdaption \"False\"",
+                "     .AutoNormImpedance \"False\"",
+                "     .NormingImpedance \"50\"",
+                "     .CalculateModesOnly \"True\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: e-field (f=13)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"e-field (f=13)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Efield\" ",
+                "     .Frequency \"13\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define solver parameters",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "With Solver ",
+                "     .CalculationType \"TD-S\"",
+                "     .StimulationPort \"All\"",
+                "     .StimulationMode \"All\"",
+                "     .SteadyStateLimit \"-30.0\"",
+                "     .MeshAdaption \"False\"",
+                "     .AutoNormImpedance \"False\"",
+                "     .NormingImpedance \"50\"",
+                "     .CalculateModesOnly \"False\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete monitor: e-field (f=13)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"e-field (f=13)\""
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=13)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=13)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"13\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: h-field (f=13)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"h-field (f=13)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Hfield\" ",
+                "     .Frequency \"13\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "switch working plane",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Plot.DrawWorkplane \"true\""
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"3D\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"5\" ",
+                "     .Step2 \"5\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"False\" ",
+                "     .SymmetricRange \"False\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"13\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 0.000000e+000 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer specials",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .SetOptimizerType \"Interpolated_NR_VariableMetric\" ",
+                "  .SetSimulationType \"Transient\" ",
+                "  .SetGoalNorm \"False\" ",
+                "  .SetAccuracy \"0.01\" ",
+                "  .SetNumRefinements \"1\" ",
+                "  .SetGenerationSize \"32\", \"Genetic_Algorithm\" ",
+                "  .SetGenerationSize \"30\", \"Particle_Swarm\" ",
+                "  .SetMaxIt \"30\", \"Genetic_Algorithm\" ",
+                "  .SetMaxIt \"15\", \"Particle_Swarm\" ",
+                "  .SetMaxEval \"250\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseMaxEval \"False\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Genetic_Algorithm\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Genetic_Algorithm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Noisy_Latin_Hyper_Cube\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUsePreDefPointInInitDistribution \"True\", \"Nelder_Mead_Simplex\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Genetic_Algorithm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Particle_Swarm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Nelder_Mead_Simplex\" ",
+                "  .SetMutaionRate \"60\", \"Genetic_Algorithm\" ",
+                "  .SetMinSimplexSize \"1e-6\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer parameters",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer",
+                "  .SetMinMaxAuto \"10\" ",
+                "  .SetAlwaysStartFromCurrent \"True\" ",
+                "  .SelectParameter \"width\", \"False\" ",
+                "  .SetParameterInit \"2.89\" ",
+                "  .SetParameterMin \"2.601\" ",
+                "  .SetParameterMax \"3.179\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"deep\", \"True\" ",
+                "  .SetParameterInit \"3.4\" ",
+                "  .SetParameterMin \"3.06\" ",
+                "  .SetParameterMax \"3.74\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"gro_width\", \"True\" ",
+                "  .SetParameterInit \"10\" ",
+                "  .SetParameterMin \"9\" ",
+                "  .SetParameterMax \"11\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"period\", \"True\" ",
+                "  .SetParameterInit \"17\" ",
+                "  .SetParameterMin \"15.3\" ",
+                "  .SetParameterMax \"18.7\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"slit_width\", \"False\" ",
+                "  .SetParameterInit \"11.77\" ",
+                "  .SetParameterMin \"10.386\" ",
+                "  .SetParameterMax \"12.694\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"thick\", \"False\" ",
+                "  .SetParameterInit \"12\" ",
+                "  .SetParameterMin \"10.8\" ",
+                "  .SetParameterMax \"13.2\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add optimizer goals: 0D Result / 0",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .AddGoal \"0D Result\" ",
+                "  .SetGoalOperator \">\" ",
+                "  .SetGoalTarget \"15\" ",
+                "  .SetGoalWeight \"1.0\" ",
+                "  .SetGoalTemplateBased0DResultName \"Directivity,phi=0.0,Max. Value\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer specials",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .SetOptimizerType \"Interpolated_NR_VariableMetric\" ",
+                "  .SetSimulationType \"Transient\" ",
+                "  .SetGoalNorm \"False\" ",
+                "  .SetAccuracy \"0.01\" ",
+                "  .SetNumRefinements \"1\" ",
+                "  .SetGenerationSize \"32\", \"Genetic_Algorithm\" ",
+                "  .SetGenerationSize \"30\", \"Particle_Swarm\" ",
+                "  .SetMaxIt \"30\", \"Genetic_Algorithm\" ",
+                "  .SetMaxIt \"15\", \"Particle_Swarm\" ",
+                "  .SetMaxEval \"250\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseMaxEval \"False\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Genetic_Algorithm\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Genetic_Algorithm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Noisy_Latin_Hyper_Cube\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUsePreDefPointInInitDistribution \"True\", \"Nelder_Mead_Simplex\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Genetic_Algorithm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Particle_Swarm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Nelder_Mead_Simplex\" ",
+                "  .SetMutaionRate \"60\", \"Genetic_Algorithm\" ",
+                "  .SetMinSimplexSize \"1e-6\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer parameters",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer",
+                "  .SetMinMaxAuto \"10\" ",
+                "  .SetAlwaysStartFromCurrent \"True\" ",
+                "  .SelectParameter \"width\", \"False\" ",
+                "  .SetParameterInit \"2.89\" ",
+                "  .SetParameterMin \"2.601\" ",
+                "  .SetParameterMax \"3.179\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"deep\", \"True\" ",
+                "  .SetParameterInit \"3.06\" ",
+                "  .SetParameterMin \"2.754\" ",
+                "  .SetParameterMax \"3.366\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"gro_width\", \"True\" ",
+                "  .SetParameterInit \"9.7499387075416\" ",
+                "  .SetParameterMin \"8.775\" ",
+                "  .SetParameterMax \"10.725\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"period\", \"True\" ",
+                "  .SetParameterInit \"18.7\" ",
+                "  .SetParameterMin \"16.83\" ",
+                "  .SetParameterMax \"20.57\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"slit_width\", \"False\" ",
+                "  .SetParameterInit \"11.77\" ",
+                "  .SetParameterMin \"10.593\" ",
+                "  .SetParameterMax \"12.947\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"thick\", \"False\" ",
+                "  .SetParameterInit \"12\" ",
+                "  .SetParameterMin \"10.8\" ",
+                "  .SetParameterMax \"13.2\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer specials",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .SetOptimizerType \"Interpolated_NR_VariableMetric\" ",
+                "  .SetSimulationType \"Transient\" ",
+                "  .SetGoalNorm \"False\" ",
+                "  .SetAccuracy \"0.01\" ",
+                "  .SetNumRefinements \"1\" ",
+                "  .SetGenerationSize \"32\", \"Genetic_Algorithm\" ",
+                "  .SetGenerationSize \"30\", \"Particle_Swarm\" ",
+                "  .SetMaxIt \"30\", \"Genetic_Algorithm\" ",
+                "  .SetMaxIt \"15\", \"Particle_Swarm\" ",
+                "  .SetMaxEval \"250\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseMaxEval \"False\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Genetic_Algorithm\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Genetic_Algorithm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Noisy_Latin_Hyper_Cube\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUsePreDefPointInInitDistribution \"True\", \"Nelder_Mead_Simplex\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Genetic_Algorithm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Particle_Swarm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Nelder_Mead_Simplex\" ",
+                "  .SetMutaionRate \"60\", \"Genetic_Algorithm\" ",
+                "  .SetMinSimplexSize \"1e-6\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer goals 0D Result / 0",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer",
+                "  .SelectGoal \"0\", \"True\" ",
+                "  .SetGoalOperator \">\" ",
+                "  .SetGoalTarget \"20\" ",
+                "  .SetGoalWeight \"1.0\" ",
+                "  .SetGoalTemplateBased0DResultName \"Directivity,phi=0.0,Max. Value\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer specials",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .SetOptimizerType \"Interpolated_NR_VariableMetric\" ",
+                "  .SetSimulationType \"Transient\" ",
+                "  .SetGoalNorm \"False\" ",
+                "  .SetAccuracy \"0.01\" ",
+                "  .SetNumRefinements \"1\" ",
+                "  .SetGenerationSize \"32\", \"Genetic_Algorithm\" ",
+                "  .SetGenerationSize \"30\", \"Particle_Swarm\" ",
+                "  .SetMaxIt \"30\", \"Genetic_Algorithm\" ",
+                "  .SetMaxIt \"15\", \"Particle_Swarm\" ",
+                "  .SetMaxEval \"250\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseMaxEval \"False\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Genetic_Algorithm\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Genetic_Algorithm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Noisy_Latin_Hyper_Cube\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUsePreDefPointInInitDistribution \"True\", \"Nelder_Mead_Simplex\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Genetic_Algorithm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Particle_Swarm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Nelder_Mead_Simplex\" ",
+                "  .SetMutaionRate \"60\", \"Genetic_Algorithm\" ",
+                "  .SetMinSimplexSize \"1e-6\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer parameters",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer",
+                "  .SetMinMaxAuto \"10\" ",
+                "  .SetAlwaysStartFromCurrent \"True\" ",
+                "  .SelectParameter \"width\", \"False\" ",
+                "  .SetParameterInit \"2.89\" ",
+                "  .SetParameterMin \"2.601\" ",
+                "  .SetParameterMax \"3.179\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"deep\", \"False\" ",
+                "  .SetParameterInit \"3.06\" ",
+                "  .SetParameterMin \"2.754\" ",
+                "  .SetParameterMax \"3.366\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"gro_width\", \"False\" ",
+                "  .SetParameterInit \"9.7499387075416\" ",
+                "  .SetParameterMin \"8.775\" ",
+                "  .SetParameterMax \"10.725\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"period\", \"False\" ",
+                "  .SetParameterInit \"18.7\" ",
+                "  .SetParameterMin \"16.83\" ",
+                "  .SetParameterMax \"20.57\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"slit_width\", \"False\" ",
+                "  .SetParameterInit \"11.77\" ",
+                "  .SetParameterMin \"10.593\" ",
+                "  .SetParameterMax \"12.947\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"thick\", \"False\" ",
+                "  .SetParameterInit \"12\" ",
+                "  .SetParameterMin \"10.8\" ",
+                "  .SetParameterMax \"13.2\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete all optimizer goals",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Optimizer.DeleteAllGoals"
+            ]
+        },
+        {
+            "caption": "set optimizer specials",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .SetOptimizerType \"Interpolated_NR_VariableMetric\" ",
+                "  .SetSimulationType \"Transient\" ",
+                "  .SetGoalNorm \"False\" ",
+                "  .SetAccuracy \"0.01\" ",
+                "  .SetNumRefinements \"1\" ",
+                "  .SetGenerationSize \"32\", \"Genetic_Algorithm\" ",
+                "  .SetGenerationSize \"30\", \"Particle_Swarm\" ",
+                "  .SetMaxIt \"30\", \"Genetic_Algorithm\" ",
+                "  .SetMaxIt \"15\", \"Particle_Swarm\" ",
+                "  .SetMaxEval \"250\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseMaxEval \"False\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Genetic_Algorithm\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Genetic_Algorithm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Noisy_Latin_Hyper_Cube\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUsePreDefPointInInitDistribution \"True\", \"Nelder_Mead_Simplex\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Genetic_Algorithm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Particle_Swarm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Nelder_Mead_Simplex\" ",
+                "  .SetMutaionRate \"60\", \"Genetic_Algorithm\" ",
+                "  .SetMinSimplexSize \"1e-6\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer parameters",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer",
+                "  .SetMinMaxAuto \"10\" ",
+                "  .SetAlwaysStartFromCurrent \"True\" ",
+                "  .SelectParameter \"width\", \"False\" ",
+                "  .SetParameterInit \"2.89\" ",
+                "  .SetParameterMin \"2.601\" ",
+                "  .SetParameterMax \"3.179\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"deep\", \"True\" ",
+                "  .SetParameterInit \"3.06\" ",
+                "  .SetParameterMin \"2.754\" ",
+                "  .SetParameterMax \"3.06\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"gro_width\", \"True\" ",
+                "  .SetParameterInit \"9.7499387075416\" ",
+                "  .SetParameterMin \"8.775\" ",
+                "  .SetParameterMax \"9.75\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"period\", \"True\" ",
+                "  .SetParameterInit \"18.7\" ",
+                "  .SetParameterMin \"18.7\" ",
+                "  .SetParameterMax \"20.57\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"slit_width\", \"False\" ",
+                "  .SetParameterInit \"11.77\" ",
+                "  .SetParameterMin \"10.593\" ",
+                "  .SetParameterMax \"12.947\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"thick\", \"False\" ",
+                "  .SetParameterInit \"12\" ",
+                "  .SetParameterMin \"10.8\" ",
+                "  .SetParameterMax \"13.2\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add optimizer goals: 0D Result / 0",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .AddGoal \"0D Result\" ",
+                "  .SetGoalOperator \">\" ",
+                "  .SetGoalTarget \"20\" ",
+                "  .SetGoalWeight \"1.0\" ",
+                "  .SetGoalTemplateBased0DResultName \"Directivity,phi=0.0,Max. Value\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer specials",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .SetOptimizerType \"Interpolated_NR_VariableMetric\" ",
+                "  .SetSimulationType \"Transient\" ",
+                "  .SetGoalNorm \"False\" ",
+                "  .SetAccuracy \"0.01\" ",
+                "  .SetNumRefinements \"1\" ",
+                "  .SetGenerationSize \"32\", \"Genetic_Algorithm\" ",
+                "  .SetGenerationSize \"30\", \"Particle_Swarm\" ",
+                "  .SetMaxIt \"30\", \"Genetic_Algorithm\" ",
+                "  .SetMaxIt \"15\", \"Particle_Swarm\" ",
+                "  .SetMaxEval \"250\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseMaxEval \"False\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Genetic_Algorithm\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Genetic_Algorithm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Noisy_Latin_Hyper_Cube\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUsePreDefPointInInitDistribution \"True\", \"Nelder_Mead_Simplex\" ",
+                "  .SetGoalFunctionLevel \"0\", \"Genetic_Algorithm\" ",
+                "  .SetGoalFunctionLevel \"0\", \"Particle_Swarm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Nelder_Mead_Simplex\" ",
+                "  .SetMutaionRate \"60\", \"Genetic_Algorithm\" ",
+                "  .SetMinSimplexSize \"1e-006\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete all optimizer goals",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Optimizer.DeleteAllGoals"
+            ]
+        },
+        {
+            "caption": "set optimizer specials",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .SetOptimizerType \"Interpolated_NR_VariableMetric\" ",
+                "  .SetSimulationType \"Transient\" ",
+                "  .SetGoalNorm \"False\" ",
+                "  .SetAccuracy \"0.01\" ",
+                "  .SetNumRefinements \"1\" ",
+                "  .SetGenerationSize \"32\", \"Genetic_Algorithm\" ",
+                "  .SetGenerationSize \"30\", \"Particle_Swarm\" ",
+                "  .SetMaxIt \"30\", \"Genetic_Algorithm\" ",
+                "  .SetMaxIt \"15\", \"Particle_Swarm\" ",
+                "  .SetMaxEval \"250\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseMaxEval \"False\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Genetic_Algorithm\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Genetic_Algorithm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Noisy_Latin_Hyper_Cube\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUsePreDefPointInInitDistribution \"True\", \"Nelder_Mead_Simplex\" ",
+                "  .SetGoalFunctionLevel \"0\", \"Genetic_Algorithm\" ",
+                "  .SetGoalFunctionLevel \"0\", \"Particle_Swarm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Nelder_Mead_Simplex\" ",
+                "  .SetMutaionRate \"60\", \"Genetic_Algorithm\" ",
+                "  .SetMinSimplexSize \"1e-006\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer parameters",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer",
+                "  .SetMinMaxAuto \"10\" ",
+                "  .SetAlwaysStartFromCurrent \"True\" ",
+                "  .SelectParameter \"deep\", \"False\" ",
+                "  .SetParameterInit \"2.9835\" ",
+                "  .SetParameterMin \"2.754\" ",
+                "  .SetParameterMax \"3.06\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"gro_width\", \"False\" ",
+                "  .SetParameterInit \"9.7499387075416\" ",
+                "  .SetParameterMin \"8.775\" ",
+                "  .SetParameterMax \"9.75\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"period\", \"False\" ",
+                "  .SetParameterInit \"19.1675\" ",
+                "  .SetParameterMin \"18.7\" ",
+                "  .SetParameterMax \"20.57\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"slit_width\", \"False\" ",
+                "  .SetParameterInit \"11.77\" ",
+                "  .SetParameterMin \"10.593\" ",
+                "  .SetParameterMax \"12.947\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"thick\", \"False\" ",
+                "  .SetParameterInit \"12\" ",
+                "  .SetParameterMin \"10.8\" ",
+                "  .SetParameterMax \"13.2\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"width\", \"False\" ",
+                "  .SetParameterInit \"2.89\" ",
+                "  .SetParameterMin \"2.601\" ",
+                "  .SetParameterMax \"3.179\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer specials",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .SetOptimizerType \"Interpolated_NR_VariableMetric\" ",
+                "  .SetSimulationType \"Transient\" ",
+                "  .SetGoalNorm \"False\" ",
+                "  .SetAccuracy \"0.01\" ",
+                "  .SetNumRefinements \"1\" ",
+                "  .SetGenerationSize \"32\", \"Genetic_Algorithm\" ",
+                "  .SetGenerationSize \"30\", \"Particle_Swarm\" ",
+                "  .SetMaxIt \"30\", \"Genetic_Algorithm\" ",
+                "  .SetMaxIt \"15\", \"Particle_Swarm\" ",
+                "  .SetMaxEval \"250\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseMaxEval \"False\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Genetic_Algorithm\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Genetic_Algorithm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Noisy_Latin_Hyper_Cube\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUsePreDefPointInInitDistribution \"True\", \"Nelder_Mead_Simplex\" ",
+                "  .SetGoalFunctionLevel \"0\", \"Genetic_Algorithm\" ",
+                "  .SetGoalFunctionLevel \"0\", \"Particle_Swarm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Nelder_Mead_Simplex\" ",
+                "  .SetMutaionRate \"60\", \"Genetic_Algorithm\" ",
+                "  .SetMinSimplexSize \"1e-006\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer parameters",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer",
+                "  .SetMinMaxAuto \"10\" ",
+                "  .SetAlwaysStartFromCurrent \"True\" ",
+                "  .SelectParameter \"deep\", \"True\" ",
+                "  .SetParameterInit \"2.9835\" ",
+                "  .SetParameterMin \"2.6851\" ",
+                "  .SetParameterMax \"3.2818\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"gro_width\", \"True\" ",
+                "  .SetParameterInit \"9.7499387075416\" ",
+                "  .SetParameterMin \"8.775\" ",
+                "  .SetParameterMax \"10.725\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"period\", \"True\" ",
+                "  .SetParameterInit \"19.1675\" ",
+                "  .SetParameterMin \"17.251\" ",
+                "  .SetParameterMax \"21.084\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"slit_width\", \"False\" ",
+                "  .SetParameterInit \"11.77\" ",
+                "  .SetParameterMin \"10.593\" ",
+                "  .SetParameterMax \"12.947\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"thick\", \"False\" ",
+                "  .SetParameterInit \"12\" ",
+                "  .SetParameterMin \"10.8\" ",
+                "  .SetParameterMax \"13.2\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "  .SelectParameter \"width\", \"False\" ",
+                "  .SetParameterInit \"2.89\" ",
+                "  .SetParameterMin \"2.601\" ",
+                "  .SetParameterMax \"3.179\" ",
+                "  .SetParameterAnchors \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add optimizer goals: 0D Result / 0",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .AddGoal \"0D Result\" ",
+                "  .SetGoalOperator \">\" ",
+                "  .SetGoalTarget \"16\" ",
+                "  .SetGoalWeight \"1.0\" ",
+                "  .SetGoalTemplateBased0DResultName \"Directivity,theta=90.0,phi=90.0,Value\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer specials",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .SetOptimizerType \"Interpolated_NR_VariableMetric\" ",
+                "  .SetSimulationType \"Transient\" ",
+                "  .SetGoalNorm \"False\" ",
+                "  .SetAccuracy \"0.01\" ",
+                "  .SetNumRefinements \"1\" ",
+                "  .SetGenerationSize \"32\", \"Genetic_Algorithm\" ",
+                "  .SetGenerationSize \"30\", \"Particle_Swarm\" ",
+                "  .SetMaxIt \"30\", \"Genetic_Algorithm\" ",
+                "  .SetMaxIt \"15\", \"Particle_Swarm\" ",
+                "  .SetMaxEval \"250\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseMaxEval \"False\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Genetic_Algorithm\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Genetic_Algorithm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Noisy_Latin_Hyper_Cube\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUsePreDefPointInInitDistribution \"True\", \"Nelder_Mead_Simplex\" ",
+                "  .SetGoalFunctionLevel \"0\", \"Genetic_Algorithm\" ",
+                "  .SetGoalFunctionLevel \"0\", \"Particle_Swarm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Nelder_Mead_Simplex\" ",
+                "  .SetMutaionRate \"60\", \"Genetic_Algorithm\" ",
+                "  .SetMinSimplexSize \"1e-006\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer goals 0D Result / 0",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer",
+                "  .SelectGoal \"0\", \"True\" ",
+                "  .SetGoalOperator \">\" ",
+                "  .SetGoalTarget \"16\" ",
+                "  .SetGoalWeight \"1.0\" ",
+                "  .SetGoalTemplateBased0DResultName \"Directivity,theta=0,phi=90.0,Value\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set optimizer specials",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Optimizer ",
+                "  .SetOptimizerType \"Interpolated_NR_VariableMetric\" ",
+                "  .SetSimulationType \"Transient\" ",
+                "  .SetGoalNorm \"False\" ",
+                "  .SetAccuracy \"0.01\" ",
+                "  .SetNumRefinements \"1\" ",
+                "  .SetGenerationSize \"32\", \"Genetic_Algorithm\" ",
+                "  .SetGenerationSize \"30\", \"Particle_Swarm\" ",
+                "  .SetMaxIt \"30\", \"Genetic_Algorithm\" ",
+                "  .SetMaxIt \"15\", \"Particle_Swarm\" ",
+                "  .SetMaxEval \"250\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseMaxEval \"False\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Genetic_Algorithm\" ",
+                "  .SetUseInterpolation \"No_Interpolation\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Genetic_Algorithm\" ",
+                "  .SetInitialDistribution \"Latin_Hyper_Cube\", \"Particle_Swarm\" ",
+                "  .SetInitialDistribution \"Noisy_Latin_Hyper_Cube\", \"Nelder_Mead_Simplex\" ",
+                "  .SetUsePreDefPointInInitDistribution \"True\", \"Nelder_Mead_Simplex\" ",
+                "  .SetGoalFunctionLevel \"0\", \"Genetic_Algorithm\" ",
+                "  .SetGoalFunctionLevel \"0\", \"Particle_Swarm\" ",
+                "  .SetGoalFunctionLevel \"0.0\", \"Nelder_Mead_Simplex\" ",
+                "  .SetMutaionRate \"60\", \"Genetic_Algorithm\" ",
+                "  .SetMinSimplexSize \"1e-006\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"Polar\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"1\" ",
+                "     .Step2 \"1\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"13\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"width\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"period\", \"True\", \"20.1258\", \"23.1258\", \"4\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define transient solver acceleration",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solver ",
+                "     .UseParallelization \"True\"",
+                "     .MaximumNumberOfThreads \"16\"",
+                "     .UseDistributedComputing \"False\"",
+                "     .MaxNumberOfDistributedComputingPorts \"2\"",
+                "     .DistributeMatrixCalculation \"False\"",
+                "     .MPIParallelization \"False\"",
+                "     .HardwareAcceleration \"False\"",
+                "     .MaximumNumberOfGPUs \"1\"",
+                "End With",
+                "UseDistributedComputingForParameters \"False\" ",
+                "MaxNumberOfDistributedComputingParameters \"2\""
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"period\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"gro_width\", \"True\", \"9\", \"11\", \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"3D\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"5\" ",
+                "     .Step2 \"5\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"13\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"gro_width\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:deep",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"deep\", \"True\", \"2.5\", \"4\", \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"3D\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"5\" ",
+                "     .Step2 \"5\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"13\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define frequency range",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solver.FrequencyRange \"6\", \"20\""
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"3D\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"5\" ",
+                "     .Step2 \"5\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"13\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:deep",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"deep\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"period\", \"True\", \"20\", \"24\", \"4\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"gro_width\", \"True\", \"8\", \"12\", \"4\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"gro_width\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"period\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:deep",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"deep\", \"True\", \"2\", \"4\", \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid1\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period*4-gro_width\" ",
+                "     .InnerRadius \"0\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"0\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define brick: component1:solid2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid2\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .Xrange \"-period*8\", \"period*8\" ",
+                "     .Yrange \"-period*8\", \"period*8\" ",
+                "     .Zrange \"0\", \"thick\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:solid2, component1:solid1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:solid2\", \"component1:solid1\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:base, component1:solid2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:base\", \"component1:solid2\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid1",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid1\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period*4-gro_width\" ",
+                "     .InnerRadius \"0\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"0\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid2\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period*3\" ",
+                "     .InnerRadius \"slit_width/2+period*3-gro_width\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"thick-deep\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid3\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period*2\" ",
+                "     .InnerRadius \"slit_width/2+period*2-gro_width\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"thick-deep\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid4",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid4\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period\" ",
+                "     .InnerRadius \"slit_width/2+period-gro_width\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"thick-deep\", \"thick\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define brick: component1:solid5",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid5\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .Xrange \"-width/2\", \"width/2\" ",
+                "     .Yrange \"-slit_width/2\", \"slit_width/2\" ",
+                "     .Zrange \"0\", \"thick\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete shape: component1:base",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Delete \"component1:base\""
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:solid1, component1:solid2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:solid1\", \"component1:solid2\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:solid1, component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:solid1\", \"component1:solid3\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:solid1, component1:solid4",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:solid1\", \"component1:solid4\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component1:solid1, component1:solid5",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component1:solid1\", \"component1:solid5\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"3D\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"90\" ",
+                "     .Phi \"90\" ",
+                "     .Step \"5\" ",
+                "     .Step2 \"5\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"13\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:deep",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"deep\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:deep",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"deep\", \"True\", \"1\", \"5\", \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:deep",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"deep\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"gro_width\", \"True\", \"14\", \"18\", \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"3D\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"90\" ",
+                "     .Phi \"90\" ",
+                "     .Step \"5\" ",
+                "     .Step2 \"5\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"13\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.4)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Delete \"farfield (f=13)\" ",
+                "End With ",
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.4)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.4\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: h-field (f=10.4)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Delete \"h-field (f=13)\" ",
+                "End With ",
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"h-field (f=10.4)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Hfield\" ",
+                "     .Frequency \"10.4\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"gro_width\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.5)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.5)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.5\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: e-field (f=10.6)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"e-field (f=10.6)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Efield\" ",
+                "     .Frequency \"10.6\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete monitor: e-field (f=10.6)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"e-field (f=10.6)\""
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.6)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.6)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.6\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: e-field (f=10.3)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"e-field (f=10.3)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Efield\" ",
+                "     .Frequency \"10.3\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete monitor: e-field (f=10.3)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"e-field (f=10.3)\""
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.3)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.3)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.3\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.2)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.2)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.2\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete monitor: farfield (f=10.2)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"farfield (f=10.2)\""
+            ]
+        },
+        {
+            "caption": "delete monitor: farfield (f=10.4)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"farfield (f=10.4)\""
+            ]
+        },
+        {
+            "caption": "delete monitor: farfield (f=10.5)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"farfield (f=10.5)\""
+            ]
+        },
+        {
+            "caption": "delete monitor: farfield (f=10.6)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"farfield (f=10.6)\""
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"Polar\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"1\" ",
+                "     .Step2 \"1\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"10.3\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.4)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Delete \"farfield (f=10.3)\" ",
+                "End With ",
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.4)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.4\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.3)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Delete \"farfield (f=10.4)\" ",
+                "End With ",
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.3)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.3\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: h-field (f=10.3)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Delete \"h-field (f=10.4)\" ",
+                "End With ",
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"h-field (f=10.3)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Hfield\" ",
+                "     .Frequency \"10.3\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:deep",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"deep\", \"True\", \"7\", \"9\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"width\", \"True\", \"1.54\", \"1.74\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:deep",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"deep\" ",
+                "     .AddParameter \"Sequence 1\", \"deep\", \"True\", \"7.5\", \"8.5\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"Polar\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"5\" ",
+                "     .Step2 \"5\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"10.3\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:deep",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"deep\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"width\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"gro_width\", \"True\", \"18.1\", \"18.3\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"period\", \"True\", \"21.9\", \"22.1\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"gro_width\" ",
+                "     .AddParameter \"Sequence 1\", \"gro_width\", \"True\", \"18.3\", \"18.5\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"period\" ",
+                "     .AddParameter \"Sequence 1\", \"period\", \"True\", \"22.1\", \"22.3\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"3D\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"5\" ",
+                "     .Step2 \"5\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"10.3\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "clear picks",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.ClearAllPicks"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.35)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.35)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.35\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define brick: component2:solid2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid2\" ",
+                "     .Component \"component2\" ",
+                "     .Material \"PEC\" ",
+                "     .Xrange \"-7.08\", \"7.08\" ",
+                "     .Yrange \"-13.43\", \"13.43\" ",
+                "     .Zrange \"-2.56\", \"0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define brick: component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Brick",
+                "     .Reset ",
+                "     .Name \"solid3\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .Xrange \"-width/2\", \"width/2\" ",
+                "     .Yrange \"-slit_width/2\", \"slit_width/2\" ",
+                "     .Zrange \"-2.56\", \"0\" ",
+                "     .Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "boolean subtract shapes: component2:solid2, component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solid ",
+                "     .Version 9",
+                "     .Subtract \"component2:solid2\", \"component1:solid3\" ",
+                "     .Version 1",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define cylinder: component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Cylinder ",
+                "     .Reset ",
+                "     .Name \"solid3\" ",
+                "     .Component \"component1\" ",
+                "     .Material \"PEC\" ",
+                "     .OuterRadius \"slit_width/2+period*4-gro_width\" ",
+                "     .InnerRadius \"slit_width/2+period*3\" ",
+                "     .Axis \"z\" ",
+                "     .Zrange \"thick\", \"thick+b\" ",
+                "     .Xcenter \"0\" ",
+                "     .Ycenter \"0\" ",
+                "     .Segments \"0\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"Polar\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"90\" ",
+                "     .Phi \"90\" ",
+                "     .Step \"5\" ",
+                "     .Step2 \"5\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"10.3\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Directivity\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete shape: component2:solid2",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Delete \"component2:solid2\""
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"gro_width\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"period\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"period\", \"True\", \"21\", \"23\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "add parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .AddParameter \"Sequence 1\", \"gro_width\", \"True\", \"17.3\", \"19.3\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"gro_width\" ",
+                "     .AddParameter \"Sequence 1\", \"gro_width\", \"True\", \"18.2\", \"18.4\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"period\" ",
+                "     .AddParameter \"Sequence 1\", \"period\", \"True\", \"21.9\", \"22.1\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"gro_width\" ",
+                "     .AddParameter \"Sequence 1\", \"gro_width\", \"False\", \"19.3\", \"18.4\", \"3\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"period\" ",
+                "     .AddParameter \"Sequence 1\", \"period\", \"False\", \"21.25\", \"22\", \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"gro_width\" ",
+                "     .AddParameter \"Sequence 1\", \"gro_width\", \"False\", \"18.7\", \"18.6\", \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"period\" ",
+                "     .AddParameter \"Sequence 1\", \"period\", \"True\", \"20.5\", \"20.9\", \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:gro_width",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"gro_width\" ",
+                "     .AddParameter \"Sequence 1\", \"gro_width\", \"False\", \"19.2\", \"18.6\", \"5\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "edit parsweep parameter: Sequence 1:period",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With ParameterSweep",
+                "     .DeleteParameter \"Sequence 1\", \"period\" ",
+                "     .AddParameter \"Sequence 1\", \"period\", \"True\", \"21\", \"22\", \"10\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete shape: component1:solid3",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.Delete \"component1:solid3\""
+            ]
+        },
+        {
+            "caption": "switch working plane",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Plot.DrawWorkplane \"false\""
+            ]
+        },
+        {
+            "caption": "clear picks",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.ClearAllPicks"
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"Polar\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"1\" ",
+                "     .Step2 \"1\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"10.3\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Gain\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "clear picks",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.ClearAllPicks"
+            ]
+        },
+        {
+            "caption": "define material: Silver",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Material",
+                "     .Reset",
+                "     .Name \"Silver\"",
+                ".FrqType \"static\" ",
+                ".Type \"Normal\" ",
+                ".SetMaterialUnit \"Hz\", \"mm\"",
+                ".Epsilon \"1\" ",
+                ".Mue \"1.0\" ",
+                ".Kappa \"6.3012e007\" ",
+                ".TanD \"0.0\" ",
+                ".TanDFreq \"0.0\" ",
+                ".TanDGiven \"False\" ",
+                ".TanDModel \"ConstTanD\" ",
+                ".KappaM \"0\" ",
+                ".TanDM \"0.0\" ",
+                ".TanDMFreq \"0.0\" ",
+                ".TanDMGiven \"False\" ",
+                ".TanDMModel \"ConstTanD\" ",
+                ".DispModelEps \"None\" ",
+                ".DispModelMue \"None\" ",
+                ".DispersiveFittingSchemeEps \"General 1st\" ",
+                ".DispersiveFittingSchemeMue \"General 1st\" ",
+                ".UseGeneralDispersionEps \"False\" ",
+                ".UseGeneralDispersionMue \"False\" ",
+                ".FrqType \"all\" ",
+                ".Type \"Lossy metal\"",
+                ".SetMaterialUnit \"GHz\", \"mm\"",
+                ".Mue \"1.0\" ",
+                ".Kappa \"6.3012e007\" ",
+                ".Rho \"10500.0\" ",
+                ".ThermalType \"Normal\" ",
+                ".ThermalConductivity \"429\" ",
+                ".MechanicsType \"Isotropic\"",
+                ".YoungsModulus \"76\"",
+                ".PoissonsRatio \"0.37\"",
+                ".ThermalExpansionRate \"20\"",
+                ".Colour \"1\", \"1\", \"0\" ",
+                ".Wireframe \"False\" ",
+                ".Transparency \"0\" ",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "change material: component1:solid1 to: Silver",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.ChangeMaterial \"component1:solid1\", \"Silver\""
+            ]
+        },
+        {
+            "caption": "change material: component1:solid1 to: PEC",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solid.ChangeMaterial \"component1:solid1\", \"PEC\""
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"Polar\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"1\" ",
+                "     .Step2 \"1\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"10.3\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Gain\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: e-field (f=10.31)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"e-field (f=10.31)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Efield\" ",
+                "     .Frequency \"10.31\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.31)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.31)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.31\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.32)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.32)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.32\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.33)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.33)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.33\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.34)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.34)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.34\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete monitor: e-field (f=10.31)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"e-field (f=10.31)\""
+            ]
+        },
+        {
+            "caption": "switch working plane",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Plot.DrawWorkplane \"false\""
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"Polar\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"1\" ",
+                "     .Step2 \"1\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"10.31\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Gain\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: e-field (f=10.36)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"e-field (f=10.36)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Efield\" ",
+                "     .Frequency \"10.36\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define monitor: e-field (f=10.37)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"e-field (f=10.37)\" ",
+                "     .Dimension \"Volume\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Efield\" ",
+                "     .Frequency \"10.37\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.37)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.37)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.37\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.36)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.36)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.36\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.38)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.38)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.38\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.39)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.39)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.39\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.4)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.4)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.4\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.41)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.41)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.41\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.42)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.42)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.42\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "define farfield monitor: farfield (f=10.43)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor ",
+                "     .Reset ",
+                "     .Name \"farfield (f=10.43)\" ",
+                "     .Domain \"Frequency\" ",
+                "     .FieldType \"Farfield\" ",
+                "\t    .Frequency \"10.43\" ",
+                "     .Create ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "delete monitor: e-field (f=10.37)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"e-field (f=10.37)\""
+            ]
+        },
+        {
+            "caption": "delete monitor: e-field (f=10.36)",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Monitor.Delete \"e-field (f=10.36)\""
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"Polar\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"0\" ",
+                "     .Phi \"0\" ",
+                "     .Step \"1\" ",
+                "     .Step2 \"1\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"10.35\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Gain\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "clear picks",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Pick.ClearAllPicks"
+            ]
+        },
+        {
+            "caption": "farfield plot options",
+            "version": "2010.1|20.0.0|20100129",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With FarfieldPlot ",
+                "     .Plottype \"Cartesian\" ",
+                "     .Vary \"angle1\" ",
+                "     .Theta \"90\" ",
+                "     .Phi \"90\" ",
+                "     .Step \"1\" ",
+                "     .Step2 \"1\" ",
+                "     .SetLockSteps \"True\" ",
+                "     .SetPlotRangeOnly \"False\" ",
+                "     .SetThetaStart \"0\" ",
+                "     .SetThetaEnd \"180\" ",
+                "     .SetPhiStart \"0\" ",
+                "     .SetPhiEnd \"360\" ",
+                "     .SetTheta360 \"True\" ",
+                "     .SymmetricRange \"True\" ",
+                "     .SetTimeDomainFF \"False\" ",
+                "     .SetFrequency \"10.3\" ",
+                "     .SetTime \"0\" ",
+                "     .SetColorByValue \"True\" ",
+                "     .DrawStepLines \"False\" ",
+                "     .DrawIsoLongitudeLatitudeLines \"False\" ",
+                "     .ShowStructure \"True\" ",
+                "     .SetStructureTransparent \"False\" ",
+                "     .SetFarfieldTransparent \"False\" ",
+                "     .SetPlotMode \"Gain\" ",
+                "     .Distance \"1\" ",
+                "     .UseFarfieldApproximation \"True\" ",
+                "     .SetScaleLinear \"False\" ",
+                "     .SetLogRange \"40\" ",
+                "     .SetLogNorm \"0\" ",
+                "     .DBUnit \"0\" ",
+                "     .EnableFixPlotMaximum \"False\" ",
+                "     .SetFixPlotMaximumValue \"1.0\" ",
+                "     .SetInverseAxialRatio \"False\" ",
+                "     .SetAxesType \"user\" ",
+                "     .Phistart \"1.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .Thetastart \"0.000000e+000\", \"0.000000e+000\", \"1.000000e+000\" ",
+                "     .PolarizationVector \"0.000000e+000\", \"1.000000e+000\", \"0.000000e+000\" ",
+                "     .SetCoordinateSystemType \"spherical\" ",
+                "     .SetPolarizationType \"Linear\" ",
+                "     .SlantAngle 4.500000e+001 ",
+                "     .Origin \"bbox\" ",
+                "     .Userorigin \"0.000000e+000\", \"0.000000e+000\", \"0.000000e+000\" ",
+                "     .SetUserDecouplingPlane \"False\" ",
+                "     .UseDecouplingPlane \"False\" ",
+                "     .DecouplingPlaneAxis \"X\" ",
+                "     .DecouplingPlanePosition \"0.000000e+000\" ",
+                "     .EnablePhaseCenterCalculation \"False\" ",
+                "     .SetPhaseCenterAngularLimit \"3.000000e+001\" ",
+                "     .SetPhaseCenterComponent \"boresight\" ",
+                "     .SetPhaseCenterPlane \"both\" ",
+                "     .ShowPhaseCenter \"True\" ",
+                "     .StoreSettings",
+                "End With"
+            ]
+        },
+        {
+            "caption": "set mesh properties (for backward compatibility)",
+            "version": "2016.7|25.0.2|20161111",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With MeshSettings",
+                "     .SetMeshType \"Hex\"",
+                "     .Set \"Version\", 0%",
+                "     .SetMeshType \"Tet\"",
+                "     .Set \"Version\", 0%",
+                "     .SetMeshType \"Srf\"",
+                "     .Set \"Version\", 0%",
+                "End With",
+                "",
+                "With MeshSettings ",
+                "     .SetMeshType \"Tet\" ",
+                "     .Set \"CellsPerWavelengthPolicy\", \"cellsperwavelength\" ",
+                "     .Set \"CurvatureOrderPolicy\", \"off\" ",
+                "     .SetMeshType \"Plane\" ",
+                "     .Set \"CurvatureOrderPolicy\", \"off\" ",
+                "End With"
+            ]
+        },
+        {
+            "caption": "change solver type",
+            "version": "2016.7|25.0.2|20161111",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "ChangeSolverType \"HF Time Domain\""
+            ]
+        },
+        {
+            "caption": "define time domain solver parameters",
+            "version": "2016.7|25.0.2|20161111",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "",
+                "With Solver ",
+                "     .Method \"Hexahedral\"",
+                "     .CalculationType \"TD-S\"",
+                "     .StimulationPort \"All\"",
+                "     .StimulationMode \"All\"",
+                "     .SteadyStateLimit \"-30.0\"",
+                "     .MeshAdaption \"False\"",
+                "     .AutoNormImpedance \"False\"",
+                "     .NormingImpedance \"50\"",
+                "     .CalculateModesOnly \"False\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "     .UseSensitivityAnalysis \"False\"",
+                "End With",
+                ""
+            ]
+        },
+        {
+            "caption": "time domain solver: bwc handling for reference solver frequency",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Solver",
+                "     .PhaseReferenceFrequency \"Center\", \"13\"",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: frequency range",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Solver.FrequencyRange \"8\", \"13\""
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 10.262",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=10.262)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"10.262\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 10.283",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=10.283)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"10.283\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 10.304",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=10.304)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"10.304\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 10.325",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=10.325)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"10.325\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 10.346",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=10.346)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"10.346\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 10.367",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=10.367)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"10.367\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        },
+        {
+            "caption": "gh: farfield monitor 10.388",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "With Monitor",
+                ".Reset",
+                ".Name \"farfield (f=10.388)\"",
+                ".Domain \"Frequency\"",
+                ".FieldType \"Farfield\"",
+                ".MonitorValue \"10.388\"",
+                ".ExportFarfieldSource \"False\"",
+                ".UseSubvolume \"False\"",
+                ".Create",
+                "End With"
+            ]
+        }
+    ]
+}

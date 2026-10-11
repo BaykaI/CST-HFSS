@@ -1,0 +1,13 @@
+{
+   "Author": "rookie",
+   "Comment": "",
+   "Last Problem Type": "High Frequency",
+   "Last Solver Type": "HF Time Domain",
+   "Last Solver Type Abb": "t",
+   "Mesh Cells": "81,120",
+   "Mesh Type": "Hexahedral",
+   "Modeler Unique ID": "5:patch24g_2x2_edgefed_rt5880.cst?5fd3de63f5965702d357d5147b20d7b6?51026:numberofparameters=19:port=1>mode=1>zre=0>zim=0:::l1?mt?mw45?mw50?mw57?mw81?sl?sw?sx?sy?t?depth?l?p?qw?qw2?w?x?y",
+   "ProjectVersion": "'# MWS Version: Version 2026.1 - Oct 22 2025 - ACIS 35.0.0 -",
+   "Results": "Time Domain: S-Parameter",
+   "Version": "3"
+}

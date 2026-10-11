@@ -1,0 +1,19 @@
+M48
+;Patch U-slot 5-6 GHz, board B (patch), FR4 1.0 mm - NON-PLATED HOLES (NPTH)
+;Origin = lower left corner of board, top view; finished hole diameters, mm
+;TYPE=NON_PLATED
+METRIC,LZ
+FMAT,2
+T1C1.600
+T2C2.700
+%
+G90
+G05
+T1
+X17.5000Y17.5000
+T2
+X31.5000Y31.5000
+X3.5000Y31.5000
+X3.5000Y3.5000
+X31.5000Y3.5000
+M30

@@ -1,0 +1,10 @@
+G04 Patch U-slot 5-6 GHz, board B (patch), FR4 1.0 mm - BOTTOM copper (view from top)*
+G04 Origin = lower left corner of board, top view, units mm*
+%FSLAX46Y46*%
+%MOMM*%
+%TF.FileFunction,Copper,L2,Bot*%
+%TF.Part,Single*%
+%ADD10C,0.100000*%
+G75*
+G01*
+M02*

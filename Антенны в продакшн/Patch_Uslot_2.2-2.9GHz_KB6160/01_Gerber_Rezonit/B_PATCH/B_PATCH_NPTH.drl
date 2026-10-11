@@ -1,0 +1,18 @@
+M48
+;Patch U-slot 2.2-2.9 GHz board B (patch) - NON-PLATED HOLES
+;units mm, origin = lower left board corner, view from top
+METRIC,LZ
+FMAT,2
+T1C1.600
+T2C3.200
+%
+G90
+G05
+T1
+X70.2812Y38.2812
+T2
+X70.2812Y70.2812
+X6.2812Y70.2812
+X6.2812Y6.2812
+X70.2812Y6.2812
+M30

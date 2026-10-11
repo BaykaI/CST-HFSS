@@ -1,0 +1,40 @@
+{
+    "parameters": [
+        {
+            "expr": "1.64",
+            "name": "width",
+            "value": "1.64"
+        },
+        {
+            "expr": "8.5",
+            "name": "thick",
+            "value": "8.5"
+        },
+        {
+            "expr": "14.24",
+            "name": "slit_width",
+            "value": "14.24"
+        },
+        {
+            "expr": "22",
+            "name": "period",
+            "value": "22"
+        },
+        {
+            "expr": "18.3",
+            "name": "gro_width",
+            "value": "18.3"
+        },
+        {
+            "expr": "8",
+            "name": "deep",
+            "value": "8"
+        },
+        {
+            "expr": "10",
+            "name": "b",
+            "value": "10"
+        }
+    ],
+    "version": 1
+}

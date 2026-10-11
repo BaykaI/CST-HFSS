@@ -1,0 +1,170 @@
+{
+    "parameters": [
+        {
+            "expr": "16",
+            "name": "a",
+            "value": "16"
+        },
+        {
+            "expr": "8",
+            "name": "b",
+            "value": "8"
+        },
+        {
+            "expr": "35",
+            "name": "cube",
+            "value": "35"
+        },
+        {
+            "expr": "10",
+            "name": "Lg",
+            "value": "10"
+        },
+        {
+            "expr": "cube/2+Lg",
+            "name": "Lx",
+            "value": "27.5"
+        },
+        {
+            "expr": "cube/2+Lg",
+            "name": "Ly",
+            "value": "27.5"
+        },
+        {
+            "expr": "cube/2+Lg",
+            "name": "Lz",
+            "value": "27.5"
+        },
+        {
+            "expr": "14.884",
+            "name": "xV",
+            "value": "14.884"
+        },
+        {
+            "expr": "6.527",
+            "name": "yV",
+            "value": "6.527"
+        },
+        {
+            "expr": "34.4",
+            "name": "zV",
+            "value": "34.4"
+        },
+        {
+            "expr": "4.016",
+            "name": "xV2",
+            "value": "4.016"
+        },
+        {
+            "expr": "18.633",
+            "name": "zV2",
+            "value": "18.633"
+        },
+        {
+            "expr": "xV",
+            "name": "xV3",
+            "value": "14.884"
+        },
+        {
+            "expr": "7.877",
+            "name": "yV3",
+            "value": "7.877"
+        },
+        {
+            "expr": "9.312",
+            "name": "zV3",
+            "value": "9.312"
+        },
+        {
+            "expr": "1.524",
+            "name": "r1",
+            "value": "1.524"
+        },
+        {
+            "expr": "2.779",
+            "name": "h1",
+            "value": "2.779"
+        },
+        {
+            "expr": "13.638",
+            "name": "x1",
+            "value": "13.638"
+        },
+        {
+            "expr": "2.622",
+            "name": "x2",
+            "value": "2.622"
+        },
+        {
+            "expr": "6.933",
+            "name": "z2",
+            "value": "6.933"
+        },
+        {
+            "expr": "14.496",
+            "name": "h2",
+            "value": "14.496"
+        },
+        {
+            "expr": "0.908",
+            "name": "hs",
+            "value": "0.908"
+        },
+        {
+            "expr": "15.5",
+            "name": "xV4",
+            "value": "15.5"
+        },
+        {
+            "expr": "5.3",
+            "name": "yV4",
+            "value": "5.3"
+        },
+        {
+            "expr": "8.6",
+            "name": "zV4",
+            "value": "8.6"
+        },
+        {
+            "expr": "18",
+            "name": "yd",
+            "value": "18"
+        },
+        {
+            "expr": "1",
+            "name": "td",
+            "value": "1"
+        },
+        {
+            "expr": "1",
+            "name": "wd",
+            "value": "1"
+        },
+        {
+            "expr": "3.851",
+            "name": "ls",
+            "value": "3.851"
+        },
+        {
+            "expr": "13",
+            "name": "f_min",
+            "value": "13"
+        },
+        {
+            "expr": "15",
+            "name": "f_max",
+            "value": "15"
+        },
+        {
+            "expr": "(b-yV)/2",
+            "name": "y0",
+            "value": "0.7365"
+        },
+        {
+            "expr": "(b+yV)/2",
+            "name": "y1",
+            "value": "7.2635"
+        }
+    ],
+    "version": 1
+}

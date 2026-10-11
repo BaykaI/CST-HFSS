@@ -1,0 +1,150 @@
+{
+    "parameters": [
+        {
+            "expr": "9.0",
+            "name": "h",
+            "value": "9.0"
+        },
+        {
+            "expr": "45.0",
+            "name": "G",
+            "value": "45.0"
+        },
+        {
+            "expr": "45.0",
+            "name": "S",
+            "value": "45.0"
+        },
+        {
+            "expr": "0.635",
+            "name": "rp",
+            "value": "0.635"
+        },
+        {
+            "expr": "3.11",
+            "name": "rd",
+            "value": "3.11"
+        },
+        {
+            "expr": "1.0",
+            "name": "td",
+            "value": "1.0"
+        },
+        {
+            "expr": "24.1",
+            "name": "Lx",
+            "value": "24.1"
+        },
+        {
+            "expr": "24.1",
+            "name": "Ly",
+            "value": "24.1"
+        },
+        {
+            "expr": "9.097",
+            "name": "c",
+            "value": "9.097"
+        },
+        {
+            "expr": "10.88",
+            "name": "xf",
+            "value": "10.88"
+        },
+        {
+            "expr": "1.0",
+            "name": "hand",
+            "value": "1.0"
+        },
+        {
+            "expr": "4.5",
+            "name": "eps",
+            "value": "4.5"
+        },
+        {
+            "expr": "0.022",
+            "name": "tand",
+            "value": "0.022"
+        },
+        {
+            "expr": "0.035",
+            "name": "tcu",
+            "value": "0.035"
+        },
+        {
+            "expr": "0.035",
+            "name": "tgnd",
+            "value": "0.035"
+        },
+        {
+            "expr": "0.635",
+            "name": "ri",
+            "value": "0.635"
+        },
+        {
+            "expr": "2.05",
+            "name": "ro",
+            "value": "2.05"
+        },
+        {
+            "expr": "0.5",
+            "name": "tsh",
+            "value": "0.5"
+        },
+        {
+            "expr": "150.0",
+            "name": "Lcx",
+            "value": "150.0"
+        },
+        {
+            "expr": "2.0",
+            "name": "fmin",
+            "value": "2.0"
+        },
+        {
+            "expr": "2.9",
+            "name": "fmax",
+            "value": "2.9"
+        },
+        {
+            "expr": "0.0",
+            "name": "hw",
+            "value": "0.0"
+        },
+        {
+            "expr": "1.0",
+            "name": "tw",
+            "value": "1.0"
+        },
+        {
+            "expr": "1.0",
+            "name": "wdir",
+            "value": "1.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "ga",
+            "value": "0.0"
+        },
+        {
+            "expr": "1.6",
+            "name": "hb",
+            "value": "1.6"
+        },
+        {
+            "expr": "0.0",
+            "name": "rsh",
+            "value": "0.0"
+        },
+        {
+            "expr": "12.7",
+            "name": "fl",
+            "value": "12.7"
+        },
+        {
+            "expr": "1.6",
+            "name": "flt",
+            "value": "1.6"
+        }
+    ],
+    "version": 1
+}

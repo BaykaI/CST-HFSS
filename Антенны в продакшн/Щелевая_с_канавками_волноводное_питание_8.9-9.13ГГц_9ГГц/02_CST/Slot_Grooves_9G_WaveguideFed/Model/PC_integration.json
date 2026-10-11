@@ -1,0 +1,41 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "width",
+         "type": "float",
+         "value": 20.2
+      },
+      {
+         "name": "thick",
+         "type": "float",
+         "value": 12.0
+      },
+      {
+         "name": "slitwidth",
+         "type": "float",
+         "value": 16.6
+      },
+      {
+         "name": "deep",
+         "type": "float",
+         "value": 8.0
+      },
+      {
+         "name": "base",
+         "type": "float",
+         "value": 80.0
+      }
+   ],
+   "outputVariables": [
+      {
+         "len": 1,
+         "name": "3D\\Directivity,phi=0,Max. Value",
+         "type": "float",
+         "value": 16.38815745731524
+      }
+   ]
+}

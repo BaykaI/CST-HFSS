@@ -1,0 +1,13 @@
+{
+   "Author": "Svyatoslav",
+   "Comment": "",
+   "Last Problem Type": "High Frequency",
+   "Last Solver Type": "HF Frequency Domain",
+   "Last Solver Type Abb": "f",
+   "Mesh Cells": "84,158",
+   "Mesh Type": "Tetrahedral",
+   "Modeler Unique ID": "5:vivaldi_2.4ghz_91x171.cst?7e4c15abad0c9467f77e9e0fb97f9f2c?78327:numberofparameters=2:port=1>mode=1>zre=50>zim=0::top_2.sab>b1e65067d63d6bbfff31e8e665a2850c>232291?top_1.sab>b1e65067d63d6bbfff31e8e665a2850c>232291?keepout_1.sab>8b9485fba5c6fd4c84e965bb5441a97b>4665?bottom_3.sab>3176881399186e127d69d2ddda399b08>239218?bottom_2.sab>619250e08f3d0a56040a021d0573dd3d>239210?bottom_1.sab>619250e08f3d0a56040a021d0573dd3d>239210?top_2.dxf>f1f0720e05d922e1f276aa7a38cbe6e1>131028?top_1.dxf>f1f0720e05d922e1f276aa7a38cbe6e1>131028?keepout_1.dxf>64cb3932ae2438d70f361f977b310a21>639?bottom_3.dxf>626f893cfbbc891d9a3c7557196a6e9d>156211?bottom_2.dxf>626f893cfbbc891d9a3c7557196a6e9d>156211?bottom_1.dxf>626f893cfbbc891d9a3c7557196a6e9d>156211:h?h_diel",
+   "ProjectVersion": "'# MWS Version: Version 2026.1 - Oct 22 2025 - ACIS 35.0.0 -",
+   "Results": "Frequency Domain: S-Parameter",
+   "Version": "3"
+}

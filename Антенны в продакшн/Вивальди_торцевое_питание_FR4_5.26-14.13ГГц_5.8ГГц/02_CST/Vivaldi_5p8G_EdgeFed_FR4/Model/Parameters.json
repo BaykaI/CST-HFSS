@@ -1,0 +1,80 @@
+{
+    "parameters": [
+        {
+            "expr": "90",
+            "name": "y",
+            "value": "90"
+        },
+        {
+            "expr": "53",
+            "name": "x",
+            "value": "53"
+        },
+        {
+            "expr": "0.986",
+            "name": "Ws",
+            "value": "0.986"
+        },
+        {
+            "expr": "3.037",
+            "name": "Wmt",
+            "value": "3.037"
+        },
+        {
+            "expr": "0.7623",
+            "name": "Wmc",
+            "value": "0.7623"
+        },
+        {
+            "expr": "1.5748",
+            "name": "T",
+            "value": "1.5748"
+        },
+        {
+            "expr": "0.3812",
+            "name": "Smc",
+            "value": "0.3812"
+        },
+        {
+            "expr": "3.793",
+            "name": "Rs",
+            "value": "3.793"
+        },
+        {
+            "expr": "0.035",
+            "name": "MT",
+            "value": "0.035"
+        },
+        {
+            "expr": "0.762",
+            "name": "Ls",
+            "value": "0.762"
+        },
+        {
+            "expr": "10.32",
+            "name": "Lmt",
+            "value": "10.32"
+        },
+        {
+            "expr": "4.913",
+            "name": "Lmc",
+            "value": "4.913"
+        },
+        {
+            "expr": "76",
+            "name": "Lf",
+            "value": "76"
+        },
+        {
+            "expr": "40",
+            "name": "Ft",
+            "value": "40"
+        },
+        {
+            "expr": "4.913",
+            "name": "Dc",
+            "value": "4.913"
+        }
+    ],
+    "version": 1
+}

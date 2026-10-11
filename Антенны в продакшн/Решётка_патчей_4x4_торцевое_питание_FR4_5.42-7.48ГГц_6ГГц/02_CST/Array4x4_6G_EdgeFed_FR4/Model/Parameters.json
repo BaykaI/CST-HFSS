@@ -1,0 +1,97 @@
+{
+    "parameters": [
+        {
+            "expr": "15",
+            "name": "w",
+            "value": "15"
+        },
+        {
+            "expr": "11.2",
+            "name": "l",
+            "value": "11.2"
+        },
+        {
+            "expr": "3",
+            "name": "insert",
+            "value": "3"
+        },
+        {
+            "expr": "1",
+            "name": "gap",
+            "value": "1"
+        },
+        {
+            "expr": "30",
+            "name": "dis",
+            "value": "30"
+        },
+        {
+            "descr": "Antenna Length",
+            "expr": "35",
+            "name": "Y",
+            "value": "35"
+        },
+        {
+            "descr": "Antenna Width",
+            "expr": "35",
+            "name": "X",
+            "value": "35"
+        },
+        {
+            "descr": "Substrate Thickness",
+            "expr": "1.57",
+            "name": "SubT",
+            "value": "1.57"
+        },
+        {
+            "expr": "3",
+            "name": "QW58_2",
+            "value": "3"
+        },
+        {
+            "expr": "9.17",
+            "name": "QW58",
+            "value": "9.17"
+        },
+        {
+            "expr": "9",
+            "name": "QW45",
+            "value": "9"
+        },
+        {
+            "descr": "50 Ohm Microstrip line",
+            "expr": "2.8",
+            "name": "MlineW",
+            "value": "2.8"
+        },
+        {
+            "descr": "Metal Thickness",
+            "expr": "0.035",
+            "name": "MetT",
+            "value": "0.035"
+        },
+        {
+            "descr": "82.14",
+            "expr": "1",
+            "name": "MW82",
+            "value": "1"
+        },
+        {
+            "descr": "58.08 2.5",
+            "expr": "2.7",
+            "name": "MW58",
+            "value": "2.7"
+        },
+        {
+            "expr": "3.45",
+            "name": "MW45",
+            "value": "3.45"
+        },
+        {
+            "expr": "3",
+            "name": "LineToPatch",
+            "value": "3"
+        }
+    ],
+    "version": 1
+}

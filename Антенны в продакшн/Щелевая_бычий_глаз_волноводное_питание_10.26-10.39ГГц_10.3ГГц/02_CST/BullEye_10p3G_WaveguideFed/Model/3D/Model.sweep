@@ -1,0 +1,29 @@
+{
+    "parameter sweep": {
+        "options": {
+            "restore parameter values after run": "false",
+            "simulation type": "Active Solver",
+            "skip existing combinations": "true"
+        },
+        "sequences": {
+            "Sequence 1": [
+                {
+                    "type": "arbitrary",
+                    "values": "19.199999999999999",
+                    "varname": "gro_width"
+                },
+                {
+                    "from": "21",
+                    "samples": "10",
+                    "to": "22",
+                    "type": "linear",
+                    "varname": "period"
+                },
+                {
+                    "index": 1
+                }
+            ]
+        },
+        "version": 1
+    }
+}

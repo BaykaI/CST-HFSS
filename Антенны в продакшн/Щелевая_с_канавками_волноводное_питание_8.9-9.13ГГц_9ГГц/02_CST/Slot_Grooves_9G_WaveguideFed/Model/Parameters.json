@@ -1,0 +1,35 @@
+{
+    "parameters": [
+        {
+            "expr": "20.2",
+            "name": "width",
+            "value": "20.2"
+        },
+        {
+            "expr": "12",
+            "name": "thick",
+            "value": "12"
+        },
+        {
+            "expr": "16.6",
+            "name": "slitwidth",
+            "value": "16.6"
+        },
+        {
+            "expr": "width+10",
+            "name": "period",
+            "value": "30.2"
+        },
+        {
+            "expr": "8",
+            "name": "deep",
+            "value": "8"
+        },
+        {
+            "expr": "80",
+            "name": "base",
+            "value": "80"
+        }
+    ],
+    "version": 1
+}

@@ -1,0 +1,13 @@
+{
+   "Author": "Константин",
+   "Comment": "",
+   "Last Problem Type": "High Frequency",
+   "Last Solver Type": "HF Time Domain",
+   "Last Solver Type Abb": "t",
+   "Mesh Cells": "1,718,598",
+   "Mesh Type": "Hexahedral",
+   "Modeler Unique ID": "5:m40_l10.cst?bb46a00ab1ac220b3678c057a2c5454e?4521:numberofparameters=32:port=1>mode=1>zre=0>zim=0?port=2>mode=1>zre=0>zim=0?port=3>mode=1>zre=0>zim=0?port=4>mode=1>zre=0>zim=0:::lg?lx?ly?lz?a?b?cube?dh1?dh2?f_max?f_min?h1?h2?hs?ls?r1?rc1?rc2?x1?x2?xv?xv2?xv3?xc?y0?y1?yv?yv3?z2?zv?zv2?zv3",
+   "ProjectVersion": "'# MWS Version: Version 2026.1 - Oct 22 2025 - ACIS 35.0.0 -",
+   "Results": "Time Domain: S-Parameter",
+   "Version": "3"
+}

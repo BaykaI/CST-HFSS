@@ -1,0 +1,144 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "a",
+         "type": "float",
+         "value": 16.0
+      },
+      {
+         "name": "b",
+         "type": "float",
+         "value": 8.0
+      },
+      {
+         "name": "cube",
+         "type": "float",
+         "value": 35.0
+      },
+      {
+         "name": "Lg",
+         "type": "float",
+         "value": 10.0
+      },
+      {
+         "name": "xV",
+         "type": "float",
+         "value": 14.884
+      },
+      {
+         "name": "yV",
+         "type": "float",
+         "value": 6.527
+      },
+      {
+         "name": "zV",
+         "type": "float",
+         "value": 34.4
+      },
+      {
+         "name": "xV2",
+         "type": "float",
+         "value": 4.016
+      },
+      {
+         "name": "zV2",
+         "type": "float",
+         "value": 18.633
+      },
+      {
+         "name": "yV3",
+         "type": "float",
+         "value": 7.877
+      },
+      {
+         "name": "zV3",
+         "type": "float",
+         "value": 9.312
+      },
+      {
+         "name": "r1",
+         "type": "float",
+         "value": 1.524
+      },
+      {
+         "name": "h1",
+         "type": "float",
+         "value": 2.779
+      },
+      {
+         "name": "x1",
+         "type": "float",
+         "value": 13.638
+      },
+      {
+         "name": "x2",
+         "type": "float",
+         "value": 2.622
+      },
+      {
+         "name": "z2",
+         "type": "float",
+         "value": 6.933
+      },
+      {
+         "name": "h2",
+         "type": "float",
+         "value": 14.496
+      },
+      {
+         "name": "hs",
+         "type": "float",
+         "value": 0.908
+      },
+      {
+         "name": "xV4",
+         "type": "float",
+         "value": 15.5
+      },
+      {
+         "name": "yV4",
+         "type": "float",
+         "value": 5.3
+      },
+      {
+         "name": "zV4",
+         "type": "float",
+         "value": 8.6
+      },
+      {
+         "name": "yd",
+         "type": "float",
+         "value": 18.0
+      },
+      {
+         "name": "td",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "wd",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "ls",
+         "type": "float",
+         "value": 3.851
+      },
+      {
+         "name": "f_min",
+         "type": "float",
+         "value": 13.0
+      },
+      {
+         "name": "f_max",
+         "type": "float",
+         "value": 15.0
+      }
+   ],
+   "outputVariables": []
+}

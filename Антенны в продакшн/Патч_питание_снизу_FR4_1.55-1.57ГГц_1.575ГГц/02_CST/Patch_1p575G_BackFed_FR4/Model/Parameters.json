@@ -1,0 +1,70 @@
+{
+    "parameters": [
+        {
+            "expr": "2",
+            "name": "thick",
+            "value": "2"
+        },
+        {
+            "expr": "4.4",
+            "name": "sma2",
+            "value": "4.4"
+        },
+        {
+            "expr": "1.3",
+            "name": "sma1",
+            "value": "1.3"
+        },
+        {
+            "expr": "15/f/sqr(er)*10+delta",
+            "name": "patch",
+            "value": "43.6778878257535"
+        },
+        {
+            "expr": "8",
+            "name": "p",
+            "value": "8"
+        },
+        {
+            "expr": "80",
+            "name": "ground",
+            "value": "80"
+        },
+        {
+            "expr": "1.575",
+            "name": "f",
+            "value": "1.575"
+        },
+        {
+            "expr": "4.3",
+            "name": "er",
+            "value": "4.3"
+        },
+        {
+            "expr": "95.2",
+            "name": "dis",
+            "value": "95.2"
+        },
+        {
+            "expr": "3",
+            "name": "dg",
+            "value": "3"
+        },
+        {
+            "expr": "-2.25",
+            "name": "delta",
+            "value": "-2.25"
+        },
+        {
+            "expr": "1.3",
+            "name": "d",
+            "value": "1.3"
+        },
+        {
+            "expr": "0",
+            "name": "cut",
+            "value": "0"
+        }
+    ],
+    "version": 1
+}

@@ -1,0 +1,16 @@
+M48
+;Patch U-slot 2.2-2.9 GHz board A (feed) - PLATED THROUGH HOLES (finished diameters)
+;units mm, origin = lower left board corner, view from top
+METRIC,LZ
+FMAT,2
+T1C0.600
+T2C3.400
+%
+G90
+G05
+T1
+X34.8813Y2.5000
+X41.6812Y2.5000
+T2
+X38.2812Y38.2812
+M30
