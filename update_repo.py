@@ -18,6 +18,9 @@ MEM = HOME / ".claude" / "projects" / "C--Users-----------" / "memory"
 LIB = HOME / "Desktop" / "Антенны в продакшн"
 WORK = Path(r"C:\WORK")
 SKILL = REPO / "skill" / "antenna-cst"
+EXCLUDE = ["Rusov_Russo_Smirnov_Solomonov_Few_Element_Dielectric_Rod_Antenna_Array_ENG (1).docx",   # не грузить (просьба 11.10)
+           "Rusov_Russo_Smirnov_Solomonov_Few_Element_Dielectric_Rod_Antenna_Array_RUS.docx",
+           "Ферритинг.docx"]
 PROJECTS = ["viv12kv", "rod143", "viv", "fps", "gsm80", "gsm125", "tee", "tee5", "gh_ant", "report_src", "dctest", "antenna_check"]
 
 
@@ -42,7 +45,7 @@ mirror_files(WORK / "patch24" / "thick_fr4", ["*.py"], SKILL / "scripts" / "patc
 mirror_files(WORK / "gh_ant" / "ants", ["*.py"], SKILL / "scripts" / "gh_ant" / "ants")
 # 3) библиотека: robocopy зеркалом без Result/Temp (тяжёлые результаты CST, восстанавливаются пересчётом)
 dst = REPO / "Антенны в продакшн"
-rc = subprocess.run(["robocopy", str(LIB), str(dst), "/MIR", "/XD", "Result", "Temp", "/XF", "*.lok", "/NFL", "/NDL", "/NJH", "/NP"],
+rc = subprocess.run(["robocopy", str(LIB), str(dst), "/MIR", "/XD", "Result", "Temp", "/XF", "*.lok", *EXCLUDE, "/NFL", "/NDL", "/NJH", "/NP"],
                     capture_output=True, text=True, encoding="cp866", errors="replace")
 print(rc.stdout[-600:])
 if rc.returncode >= 8:
