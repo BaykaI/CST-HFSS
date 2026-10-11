@@ -20,5 +20,6 @@
 - [Патч U-щели 5-6 ГГц в продакшн](prod-patch50.md) — архив C:\WORK\prod\patch50; NPTH штыря, нейлон, SMA-площадки зазор 1,5; ConstKappa в 18 раз быстрее; ≤3-4 своих DE
 - [Стенд смены образца 16x8 для ε](diel-cell.md) — v5 готов: пластина на призме, пакет package_stand_v5, выводы CST по стыкам/смещениям
 - [Стержень ABS 14,3 ГГц](rod-abs-143.md) — подобие антенны 34 ГГц (статья Русова), профиль Цукера, КСВН ≤1,10, 16,2 дБи; архивы 14,3 и 34 ГГц
+- [Репозиторий навыка на GitHub](github-skill-repo.md) — BaykaI/HFSS-CST.microwaveModeling, update_repo.py для обновления
 - [ВВ Вивальди 12 кВ](viv12kv-hv-vivaldi.md) — разбор Pantoja, горло в блоке ПЭ, КСВН<=1,82 с кабелем; отчёт в C:\WORK\viv12kv\report
 - [Антенны rookiepeng (GitHub)](gh-rookiepeng-antennas.md) — 31 модель пересчитана и оформлена папками; ghpkg.py, нормировка к 50 Ом, RO3006 eps

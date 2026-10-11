@@ -4,8 +4,8 @@
 
 ## Установка на новом устройстве
 1. Склонировать репозиторий (приватный):
-   `git clone https://github.com/<логин>/antenna-cst.git`
-2. Скопировать папку навыка в пользовательские навыки Claude Code:
+   `git clone https://github.com/BaykaI/HFSS-CST.microwaveModeling.git`
+2. Скопировать папку `skill/antenna-cst` в пользовательские навыки Claude Code:
    - Windows: `%USERPROFILE%\.claude\skills\antenna-cst\`
    - Linux/macOS: `~/.claude/skills/antenna-cst/`
    (нужен файл `SKILL.md` в корне этой папки; `references/` и `scripts/` — рядом).
