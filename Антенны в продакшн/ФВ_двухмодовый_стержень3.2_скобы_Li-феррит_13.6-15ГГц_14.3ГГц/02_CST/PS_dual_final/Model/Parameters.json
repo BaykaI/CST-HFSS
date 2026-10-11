@@ -1,0 +1,145 @@
+{
+    "parameters": [
+        {
+            "expr": "10.0",
+            "name": "a",
+            "value": "10.0"
+        },
+        {
+            "expr": "5.0",
+            "name": "b",
+            "value": "5.0"
+        },
+        {
+            "expr": "2.55",
+            "name": "eps_w",
+            "value": "2.55"
+        },
+        {
+            "expr": "3.2",
+            "name": "s",
+            "value": "3.2"
+        },
+        {
+            "expr": "6.0",
+            "name": "Lh",
+            "value": "6.0"
+        },
+        {
+            "expr": "6.4",
+            "name": "a1",
+            "value": "6.4"
+        },
+        {
+            "expr": "4.4",
+            "name": "e1",
+            "value": "4.4"
+        },
+        {
+            "expr": "4.45",
+            "name": "L1",
+            "value": "4.45"
+        },
+        {
+            "expr": "4.4",
+            "name": "a2",
+            "value": "4.4"
+        },
+        {
+            "expr": "9.0",
+            "name": "e2",
+            "value": "9.0"
+        },
+        {
+            "expr": "2.9",
+            "name": "L2",
+            "value": "2.9"
+        },
+        {
+            "expr": "8.0",
+            "name": "Lcw",
+            "value": "8.0"
+        },
+        {
+            "expr": "10.0",
+            "name": "Lwt",
+            "value": "10.0"
+        },
+        {
+            "expr": "23.0",
+            "name": "Lq",
+            "value": "23.0"
+        },
+        {
+            "expr": "7.0",
+            "name": "Lt",
+            "value": "7.0"
+        },
+        {
+            "expr": "0.2",
+            "name": "ts",
+            "value": "0.2"
+        },
+        {
+            "expr": "40.0",
+            "name": "eps_s",
+            "value": "40.0"
+        },
+        {
+            "expr": "35.0",
+            "name": "Lf",
+            "value": "35.0"
+        },
+        {
+            "expr": "5.0",
+            "name": "Lin",
+            "value": "5.0"
+        },
+        {
+            "expr": "15.0",
+            "name": "eps_f",
+            "value": "15.0"
+        },
+        {
+            "expr": "2.0",
+            "name": "gL",
+            "value": "2.0"
+        },
+        {
+            "expr": "2200.0",
+            "name": "M4pi",
+            "value": "2200.0"
+        },
+        {
+            "expr": "20.0",
+            "name": "dHf",
+            "value": "20.0"
+        },
+        {
+            "expr": "1.0",
+            "name": "Hin",
+            "value": "1.0"
+        },
+        {
+            "expr": "1.0",
+            "name": "mlev",
+            "value": "1.0"
+        },
+        {
+            "expr": "-1.0",
+            "name": "msign",
+            "value": "-1.0"
+        },
+        {
+            "expr": "s",
+            "name": "bs",
+            "value": "3.2"
+        },
+        {
+            "expr": "s",
+            "name": "wf",
+            "value": "3.2"
+        }
+    ],
+    "version": 1
+}

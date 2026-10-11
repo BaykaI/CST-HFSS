@@ -1,0 +1,42 @@
+{
+ "src": "CROSS_cross4.cst",
+ "tag": "cross48",
+ "stl": true,
+ "groups": {
+  "metal": [
+   "PEC"
+  ],
+  "fill": [
+   "fill"
+  ],
+  "rods": [
+   "rod"
+  ]
+ },
+ "views": [
+  [
+   "persp",
+   "Perspective",
+   [],
+   ""
+  ],
+  [
+   "top",
+   "Top",
+   [],
+   ""
+  ],
+  [
+   "front",
+   "Front",
+   [],
+   ""
+  ],
+  [
+   "cut",
+   "Perspective",
+   [],
+   "y:0.5"
+  ]
+ ]
+}

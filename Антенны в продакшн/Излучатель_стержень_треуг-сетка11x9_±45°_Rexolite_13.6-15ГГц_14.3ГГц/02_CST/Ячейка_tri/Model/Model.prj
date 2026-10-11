@@ -1,0 +1,13 @@
+{
+   "Author": "kostea",
+   "Comment": "",
+   "Last Problem Type": "High Frequency",
+   "Last Solver Type": "HF Frequency Domain",
+   "Last Solver Type Abb": "f",
+   "Mesh Cells": "",
+   "Mesh Type": "Tetrahedral",
+   "Modeler Unique ID": "5:rad_tri_run.cst?c5f288ec2cc1ee4d1312b6261844d57e?5348:numberofparameters=19:port=1>mode=1>zre=0>zim=0:fport=zmax>fmode=1>zre=0>zim=0?fport=zmax>fmode=2>zre=0>zim=0::lair?lc?lfl?lr?lw?a?b?bap?dx?dy?eps_r?eps_w?hi?ph_s?rb?rt?th_s?ti?zi",
+   "ProjectVersion": "'# MWS Version: Version 2024.1 - Oct 16 2023 - ACIS 33.0.1 -",
+   "Results": "Frequency Domain: S-Parameter",
+   "Version": "3"
+}

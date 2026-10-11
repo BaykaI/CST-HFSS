@@ -1,0 +1,1 @@
+{"src": "RAD_linear_cell.cst", "tag": "rad_lin", "groups": {"metal": ["PEC"], "ferrite": ["fer"], "dielectric": ["tr", "win", "fill", "rod", "eps", "die", "d1", "d2", "slot"]}}

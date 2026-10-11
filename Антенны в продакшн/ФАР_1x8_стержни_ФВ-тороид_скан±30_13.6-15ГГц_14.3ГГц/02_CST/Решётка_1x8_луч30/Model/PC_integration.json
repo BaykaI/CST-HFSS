@@ -1,0 +1,264 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "a",
+         "type": "float",
+         "value": 10.0
+      },
+      {
+         "name": "b",
+         "type": "float",
+         "value": 5.0
+      },
+      {
+         "name": "eps_w",
+         "type": "float",
+         "value": 2.55
+      },
+      {
+         "name": "dx",
+         "type": "float",
+         "value": 12.0
+      },
+      {
+         "name": "dy",
+         "type": "float",
+         "value": 12.0
+      },
+      {
+         "name": "wt",
+         "type": "float",
+         "value": 5.0
+      },
+      {
+         "name": "tw",
+         "type": "float",
+         "value": 1.2
+      },
+      {
+         "name": "th",
+         "type": "float",
+         "value": 0.8
+      },
+      {
+         "name": "Lf",
+         "type": "float",
+         "value": 48.0
+      },
+      {
+         "name": "eps_f",
+         "type": "float",
+         "value": 15.0
+      },
+      {
+         "name": "eps_c",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "L1",
+         "type": "float",
+         "value": 3.2
+      },
+      {
+         "name": "eps_t1",
+         "type": "float",
+         "value": 4.0
+      },
+      {
+         "name": "L2",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "eps_t2",
+         "type": "float",
+         "value": 11.0
+      },
+      {
+         "name": "gL",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "M4pi",
+         "type": "float",
+         "value": 2200.0
+      },
+      {
+         "name": "dHf",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "Hin",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "N",
+         "type": "float",
+         "value": 8.0
+      },
+      {
+         "name": "Lin",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "Gx",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "Gy",
+         "type": "float",
+         "value": 24.0
+      },
+      {
+         "name": "gt",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "eps_r",
+         "type": "float",
+         "value": 2.55
+      },
+      {
+         "name": "bap",
+         "type": "float",
+         "value": 9.2
+      },
+      {
+         "name": "Lfl",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "rb",
+         "type": "float",
+         "value": 5.0
+      },
+      {
+         "name": "rt",
+         "type": "float",
+         "value": 2.3
+      },
+      {
+         "name": "Lr",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "Lc",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "hi",
+         "type": "float",
+         "value": 0.6
+      },
+      {
+         "name": "zi",
+         "type": "float",
+         "value": 11.0
+      },
+      {
+         "name": "ti",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "Lw",
+         "type": "float",
+         "value": 16.0
+      },
+      {
+         "name": "mlev1",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "msign1",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "mlev2",
+         "type": "float",
+         "value": 0.5445
+      },
+      {
+         "name": "msign2",
+         "type": "float",
+         "value": -1.0
+      },
+      {
+         "name": "mlev3",
+         "type": "float",
+         "value": 0.0797
+      },
+      {
+         "name": "msign3",
+         "type": "float",
+         "value": -1.0
+      },
+      {
+         "name": "mlev4",
+         "type": "float",
+         "value": 0.5624
+      },
+      {
+         "name": "msign4",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "mlev5",
+         "type": "float",
+         "value": 0.7342
+      },
+      {
+         "name": "msign5",
+         "type": "float",
+         "value": -1.0
+      },
+      {
+         "name": "mlev6",
+         "type": "float",
+         "value": 0.325
+      },
+      {
+         "name": "msign6",
+         "type": "float",
+         "value": -1.0
+      },
+      {
+         "name": "mlev7",
+         "type": "float",
+         "value": 0.2151
+      },
+      {
+         "name": "msign7",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "mlev8",
+         "type": "float",
+         "value": 0.9052
+      },
+      {
+         "name": "msign8",
+         "type": "float",
+         "value": -1.0
+      }
+   ],
+   "outputVariables": []
+}

@@ -1,0 +1,119 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "a",
+         "type": "float",
+         "value": 10.0
+      },
+      {
+         "name": "b",
+         "type": "float",
+         "value": 5.0
+      },
+      {
+         "name": "eps_w",
+         "type": "float",
+         "value": 2.55
+      },
+      {
+         "name": "dx",
+         "type": "float",
+         "value": 12.0
+      },
+      {
+         "name": "dy",
+         "type": "float",
+         "value": 12.0
+      },
+      {
+         "name": "wt",
+         "type": "float",
+         "value": 5.0
+      },
+      {
+         "name": "tw",
+         "type": "float",
+         "value": 1.2
+      },
+      {
+         "name": "th",
+         "type": "float",
+         "value": 0.8
+      },
+      {
+         "name": "Lf",
+         "type": "float",
+         "value": 48.0
+      },
+      {
+         "name": "eps_f",
+         "type": "float",
+         "value": 15.0
+      },
+      {
+         "name": "eps_c",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "L1",
+         "type": "float",
+         "value": 3.2
+      },
+      {
+         "name": "eps_t1",
+         "type": "float",
+         "value": 4.0
+      },
+      {
+         "name": "L2",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "eps_t2",
+         "type": "float",
+         "value": 11.0
+      },
+      {
+         "name": "gL",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "M4pi",
+         "type": "float",
+         "value": 2200.0
+      },
+      {
+         "name": "dHf",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "Hin",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "mlev",
+         "type": "float",
+         "value": 0.8
+      },
+      {
+         "name": "msign",
+         "type": "float",
+         "value": -1.0
+      },
+      {
+         "name": "Lin",
+         "type": "float",
+         "value": 6.0
+      }
+   ],
+   "outputVariables": []
+}

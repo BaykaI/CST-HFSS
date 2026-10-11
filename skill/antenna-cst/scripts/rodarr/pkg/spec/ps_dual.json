@@ -1,0 +1,82 @@
+{
+ "src": "PS_dual_final.cst",
+ "tag": "ps_dual",
+ "housing": {
+  "outer": [
+   "-5.9",
+   "5.9",
+   "-4.5",
+   "4.5",
+   "0",
+   "2*(Lin+Lh+L1+L2+Lq)+Lf"
+  ],
+  "cavity": [
+   "-a/2",
+   "a/2",
+   "-b/2",
+   "b/2",
+   "0",
+   "2*(Lin+Lh+L1+L2+Lq)+Lf"
+  ]
+ },
+ "post": [
+  "With Brick\n.Reset\n.Name \"pocket\"\n.Component \"metal\"\n.Material \"PEC\"\n.Xrange \"-4.6\", \"4.6\"\n.Yrange \"-2.2\", \"2.2\"\n.Zrange \"Lin+Lh+L1+L2+Lq\", \"Lin+Lh+L1+L2+Lq+Lf\"\n.Create\nEnd With\nSolid.Subtract \"metal:housing\", \"metal:pocket\"\nWith Cylinder\n.Reset\n.Name \"lead\"\n.Component \"metal\"\n.Material \"PEC\"\n.OuterRadius \"0.6\"\n.InnerRadius \"0\"\n.Axis \"y\"\n.Yrange \"0\", \"5\"\n.Xcenter \"-3.6\"\n.Zcenter \"(Lin+Lh+L1+L2+Lq+Lin+Lh+L1+L2+Lq+Lf)/2\"\n.Segments \"0\"\n.Create\nEnd With\nSolid.Subtract \"metal:housing\", \"metal:lead\"",
+  "With Transform\n.Reset\n.Name \"metal:housing\"\n.Vector \"0\", \"0\", \"0\"\n.UsePickedPoints \"False\"\n.InvertPickedPoints \"False\"\n.MultipleObjects \"True\"\n.GroupObjects \"False\"\n.Repetitions \"1\"\n.MultipleSelection \"False\"\n.Destination \"\"\n.Material \"\"\n.Transform \"Shape\", \"Translate\"\nEnd With\nWith Brick\n.Reset\n.Name \"hl\"\n.Component \"metal\"\n.Material \"PEC\"\n.Xrange \"-6.9\", \"0\"\n.Yrange \"-5.5\", \"5.5\"\n.Zrange \"-1\", \"2*(Lin+Lh+L1+L2+Lq)+Lf+1\"\n.Create\nEnd With\nWith Brick\n.Reset\n.Name \"hr\"\n.Component \"metal\"\n.Material \"PEC\"\n.Xrange \"0\", \"6.9\"\n.Yrange \"-5.5\", \"5.5\"\n.Zrange \"-1\", \"2*(Lin+Lh+L1+L2+Lq)+Lf+1\"\n.Create\nEnd With\nSolid.Intersect \"metal:housing\", \"metal:hl\"\nSolid.Intersect \"metal:housing_1\", \"metal:hr\"\nSolid.Rename \"metal:housing\", \"housing_L\"\nSolid.Rename \"metal:housing_1\", \"housing_R\"",
+  "With Material\n.Reset\n.Name \"yoke_fer\"\n.FrqType \"all\"\n.Type \"Normal\"\n.Epsilon \"1\"\n.Mu \"1\"\n.Colour \"0.35\", \"0.35\", \"0.4\"\n.Create\nEnd With\nWith Material\n.Reset\n.Name \"coil_cu\"\n.FrqType \"all\"\n.Type \"Normal\"\n.Epsilon \"1\"\n.Mu \"1\"\n.Colour \"0.85\", \"0.5\", \"0.2\"\n.Create\nEnd With\nWith Brick\n.Reset\n.Name \"yokeL_back\"\n.Component \"yoke\"\n.Material \"yoke_fer\"\n.Xrange \"-4.4\", \"-2.6\"\n.Yrange \"-1.6\", \"1.6\"\n.Zrange \"Lin+Lh+L1+L2+Lq\", \"Lin+Lh+L1+L2+Lq+Lf\"\n.Create\nEnd With\nWith Brick\n.Reset\n.Name \"yokeR_back\"\n.Component \"yoke\"\n.Material \"yoke_fer\"\n.Xrange \"2.6\", \"4.4\"\n.Yrange \"-1.6\", \"1.6\"\n.Zrange \"Lin+Lh+L1+L2+Lq\", \"Lin+Lh+L1+L2+Lq+Lf\"\n.Create\nEnd With\nWith Brick\n.Reset\n.Name \"yokeL_pad1\"\n.Component \"yoke\"\n.Material \"yoke_fer\"\n.Xrange \"-2.6\", \"-1.6\"\n.Yrange \"-1.6\", \"1.6\"\n.Zrange \"Lin+Lh+L1+L2+Lq\", \"(Lin+Lh+L1+L2+Lq)+3\"\n.Create\nEnd With\nWith Brick\n.Reset\n.Name \"yokeL_pad2\"\n.Component \"yoke\"\n.Material \"yoke_fer\"\n.Xrange \"-2.6\", \"-1.6\"\n.Yrange \"-1.6\", \"1.6\"\n.Zrange \"(Lin+Lh+L1+L2+Lq+Lf)-3\", \"Lin+Lh+L1+L2+Lq+Lf\"\n.Create\nEnd With\nWith Brick\n.Reset\n.Name \"yokeR_pad1\"\n.Component \"yoke\"\n.Material \"yoke_fer\"\n.Xrange \"1.6\", \"2.6\"\n.Yrange \"-1.6\", \"1.6\"\n.Zrange \"Lin+Lh+L1+L2+Lq\", \"(Lin+Lh+L1+L2+Lq)+3\"\n.Create\nEnd With\nWith Brick\n.Reset\n.Name \"yokeR_pad2\"\n.Component \"yoke\"\n.Material \"yoke_fer\"\n.Xrange \"1.6\", \"2.6\"\n.Yrange \"-1.6\", \"1.6\"\n.Zrange \"(Lin+Lh+L1+L2+Lq+Lf)-3\", \"Lin+Lh+L1+L2+Lq+Lf\"\n.Create\nEnd With\nSolid.Add \"yoke:yokeL_back\", \"yoke:yokeL_pad1\"\nSolid.Add \"yoke:yokeL_back\", \"yoke:yokeL_pad2\"\nSolid.Add \"yoke:yokeR_back\", \"yoke:yokeR_pad1\"\nSolid.Add \"yoke:yokeR_back\", \"yoke:yokeR_pad2\"\nSolid.Rename \"yoke:yokeL_back\", \"yokeL\"\nSolid.Rename \"yoke:yokeR_back\", \"yokeR\"\nWith Brick\n.Reset\n.Name \"coil\"\n.Component \"coil\"\n.Material \"coil_cu\"\n.Xrange \"-2.5\", \"2.5\"\n.Yrange \"-2.1\", \"2.1\"\n.Zrange \"(Lin+Lh+L1+L2+Lq)+3.5\", \"(Lin+Lh+L1+L2+Lq+Lf)-3.5\"\n.Create\nEnd With\nWith Brick\n.Reset\n.Name \"coilhole\"\n.Component \"coil\"\n.Material \"coil_cu\"\n.Xrange \"-1.6\", \"1.6\"\n.Yrange \"-1.6\", \"1.6\"\n.Zrange \"(Lin+Lh+L1+L2+Lq)+3\", \"(Lin+Lh+L1+L2+Lq+Lf)-3\"\n.Create\nEnd With\nSolid.Subtract \"coil:coil\", \"coil:coilhole\""
+ ],
+ "groups": {
+  "metal": [
+   "PEC"
+  ],
+  "ferrite": [
+   "ferz"
+  ],
+  "ceramic15": [
+   "ferdiel"
+  ],
+  "plate40": [
+   "slotmat"
+  ],
+  "step1": [
+   "d1"
+  ],
+  "step2": [
+   "d2"
+  ],
+  "fill": [
+   "fill"
+  ],
+  "yoke": [
+   "yoke_fer"
+  ],
+  "coil": [
+   "coil_cu"
+  ]
+ },
+ "views": [
+  [
+   "persp",
+   "Perspective",
+   [],
+   ""
+  ],
+  [
+   "cut",
+   "Perspective",
+   [],
+   "y:0.5"
+  ],
+  [
+   "top",
+   "Top",
+   [],
+   ""
+  ],
+  [
+   "front",
+   "Front",
+   [],
+   ""
+  ]
+ ]
+}

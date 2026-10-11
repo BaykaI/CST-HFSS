@@ -1,0 +1,3 @@
+{"src": "pkg/work/rad_tri_run.cst", "tag": "rad_tri", "post": ["Solid.Delete \"air:airtop\""],
+ "groups": {"metal": ["PEC"], "fill": ["fill"], "rods": ["rod"], "air": ["Vacuum"]},
+ "views": [["persp", "Perspective", [], ""], ["cut", "Perspective", [], "x:0.5"], ["front", "Front", [], ""], ["left", "Left", [], ""]]}

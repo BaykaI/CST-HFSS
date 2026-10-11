@@ -1,0 +1,71 @@
+{
+ "src": "PS_twin_toroid2.cst",
+ "tag": "ps_toroid",
+ "housing": {
+  "outer": [
+   "-5.9",
+   "5.9",
+   "-4.5",
+   "4.5",
+   "0",
+   "2*Lin+2*(L1+L2)+Lf"
+  ],
+  "cavity": [
+   "-a/2",
+   "a/2",
+   "-b/2",
+   "b/2",
+   "0",
+   "2*Lin+2*(L1+L2)+Lf"
+  ]
+ },
+ "post": [
+  "With Transform\n.Reset\n.Name \"metal:housing\"\n.Vector \"0\", \"0\", \"0\"\n.UsePickedPoints \"False\"\n.InvertPickedPoints \"False\"\n.MultipleObjects \"True\"\n.GroupObjects \"False\"\n.Repetitions \"1\"\n.MultipleSelection \"False\"\n.Destination \"\"\n.Material \"\"\n.Transform \"Shape\", \"Translate\"\nEnd With\nWith Brick\n.Reset\n.Name \"hl\"\n.Component \"metal\"\n.Material \"PEC\"\n.Xrange \"-6.9\", \"0\"\n.Yrange \"-5.5\", \"5.5\"\n.Zrange \"-1\", \"2*Lin+2*(L1+L2)+Lf+1\"\n.Create\nEnd With\nWith Brick\n.Reset\n.Name \"hr\"\n.Component \"metal\"\n.Material \"PEC\"\n.Xrange \"0\", \"6.9\"\n.Yrange \"-5.5\", \"5.5\"\n.Zrange \"-1\", \"2*Lin+2*(L1+L2)+Lf+1\"\n.Create\nEnd With\nSolid.Intersect \"metal:housing\", \"metal:hl\"\nSolid.Intersect \"metal:housing_1\", \"metal:hr\"\nSolid.Rename \"metal:housing\", \"housing_L\"\nSolid.Rename \"metal:housing_1\", \"housing_R\""
+ ],
+ "groups": {
+  "metal": [
+   "PEC"
+  ],
+  "ferrite": [
+   "fer"
+  ],
+  "insert20": [
+   "win"
+  ],
+  "step1": [
+   "tr1"
+  ],
+  "step2": [
+   "tr2"
+  ],
+  "fill": [
+   "fill"
+  ]
+ },
+ "views": [
+  [
+   "persp",
+   "Perspective",
+   [],
+   ""
+  ],
+  [
+   "cut",
+   "Perspective",
+   [],
+   "y:0.5"
+  ],
+  [
+   "top",
+   "Top",
+   [],
+   ""
+  ],
+  [
+   "front",
+   "Front",
+   [],
+   ""
+  ]
+ ]
+}

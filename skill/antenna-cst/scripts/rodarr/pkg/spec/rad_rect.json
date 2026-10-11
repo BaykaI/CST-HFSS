@@ -1,0 +1,47 @@
+{
+ "src": "pkg/work/rad_rect_run.cst",
+ "tag": "rad_rect",
+ "groups": {
+  "metal": [
+   "PEC"
+  ],
+  "fill": [
+   "fill"
+  ],
+  "rods": [
+   "rod"
+  ],
+  "air": [
+   "Vacuum"
+  ]
+ },
+ "views": [
+  [
+   "persp",
+   "Perspective",
+   [],
+   ""
+  ],
+  [
+   "cut",
+   "Perspective",
+   [],
+   "x:0.5"
+  ],
+  [
+   "front",
+   "Front",
+   [],
+   ""
+  ],
+  [
+   "left",
+   "Left",
+   [],
+   ""
+  ]
+ ],
+ "post": [
+  "Solid.Delete \"air:airtop\"\nSolid.Delete \"rad:irisbT\"\nSolid.Delete \"rad:irisbB\"\nWith Brick\n.Reset\n.Name \"pT\"\n.Component \"rad\"\n.Material \"fill\"\n.Xrange \"-a/2\", \"a/2\"\n.Yrange \"b/2-hi2\", \"b/2\"\n.Zrange \"-zi2-ti/2\", \"-zi2+ti/2\"\n.Create\nEnd With\nSolid.Add \"rad:wg\", \"rad:pT\"\nWith Brick\n.Reset\n.Name \"pB\"\n.Component \"rad\"\n.Material \"fill\"\n.Xrange \"-a/2\", \"a/2\"\n.Yrange \"-b/2\", \"-b/2+hi2\"\n.Zrange \"-zi2-ti/2\", \"-zi2+ti/2\"\n.Create\nEnd With\nSolid.Add \"rad:wg\", \"rad:pB\""
+ ]
+}

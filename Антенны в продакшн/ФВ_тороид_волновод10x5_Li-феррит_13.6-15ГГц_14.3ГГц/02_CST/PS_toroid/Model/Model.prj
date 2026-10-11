@@ -1,0 +1,13 @@
+{
+   "Author": "kostea",
+   "Comment": "",
+   "Last Problem Type": "High Frequency",
+   "Last Solver Type": "HF Time Domain",
+   "Last Solver Type Abb": "t",
+   "Mesh Cells": "231,000",
+   "Mesh Type": "Hexahedral",
+   "Modeler Unique ID": "5:ps_twin_toroid2.cst?2c515614d52b2f64526dd0be1d30682d?7392:numberofparameters=22:port=1>mode=1>zre=0>zim=0?port=2>mode=1>zre=0>zim=0:::lin?msign?mlev?hin?dhf?m4pi?gl?eps_t2?l2?eps_t1?l1?eps_c?eps_f?lf?th?tw?wt?dy?dx?eps_w?b?a",
+   "ProjectVersion": "'# MWS Version: Version 2024.1 - Oct 16 2023 - ACIS 33.0.1 -",
+   "Results": "Time Domain: S-Parameter",
+   "Version": "3"
+}

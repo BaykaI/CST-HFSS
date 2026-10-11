@@ -1,0 +1,114 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrameReduced",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "a",
+         "type": "float",
+         "value": 10.0
+      },
+      {
+         "name": "b",
+         "type": "float",
+         "value": 5.0
+      },
+      {
+         "name": "eps_w",
+         "type": "float",
+         "value": 2.55
+      },
+      {
+         "name": "dx",
+         "type": "float",
+         "value": 12.0
+      },
+      {
+         "name": "dy",
+         "type": "float",
+         "value": 10.0
+      },
+      {
+         "name": "Lw",
+         "type": "float",
+         "value": 16.0
+      },
+      {
+         "name": "eps_r",
+         "type": "float",
+         "value": 2.55
+      },
+      {
+         "name": "rb",
+         "type": "float",
+         "value": 4.2
+      },
+      {
+         "name": "rt",
+         "type": "float",
+         "value": 2.8
+      },
+      {
+         "name": "Lr",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "Lc",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "bap",
+         "type": "float",
+         "value": 9.2
+      },
+      {
+         "name": "hi",
+         "type": "float",
+         "value": 0.47
+      },
+      {
+         "name": "zi",
+         "type": "float",
+         "value": 10.0
+      },
+      {
+         "name": "ti",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "Lfl",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "Lair",
+         "type": "float",
+         "value": 12.0
+      },
+      {
+         "name": "th_s",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "ph_s",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "hi2",
+         "type": "float",
+         "value": 0.02
+      },
+      {
+         "name": "zi2",
+         "type": "float",
+         "value": 13.0
+      }
+   ],
+   "outputVariables": []
+}

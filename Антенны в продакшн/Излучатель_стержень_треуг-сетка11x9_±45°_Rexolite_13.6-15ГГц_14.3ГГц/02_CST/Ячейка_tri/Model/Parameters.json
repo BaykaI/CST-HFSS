@@ -1,0 +1,100 @@
+{
+    "parameters": [
+        {
+            "expr": "10.0",
+            "name": "a",
+            "value": "10.0"
+        },
+        {
+            "expr": "5.0",
+            "name": "b",
+            "value": "5.0"
+        },
+        {
+            "expr": "2.55",
+            "name": "eps_w",
+            "value": "2.55"
+        },
+        {
+            "expr": "11.0",
+            "name": "dx",
+            "value": "11.0"
+        },
+        {
+            "expr": "9.0",
+            "name": "dy",
+            "value": "9.0"
+        },
+        {
+            "expr": "16.0",
+            "name": "Lw",
+            "value": "16.0"
+        },
+        {
+            "expr": "2.55",
+            "name": "eps_r",
+            "value": "2.55"
+        },
+        {
+            "expr": "4.2",
+            "name": "rb",
+            "value": "4.2"
+        },
+        {
+            "expr": "1.6",
+            "name": "rt",
+            "value": "1.6"
+        },
+        {
+            "expr": "14.0",
+            "name": "Lr",
+            "value": "14.0"
+        },
+        {
+            "expr": "1.0",
+            "name": "Lc",
+            "value": "1.0"
+        },
+        {
+            "expr": "8.2",
+            "name": "bap",
+            "value": "8.2"
+        },
+        {
+            "expr": "0.47",
+            "name": "hi",
+            "value": "0.47"
+        },
+        {
+            "expr": "10.0",
+            "name": "zi",
+            "value": "10.0"
+        },
+        {
+            "expr": "0.5",
+            "name": "ti",
+            "value": "0.5"
+        },
+        {
+            "expr": "6.0",
+            "name": "Lfl",
+            "value": "6.0"
+        },
+        {
+            "expr": "12.0",
+            "name": "Lair",
+            "value": "12.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "th_s",
+            "value": "0.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "ph_s",
+            "value": "0.0"
+        }
+    ],
+    "version": 1
+}

@@ -1,0 +1,54 @@
+{
+ "src": "ARRAY_1x8_rod_ferritePS_final_30.cst",
+ "tag": "arr8",
+ "stl": true,
+ "groups": {
+  "metal": [
+   "PEC"
+  ],
+  "ferrite": [
+   "fer"
+  ],
+  "insert20": [
+   "win"
+  ],
+  "step1": [
+   "tr1"
+  ],
+  "step2": [
+   "tr2"
+  ],
+  "fill": [
+   "fill"
+  ],
+  "rods": [
+   "rod"
+  ]
+ },
+ "views": [
+  [
+   "persp",
+   "Perspective",
+   [],
+   ""
+  ],
+  [
+   "cut",
+   "Perspective",
+   [],
+   "y:0.5"
+  ],
+  [
+   "top",
+   "Top",
+   [],
+   ""
+  ],
+  [
+   "front",
+   "Front",
+   [],
+   ""
+  ]
+ ]
+}
