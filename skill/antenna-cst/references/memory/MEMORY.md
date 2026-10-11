@@ -23,3 +23,4 @@
 - [Репозиторий навыка на GitHub](github-skill-repo.md) — BaykaI/HFSS-CST.microwaveModeling, update_repo.py для обновления
 - [ВВ Вивальди 12 кВ](viv12kv-hv-vivaldi.md) — разбор Pantoja, горло в блоке ПЭ, КСВН<=1,82 с кабелем; отчёт в C:\WORK\viv12kv\report
 - [Антенны rookiepeng (GitHub)](gh-rookiepeng-antennas.md) — 31 модель пересчитана и оформлена папками; ghpkg.py, нормировка к 50 Ом, RO3006 eps
+- [ФАР Ku на стержнях с ферритами (2-й ПК)](ku-rod-array-ferrite.md) — тороид 390°, Р-С не годится, двухмодовый 380-493°, крест 48 УБЛ -17,5..-23,8, треуг. сетка ±45° КСВН ≤1,8, вентили на входе 1,23-1,32, каскад ±0,07 дБ

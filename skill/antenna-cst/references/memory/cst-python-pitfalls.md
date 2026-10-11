@@ -110,3 +110,26 @@ CST. Связанное: [[antenna-dualband-design]], [[waveguide-magic-tee]].
 - Символ Ø (и др. вне cp1251) в именах тел/файлов: VBA-макрос .bas в cp1251 его теряет -> тела молча не создаются;
   в именах - только cp1251 (писать D12 вместо Ø12). STEP из CST не хранит имена тел ('1','2'..) - вписывать
   самому в MANIFOLD_SOLID_BREP (\X2\..\X0\), порядок тел = Solid.GetNameOfShapeFromIndex.
+
+
+**CST 2024 на втором ПК (C:\Users\koste\HFSS, 09–10.2026):**
+- API `python_cst_libraries` CST 2024 работает только с Python 3.9 (`...\Microsoft Visual Studio\Shared\Python39_64\python.exe`);
+  с 3.11/3.12 — «__class__ assignment: object layout differs». numpy там нет — обработка отдельным Python 3.12.
+- `_execute_vba_code` не возвращает значение: писать в файл внутри `Sub Main` и читать (cstlib.vba_eval).
+- После `abort_solver()` следующий `run_solver` того же проекта падает «Aborted by user», пока проект не закрыть и не открыть.
+- При повторе комбинации параметров CST подставляет старый прогон — `max(get_run_ids())` даёт чужой результат; брать прогон
+  по `get_parameter_combination` (cstlib.read_1d match=). run_id 0 обычно отсутствует.
+- Убийство одного DE может оставить другой без лицензии `frontend` -> его решатель «License key check failed» (лицензий 999,
+  дело не в числе); лечится перезапуском DE. Проверка: `License Manager\lmutil.exe lmstat -a -c 27000@localhost`.
+- Одновременное возбуждение в TD: нужно `Solver.StimulationPort "Selected"` + `.SimultaneousExcitation "True"` + `.ExcitationPortMode`;
+  активные S — `S<n>,<метка>`. Дальние поля не видны в дереве cst.results — перечислять `Resulttree.GetFirstChildName("Farfields")`,
+  перед `CalculateList ""` — `SelectTreeItem "Farfields\..."`; «Spherical abs» в режиме Realized Gain — уже дБи.
+- КУ «Realized Gain» по отдельным портам ниже физического на 1,7 дБ; для суммирования встроенных ДН: G = 4π|E|²/(2η·0,5 Вт)
+  (проверено интегралом и полной моделью 1×8).
+- Граница "periodic" игнорирует SetPeriodicBoundaryAngles — задавать `.XPeriodicShift` (град); "unit cell" углы учитывает.
+  Флоке-S11: `S1(1),1(1)`. Косоугольная ячейка — см. [[ku-rod-array-ferrite]].
+- `sqrt()` в выражениях параметров не принимается; имя параметра `sgn` занято.
+- Генерация Python-кода через bash heredoc с `\n` внутри строк ломает литералы (реальный перевод строки) — править через Edit.
+- Не запускать драйвер CST через `&` внутри обычного вызова bash — процесс умирает вместе с вызовом («Connection has been closed»).
+- Секущая плоскость для снимков: `Plot.CutPlaneNormal "y"`, `.CutPlaneRatio 0.5`, `.AbovePlaneMode "hide"`, `.ShowCutPlane True`,
+  затем `Plot.ExportImage "путь.png", 1600, 1100`.

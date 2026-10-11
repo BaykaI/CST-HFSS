@@ -15,3 +15,8 @@ metadata:
 Синтаксис гиротропа (работает): .DispModelMu "Gyrotropic" .UseSISystem "False" .GyroMuFreq "14.3" .DispCoeff1Mu g .DispCoeff2Mu 4πM[Гс] .DispCoeff3Mu ΔH[Э] .DispCoeff4MuX/Y/Z - поле подмагничивания по осям (направление = намагниченность). Промежуточные состояния - Полдер с |M| = m·Mr.
 
 Инструменты: cascade.py (PhaseShifter.sparams(m,f), m_for_advance; RadArray - каскад решётка+фазовращатели), geom.py (phase_shifter_vba), slab_modes.py. Не изобретать заново - брать отсюда. Связано: [[viv-array-ku]], [[cst-python-pitfalls]].
+
+
+Второй ПК (C:\Users\koste\HFSS, 11.10): комплект с относительными путями — `C:\Users\koste\HFSS\ferrite_ps_kit` (CLAUDE.md внутри);
+продолжение там же: Реджиа–Спенсер в 10×5 слаб (74°/40 мм — не годится), двухмодовый на стержне 3,2×3,2 с диагональными
+пластинами ε40 (380–493°, S11 ≤ −14,5) и каскад с вентилями — [[ku-rod-array-ferrite]], скрипты `scripts/rodarr/`.
