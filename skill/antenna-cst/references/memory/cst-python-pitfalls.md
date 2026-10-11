@@ -133,3 +133,10 @@ CST. Связанное: [[antenna-dualband-design]], [[waveguide-magic-tee]].
 - Не запускать драйвер CST через `&` внутри обычного вызова bash — процесс умирает вместе с вызовом («Connection has been closed»).
 - Секущая плоскость для снимков: `Plot.CutPlaneNormal "y"`, `.CutPlaneRatio 0.5`, `.AbovePlaneMode "hide"`, `.ShowCutPlane True`,
   затем `Plot.ExportImage "путь.png", 1600, 1100`.
+- **Круглый волноводный порт, TE11 вырождена:** при `.AdjustPolarization "False"` (и 1 моде) ориентация моды в каждом порту
+  выбирается решателем произвольно и МЕНЯЕТСЯ от запуска к запуску (решётка reshetca2, 20 портов: в одном прогоне 16 по y / 4 по x,
+  в другом 16 по x / 4 по y → КНД по нужной поляризации 9 дБи вместо 22). Всегда `.AdjustPolarization "True"` + `.PolarizationAngle`
+  (90 = E ∥ y для порта в плоскости xy); проверка — экспорт `2D/3D Results\Port Modes\PortN\e1` через ASCIIExport.
+  Порт со свободными координатами: `.Coordinates "Free"`, `.Orientation "zmin"` (не "positive" — ошибка «improper range»).
+- Дальнее поле `GetList("Spherical abs")` в лог. масштабе зависит от настроек нормировки ДН проекта (SetLogNorm) — КНД/КУ считать
+  из линейного |E| (`Spherical linear theta/phi abs/phase`) и 1D `Efficiencies` (Rad./Tot.).
