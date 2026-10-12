@@ -47,12 +47,12 @@ def dims_pcb(P, G):
     yt = 71.0 + oy                       # нижняя кромка верхнего ряда
     xr = 67.5 + ox                       # левая кромка правого столбца
     return [
-        ((0, yt + l), (xl, yt + l), ("at", yt + l, 8), None, "h"),
-        ((xl, yt + l), (xl + w, yt + l), ("at", yt + l, 8), None, "h"),
-        ((xl, yt + l), (xl + 30, yt + l), ("at", yt + l, 18), None, "h"),
-        ((xr + w, yt), (xr + w, yt + l), 8, None, "v"),
-        ((xl, 0), (xl, yb), ("at", xl, -6), None, "v"),
-        ((xl, yb), (xl, yb + 30), ("at", xl, -6), None, "v"),
+        ((0, yt + l), (xl, yt + l), ("at", 125.0, 8), None, "h"),          # над платой (1:1 — тесно внутри)
+        ((xl, yt + l), (xl + w, yt + l), ("at", 125.0, 8), None, "h"),
+        ((xl, yt + l), (xl + 30, yt + l), ("at", 125.0, 18), None, "h"),
+        ((xl, yb), (xl, yb + l), ("at", 0.0, -22), None, "v"),               # длина патча (слева, у нижнего ряда)
+        ((xl, yb), (xl, 0), ("at", 0.0, -10), None, "v"),                  # слева от платы (число — вниз, не на «30»)
+        ((xl, yb), (xl, yb + 30), ("at", 0.0, -10), None, "v"),
         dict(leader=(124.0, 30.0 + oy + 0.5), dx=8, dy=12, text="вход: линия 2,8 (50 Ом)"),
     ]
 

@@ -10,15 +10,16 @@ import numpy as np
 from matplotlib.backends.backend_pdf import PdfPages
 
 sys.path.insert(0, r"C:\WORK\rod143")
-import drawlib as dl
+import rod_eskd as rde
 import pkglib as pl
 import rodpkg as rp
+import sys as _s; _s.path.insert(0, r"C:\WORK\gostlib"); import libpath as _libpath  # noqa: E402,E702
 
 ru = pl.ru
 A = Path(r"C:\WORK\rod143\art34")
 O = A / "out"
 NAME = "Rod_ABS_34GHz_статья"
-PK = Path(r"C:\Users\Константин\Desktop\Антенны в продакшн") / NAME
+PK = _libpath.pkg_dir(NAME)
 D = {k: PK / k for k in ("01_STEP_STL", "02_CST", "03_Чертежи", "04_Характеристики")}
 shutil.rmtree(PK, ignore_errors=True)
 for d in D.values():
@@ -59,44 +60,10 @@ ABS_ANT_34GHz_CST2024.bas — макрос для CST 2024: строит мод�
 затем запустить решатель Time Domain. Порт и выборы (Pick ...FromId) ссылаются на номера граней/рёбер — после
 выполнения проверить, что порт 1 лежит на торце волновода D5,8.""" % n)
 
-# ---------------- 03 чертежи
+# ---------------- 03 чертежи - ЕСКД (C:\WORK\gostlib\eskd.py через rod_eskd.py): ROD-34-01 стержень 4:1,
+# ROD-34-00 МЧ установка 4:1; PDF + PNG + DXF листов + README; DXF контура 1:1 для станка - ниже
 prof = [(0, P["Rtr"]), (P["Ltr"], P["Rtr"]), (P["Ltr"], P["R1"]), (P["L4"], P["R1"]), (P["L5"], P["Rtip"])]
-pdf = PdfPages(D["03_Чертежи"] / "Чертежи_34GHz.pdf")
-S = dl.Sheet("A3", title="Стержень диэлектрический", code="ROD-34-01", material="ABS (εr 2,4; tgδ 0,0055)",
-             scale="4:1", sheet="1", sheets="2", product="Антенна 34 ГГц (статья)")
-k = 4.0
-X0, Y0 = 70, 175
-rp.draw_rod_sheet(S, prof, X0, Y0, k,
-                  dims_len=[(0, P["Ltr"], -30, ru("2,42")), (P["Ltr"], P["L4"], -30, ru("14,58")), (P["L4"], P["L5"], -30, "28"),
-                            (0, P["L5"], -48, "45")],
-                  dims_dia=[(P["Ltr"] / 2, P["Rtr"], -18, "⌀2,82"), (P["L5"], P["Rtip"], 14, "⌀2")])
-# диаметр цилиндра — над видом, чтобы не мешать
-S.leader((X0 + 9 * k, Y0 + P["R1"] * k), (X0 + 9 * k + 12, Y0 + P["R1"] * k + 22), "⌀7,2 (посадка в гильзу без зазора)")
-S.notes(["Материал — ABS, сушка перед печатью; FDM, сопло 0,2 мм, заполнение 100 % концентрическое.",
-         "Ось стержня при печати — вертикально (вдоль Z), после печати — мелкая шлифовка.",
-         "Неуказанные предельные отклонения ±0,05 мм; ⌀7,2 — по месту в гильзу.",
-         "Размеры — по модели разработчика ABS_ANT (параметры Rtr, Ltr, R1)."], x=30, y=60, w=200)
-rp.check_and_save(S, pdf, D["03_Чертежи"] / "Лист1_Стержень.png", log)
-
-S = dl.Sheet("A3", title="Установка стержня в волновод", code="ROD-34-00", material="", scale="4:1", sheet="2", sheets="2",
-             product="Антенна 34 ГГц (статья)")
-X0, Y0 = 150, 175
-Q = lambda s, r: (X0 + s * k, Y0 + r * k)
-# волновод D5,8 (s от -17,6 до 0) и гильза D7,2 (s 0..16,5), стенка 0,6 — разрез со штриховкой
-for sg in (1, -1):
-    S.poly([Q(-17.6, sg * P["R2"]), Q(0, sg * P["R2"]), Q(0, sg * P["R1"]), Q(P["Lkr"], sg * P["R1"]),
-            Q(P["Lkr"], sg * (P["R1"] + P["t"])), Q(-17.6, sg * (P["R1"] + P["t"]))], dl.LW_MAIN, hatch="////")
-rp.draw_rod_sheet(S, prof, X0, Y0, k,
-                  dims_len=[(0, P["Lkr"], -34, ru("16,5")), (P["Lkr"], P["L4"], -46, ru("0,5")), (-17.6, 0, -34, ru("17,6"))],
-                  dims_dia=[(-9, P["R2"], -14, "⌀5,8")])
-S.leader(Q(8, P["R1"] + P["t"]), (X0 + 8 * k + 10, Y0 + (P["R1"] + P["t"]) * k + 20), "гильза ⌀7,2, стенка 0,6")
-S.leader(Q(-12, P["R1"] + P["t"]), (X0 - 12 * k - 4, Y0 + (P["R1"] + P["t"]) * k + 20), "волновод ⌀5,8 (от перехода)", ha="right")
-S.leader(Q(30, 2.4), (X0 + 30 * k + 6, Y0 + 2.4 * k + 26), "стержень ABS (лист 1)")
-S.notes(["Стержень вставляется в гильзу до упора ступенькой ⌀2,82 в торец волновода ⌀5,8.",
-         "Цилиндрическая часть ⌀7,2 выступает из гильзы на 0,5 мм.",
-         "Переход с прямоугольного волновода на круглый ⌀5,8 — по документации разработчика (в модели не отражён)."], x=30, y=60, w=200)
-rp.check_and_save(S, pdf, D["03_Чертежи"] / "Лист2_Установка.png", log)
-pdf.close()
+rde.drawings_34(D["03_Чертежи"], log, P=dict(rde.P34, **P))
 rp.write_dxf_profile(D["03_Чертежи"] / "Стержень_34GHz_1-1.dxf", prof)
 
 # ---------------- 04 характеристики

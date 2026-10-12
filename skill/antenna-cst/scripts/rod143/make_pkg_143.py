@@ -11,14 +11,14 @@ import numpy as np
 from matplotlib.backends.backend_pdf import PdfPages
 
 sys.path.insert(0, r"C:\WORK\rod143")
-import drawlib as dl
+import rod_eskd as rde
 import pkglib as pl
 import rodpkg as rp
 
 ru = pl.ru
 F = Path(r"C:\WORK\rod143\final")
 NAME = "Rod_ABS_14.3GHz_WG16x8-D16"
-PK = Path(r"C:\Users\Константин\Desktop\Антенны в продакшн") / NAME
+PK = _libpath.pkg_dir(NAME)
 D = {k: PK / k for k in ("01_STEP_STL", "02_CST", "03_Чертежи", "04_Характеристики")}
 shutil.rmtree(PK, ignore_errors=True)
 for d in D.values():
@@ -66,6 +66,7 @@ def revolve_stl(prof, z0, nseg=360):
 
 
 from stlio import write_stl_mm  # noqa: E402
+import sys as _s; _s.path.insert(0, r"C:\WORK\gostlib"); import libpath as _libpath  # noqa: E402,E702
 tri = revolve_stl(prof, -(P["Lin"] + P["Ltr"]))
 write_stl_mm(tri, D["01_STEP_STL"] / "Стержень_ABS_14.3GHz.stl", "STL mm, ABS rod 14.3 GHz (revolve 1 deg)")
 # контроль: объём тела по STL против объёма CST
@@ -99,58 +100,9 @@ rp.readme(D["02_CST"] / "README.txt", """
 Lp/L1/R1/Lc/Rt — наружная часть (цилиндр, конус у фланца, пологий конус), Lc0/Lt/Lr — длины участков волновода.""".format(
     nm=prj.stem, n=n))
 
-# ---------------- 03 чертежи
-pdf = PdfPages(D["03_Чертежи"] / "Чертежи_14.3GHz.pdf")
-k = 2.0
-S = dl.Sheet("A3", title="Стержень диэлектрический", code="ROD-143-01", material="ABS (εr 2,4; tgδ 0,0055)",
-             scale="2:1", sheet="1", sheets="2", product="Антенна 14,3 ГГц, волновод 16×8")
-X0, Y0 = 50, 190
-rp.draw_rod_sheet(S, prof, X0, Y0, k,
-                  dims_len=[(0, s1, -34, fm(P["Ltr"])), (s1, s3, -34, fm(P["Lin"] + P["Lp"])), (s3, s4, -34, fm(P["L1"])),
-                            (s4, s5, -34, fm(P["Lc"])), (0, s5, -54, fm(LEN))],
-                  dims_dia=[(s1 / 2, P["Rtr"], -14, "⌀" + fm(2 * P["Rtr"])), (s5, P["Rt"], 14, "⌀" + fm(2 * P["Rt"]))])
-S.leader((X0 + (s1 + 12) * k, Y0 + 8 * k), (X0 + (s1 + 12) * k + 14, Y0 + 8 * k + 24), "⌀16 (плотная посадка в волновод)")
-S.leader((X0 + s4 * k, Y0 + P["R1"] * k), (X0 + s4 * k + 14, Y0 + P["R1"] * k + 30), "⌀" + fm(2 * P["R1"]))
-S.text(X0 + s2 * k, Y0 + 8 * k + 6, "срез волновода", size=0.8)
-S.line((X0 + s2 * k, Y0 + 8 * k + 2), (X0 + s2 * k, Y0 - 8 * k - 2), dl.LW_THIN, ls="--")
-S.notes(["Материал — ABS, сушка перед печатью; FDM, сопло 0,2 мм, заполнение 100 % концентрическое.",
-         "Ось стержня при печати — вертикально, вершиной вверх; после печати — мелкая шлифовка.",
-         "⌀16 — плотная посадка в круглый волновод, без зазора (подогнать по месту).",
-         "Неуказанные предельные отклонения ±0,1 мм; ⌀16 и длина ступеньки — ±0,05 мм.",
-         "Штриховая линия — плоскость среза круглого фланца (глубина посадки %s мм)." % fm(P["Lin"])], x=30, y=48, w=230)
-rp.check_and_save(S, pdf, D["03_Чертежи"] / "Лист1_Стержень.png", log)
-
-k = 1.0
-S = dl.Sheet("A3", title="Установка стержня в волновод", code="ROD-143-00", material="", scale="1:1", sheet="2", sheets="2",
-             product="Антенна 14,3 ГГц, волновод 16×8")
-X0, Y0 = 205, 175
-L0, Lt, Lr, t = P["Lc0"], P["Lt"], P["Lr"], 1.0
-Q = lambda z, y: (X0 + z * k, Y0 + y * k)
-# сечение плоскостью x = 0 (узкая стенка 8 мм видна как сужение): металл со штриховкой
-for sg in (1, -1):
-    inner = [(-(L0 + Lt + Lr), 4), (-(L0 + Lt), 4), (-L0, 8), (0, 8)]
-    outer = [(z, y + t) for z, y in inner]
-    S.poly([Q(z, sg * y) for z, y in inner] + [Q(z, sg * y) for z, y in reversed(outer)], dl.LW_MAIN, hatch="////")
-    S.poly([Q(-4, sg * 9), Q(0, sg * 9), Q(0, sg * 18), Q(-4, sg * 18)], dl.LW_MAIN, hatch="////")              # круглый фланец
-    S.poly([Q(-(L0 + Lt + Lr), sg * 5), Q(-(L0 + Lt + Lr) + 4, sg * 5), Q(-(L0 + Lt + Lr) + 4, sg * 17.5),
-            Q(-(L0 + Lt + Lr), sg * 17.5)], dl.LW_MAIN, hatch="////")                                           # квадратный фланец
-rp.draw_rod_sheet(S, [(s - s2, r) for s, r in prof], X0, Y0, k,
-                  dims_len=[(-L0, 0, -30, fm(L0)), (-(L0 + Lt), -L0, -30, fm(Lt)), (-(L0 + Lt + Lr), -(L0 + Lt), -30, fm(Lr)),
-                            (-(P["Lin"] + P["Ltr"]), 0, -44, fm(P["Lin"] + P["Ltr"]))],
-                  dims_dia=[])
-S.leader(Q(-L0 / 2, 9), (X0 - L0 / 2 * k + 4, Y0 + 30), "круглый ⌀16")
-S.leader(Q(-(L0 + Lt / 2), 6.5), (X0 - (L0 + Lt / 2) * k + 4, Y0 + 42), "переход круг → 16×8")
-S.leader(Q(-(L0 + Lt + Lr / 2), 5), (X0 - (L0 + Lt + Lr / 2) * k + 4, Y0 + 54), "прямоугольный 16×8")
-S.leader(Q(60, 3.5), (X0 + 60 * k + 6, Y0 + 30), "стержень ABS (лист 1)")
-S.text(X0 - (L0 + Lt + Lr) * k - 3, Y0, "вход TE10", ha="right", size=0.85)
-S.notes(["Разрез плоскостью узкой стенки (x = 0): видно сужение 16 → 8 мм на переходе.",
-         "Стержень вставляется цилиндром ⌀16 в круглый участок на глубину %s мм от среза фланца." % fm(P["Lin"]),
-         "Ступенька ⌀%s×%s мм направлена к переходу; её торец — на %s мм от среза фланца." % (
-             fm(2 * P["Rtr"]), fm(P["Ltr"]), fm(P["Lin"] + P["Ltr"])),
-         "Длины участков волновода — по замерам изделия (круг %s, переход %s, прямоугольный %s мм с фланцем)." % (fm(L0), fm(Lt), fm(Lr))],
-        x=30, y=48, w=250)
-rp.check_and_save(S, pdf, D["03_Чертежи"] / "Лист2_Установка.png", log)
-pdf.close()
+# ---------------- 03 чертежи - ЕСКД (C:\WORK\gostlib\eskd.py через rod_eskd.py): ROD-143-01 стержень 2:1,
+# ROD-143-00 МЧ установка 1:1; PDF + PNG + DXF листов + README; DXF контура 1:1 для станка - ниже
+rde.drawings_143(P, D["03_Чертежи"], log)
 rp.write_dxf_profile(D["03_Чертежи"] / "Стержень_14.3GHz_1-1.dxf", prof)
 
 # ---------------- 04 характеристики

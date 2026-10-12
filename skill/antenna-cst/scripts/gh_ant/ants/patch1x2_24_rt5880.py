@@ -52,12 +52,13 @@ def dims_pcb(P, G):
     x1, x2, yt = -w / 2, w / 2, l / 2
     ox, oy = G["origin"]
     ytop = oy + float(G["outline"][:, 1].max())
+    Wb = float(G["outline"][:, 0].max())                     # правая кромка платы (Gerber)
     return [
         (t(x1, yt), t(x2, yt), 12, None, "h"),                                          # ширина патча
         (t(ox, yt), t(x1, yt), ("at", t(0, yt)[1], 12), None, "h"),                     # от левого края
         (t(x1, -yt), t(x1, yt), ("at", t(x1, 0)[0], -12), None, "v"),                   # длина патча
-        (t(x2, yt), t(x2, ytop), ("at", t(x2, 0)[0], 12), C.f(ytop - yt), "v"),         # от верхнего края (цепочкой с шагом)
-        (t(x2, yt), t(x2, yt - Sy), ("at", t(x2, 0)[0], 12), None, "v"),                # шаг решётки
+        (t(x2, yt), t(x2, ytop), ("at", Wb, 20), C.f(ytop - yt), "v"),                    # от верхнего края (цепочкой с шагом)
+        (t(x2, yt), t(x2, yt - Sy), ("at", Wb, 20), None, "v"),                           # шаг решётки (справа от платы)
         (t(-ox, oy), t(-ox, yl), ("at", t(-ox, 0)[0], 10), C.f(yl - oy), "v"),          # ось линии к порту от низа
     ]
 

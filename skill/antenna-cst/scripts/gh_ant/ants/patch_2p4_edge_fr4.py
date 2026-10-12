@@ -54,7 +54,8 @@ def detail_pcb(P, G):
     y1 = cy - l / 2
     return dict(label="А", scale=(5, 1), win=(cx - 7, y1 - 5, cx + 7, y1 + ins + 4), dims=[
         ((cx - mw / 2, y1 - 4), (cx + mw / 2, y1 - 4), -14, None, "h"),                  # ширина микрополоски
-        ((cx + mw / 2, y1 + ins), (cx + mw / 2 + gap, y1 + ins), 26, None, "h"),          # зазор врезки
+        # зазор врезки — под нижней кромкой патча (выносные линии не идут через штриховку меди)
+        ((cx + mw / 2, y1), (cx + mw / 2 + gap, y1), ("at", y1, -9), None, "h"),
         ((cx + mw / 2 + gap, y1), (cx + mw / 2 + gap, y1 + ins), 28, None, "v"),          # глубина врезки
     ])
 

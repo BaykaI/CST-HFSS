@@ -60,7 +60,7 @@ def rect_patch(P, G, w, l, mw, notch, ins, cx=0.0, cy=0.0, det_scale=(20, 1), bo
     win = (t(cx - notch / 2 - 0.45, 0)[0], t(0, y1 - 0.55)[1], t(x2 + 0.75, 0)[0], t(0, y2 + 0.3)[1])
     det = dict(label="А", scale=det_scale, win=win, dims=[
         (t(cx - mw / 2, y1 - 0.45), t(cx + mw / 2, y1 - 0.45), -14, None, "h"),          # ширина линии
-        (t(cx + mw / 2, y1), t(cx + notch / 2, y1), ("at", t(0, y1)[1], -6), None, "h"),  # зазор врезки (под патчем)
+        (t(cx + mw / 2, y1), t(cx + notch / 2, y1), ("at", t(0, y1)[1], -8), None, "h"),  # зазор врезки (под патчем)
         (t(cx + notch / 2, y1), t(cx + notch / 2, y1 + ins), ("at", t(x2, 0)[0], 9), None, "v"),   # глубина врезки
     ])
     return dims, det

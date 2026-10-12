@@ -51,7 +51,7 @@ def dims_pcb(P, G):
     for a, b in zip(pts[:-1], pts[1:]):
         D.append((a, b, ("at", Wb, 8), None, "v"))
     f8 = B["solid8"]
-    D.append(dict(leader=g(f8[1], (f8[2] + f8[3]) / 2 - 2.5), dx=12, dy=-6, text="линия 50 Ом %s" % f_(P["W_50ohm"])))
+    D.append(dict(leader=g(f8[1], (f8[2] + f8[3]) / 2 - 2.5), dx=-10, dy=-14, text="линия 50 Ом %s" % f_(P["W_50ohm"])))
     return D
 
 

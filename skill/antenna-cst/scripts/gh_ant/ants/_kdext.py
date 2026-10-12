@@ -140,25 +140,9 @@ def install():
     o["drawings_pcb"] = G["drawings_pcb"]
 
     def drawings_pcb(A, Gm, P, d, logl, product):
-        """A['detail_label_bg']=True: белая подложка под буквой выносного элемента на основном виде (она ложится
-        на штриховку меди); остальное — как у генератора."""
-        if not A.get("detail_label_bg") or not hasattr(A["mod"], "detail_pcb"):
-            return o["drawings_pcb"](A, Gm, P, d, logl, product)
-        import drawlib as dl
-        lab = A["mod"].detail_pcb(P, Gm).get("label", "А")
-        orig = dl.Sheet.text
-
-        def text(self, x, y, s, *a, **k):
-            t = orig(self, x, y, s, *a, **k)
-            if s == lab:
-                t.set_bbox(dict(fc="white", ec="none", pad=1.5))
-                t.set_zorder(10)
-            return t
-        dl.Sheet.text = text
-        try:
-            return o["drawings_pcb"](A, Gm, P, d, logl, product)
-        finally:
-            dl.Sheet.text = orig
+        """Чертежи платы — ghpkg.drawings_pcb (ЕСКД); A['detail_label_bg'] больше не нужен: буква выносного элемента
+        стоит на полке выноски с белой подложкой (ghpkg._detail_mark, draw_check)."""
+        return o["drawings_pcb"](A, Gm, P, d, logl, product)
 
     G.update(drawings_pcb=drawings_pcb,pcb_geometry=pcb_geometry, step_solve1=step_solve1, step_solve2=step_solve2, step_ff=step_ff, step_cp=step_cp, step_lossyff=step_lossyff,
              step_package=step_package, drawings_metal=drawings_metal, apply_dims=apply_dims)
@@ -289,19 +273,27 @@ def patch_dims(P, G, chamfer):
     yp = c + P["p"]
     D = [
         ((x1, y2), (x2, y2), 14, None, "h"),
-        ((x2, y1), (x2, y2), 14, None, "v"),
+        # цепочка по вертикали — на 20 мм левее патча: между ней и патчем помещается размер среза угла (число 5,4
+        # не ложится на размерную линию цепочки)
+        ((x1, y1), (x1, y2), ("at", x1, -20), None, "v"),
         ((0, y2), (x1, y2), 14, None, "h"),
-        ((x1, 0), (x1, y1), -14, None, "v"),
+        ((x1, 0), (x1, y1), ("at", x1, -20), None, "v"),
         dict(cline=((c, y1 - 4), (c, y2 + 4))), dict(cline=((x1 - 4, c), (x2 + 4, c))),
         dict(circle=(c, yp), r=P["d"] / 2),
-        ((c, c), (c, yp), ("at", x2, 34), None, "v"),
-        dict(leader=(c + P["d"] / 2 * 0.7, yp + P["d"] / 2 * 0.7), dx=47, dy=2 * (a - P["p"]) + 9,
+        # смещение штыря — посередине поля между патчем и кромкой платы (не вплотную к кромке, при любом масштабе)
+        ((c, c), (c, yp), ("at", (x2 + P["ground"]) / 2, 0), None, "v"),
+        # полка — над патчем (5 мм над кромкой), выноска круто вверх: не параллельна штриховке 45° и не пересекает
+        # выносные линии размера патча
+        dict(leader=(c + P["d"] / 2 * 0.7, yp + P["d"] / 2 * 0.7), pos_uv=(c, y2), dx=7, dy=5,
              text="⌀%s металл." % f_(P["d"])),
     ]
     if chamfer:
         L = 2 * P["cut"]
         D += [((x1, y1), (x1 + L, y1), -8, None, "h"),
-              ((x1, y1), (x1, y1 + L), -8, None, "v")]
+              ((x1, y1), (x1, y1 + L), -8, None, "v"),
+              # срезанные углы: продолжения контура до точки пересечения — от неё идут выносные линии (ГОСТ 2.307)
+              dict(thin=((x1 + L, y1), (x1, y1))), dict(thin=((x1, y1 + L), (x1, y1))),
+              dict(thin=((x2 - L, y2), (x2, y2))), dict(thin=((x2, y2 - L), (x2, y2)))]
     return D
 
 

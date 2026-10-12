@@ -4,7 +4,8 @@
   1) память Claude <-> skill/antenna-cst/references/memory: побеждает более новый файл (время правки на ПК
      против времени последнего коммита файла в git); новые файлы с обеих сторон копируются; ничего не удаляется
   2) рабочие скрипты C:\\WORK\\<проект>\\*.py -> skill/antenna-cst/scripts/<проект> (только добавление/обновление)
-  3) библиотека: репозиторий -> «Антенны в продакшн» на рабочем столе (новее, /XO) и обратно, без Result/Temp, без /MIR
+  3) библиотека: перемещения/удаления по library_moves.json (и в репозитории, и на этом ПК; вытесненное - в «…_резерв»),
+     затем репозиторий -> «Антенны в продакшн» на рабочем столе (новее, /XO) и обратно, без Result/Temp, без /MIR
   4) git add / commit / push (без --force)
 Удаление файлов — только явно (git rm) или списком EXCLUDE.
 Запуск: "C:\\Program Files\\CST Studio Suite 2026\\Python\\python.exe" update_repo.py ["сообщение коммита"]"""
@@ -16,6 +17,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
+_SELF = Path(__file__).read_bytes()
 HOME = Path(os.environ["USERPROFILE"])
 MEM = HOME / ".claude" / "projects" / "C--Users-----------" / "memory"
 LIB = HOME / "Desktop" / "Антенны в продакшн"
@@ -24,7 +26,7 @@ SKILL = REPO / "skill" / "antenna-cst"
 EXCLUDE = ["Rusov_Russo_Smirnov_Solomonov_Few_Element_Dielectric_Rod_Antenna_Array_ENG (1).docx",   # не грузить (просьба 11.10)
            "Rusov_Russo_Smirnov_Solomonov_Few_Element_Dielectric_Rod_Antenna_Array_RUS.docx",
            "Ферритинг.docx"]
-PROJECTS = ["viv12kv", "calkit", "rod143", "viv", "fps", "gsm80", "gsm125", "tee", "tee5", "gh_ant", "report_src", "dctest", "antenna_check"]
+PROJECTS = ["viv12kv", "calkit", "gostlib", "array_restore", "gost_redo", "rod143", "viv", "fps", "gsm80", "gsm125", "tee", "tee5", "gh_ant", "report_src", "dctest", "antenna_check"]
 
 
 def git(*a, check=True, **kw):
@@ -47,10 +49,53 @@ def robo(src, dst):
         sys.exit("robocopy %s -> %s: ошибка %d" % (src, dst, r.returncode))
 
 
+def apply_moves(lib):
+    """library_moves.json в корне репозитория: {"moves": [[старый, новый], ...], "deleted": [путь, ...]} - пути относительно
+    папки библиотеки. Применяется и к библиотеке этого устройства, и к копии в репозитории: старое -> новое (если нового ещё
+    нет); если новое уже есть - старая копия (и всё из "deleted") уходит в резерв «<папка>_резерв» рядом (в репозитории -
+    просто удаляется, история остаётся в git). Без этого двусторонний robocopy без удалений вернул бы перенесённое/удалённое."""
+    import json
+    fn = REPO / "library_moves.json"
+    if not fn.exists() or not lib.exists():
+        return
+    J = json.loads(fn.read_text(encoding="utf-8"))
+    in_repo = REPO in lib.parents
+    bak = lib.parent / (lib.name + "_резерв")
+
+    def drop(p):
+        if in_repo:
+            shutil.rmtree(p) if p.is_dir() else p.unlink()
+            print("репозиторий: убрано", p.relative_to(lib))
+            return
+        t = bak / p.relative_to(lib)
+        if t.exists():
+            t = t.with_name(t.name + "_" + datetime.datetime.now().strftime("%Y%m%d%H%M%S"))
+        t.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(p), str(t))
+        print("библиотека: в резерв", p.relative_to(lib))
+
+    for old, new in J.get("moves", []):
+        po, pn = lib / old, lib / new
+        if po.exists():
+            if not pn.exists():
+                pn.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(po), str(pn))
+                print("перенесено:", old, "->", new)
+            else:
+                drop(po)
+    for rel in J.get("deleted", []):
+        p = lib / rel
+        if p.exists():
+            drop(p)
+
+
 # 0) правки с других устройств
 r = git("pull", "--rebase", "--autostash", "-q", "origin", "main", check=False)
 if r.returncode != 0:
     sys.exit("git pull --rebase не прошёл (конфликт?) — разобрать вручную, ничего не затирать:\n" + r.stdout + r.stderr)
+if os.environ.get("UPDATE_REPO_REEXEC") != "1" and Path(__file__).read_bytes() != _SELF:   # pull принёс новую версию
+    os.environ["UPDATE_REPO_REEXEC"] = "1"
+    sys.exit(subprocess.run([sys.executable, __file__, *sys.argv[1:]]).returncode)
 # 1) память — двусторонне по времени
 md = SKILL / "references" / "memory"
 md.mkdir(parents=True, exist_ok=True)
@@ -75,8 +120,10 @@ for pr in PROJECTS:
         copy_new(WORK / pr, ["*.py", "*.ps1", "*.md"], SKILL / "scripts" / pr)
 copy_new(WORK / "patch24" / "thick_fr4", ["*.py"], SKILL / "scripts" / "patch24")
 copy_new(WORK / "gh_ant" / "ants", ["*.py"], SKILL / "scripts" / "gh_ant" / "ants")
-# 3) библиотека — в обе стороны, только новое/обновлённое
+# 3) библиотека — сначала перемещения/удаления из library_moves.json (общие для всех устройств), затем в обе стороны
 dst = REPO / "Антенны в продакшн"
+apply_moves(dst)
+apply_moves(LIB)
 robo(dst, LIB)
 robo(LIB, dst)
 # 4) git

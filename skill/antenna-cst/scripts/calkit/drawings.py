@@ -47,9 +47,9 @@ def rough(sh, pos, s, tip=None):
     sh.line((x, y), (x - h * t, y + h), dl.LW_THIN)
     sh.line((x, y), (x + 2 * h * t, y + 2 * h), dl.LW_THIN)
     sh.line((x - h * t, y + h), (x + h * t, y + h), dl.LW_THIN)
-    w = 3.0 / dl.CAP * dl.ADV * len(s) + 2
+    w = 3.5 / dl.CAP * dl.ADV * len(s) + 2
     sh.line((x + 2 * h * t, y + 2 * h), (x + 2 * h * t + w, y + 2 * h), dl.LW_THIN)
-    sh.text(x + 2 * h * t + w / 2, y + 2 * h + 0.8, s, va="bottom", size=S30)
+    sh.text(x + 2 * h * t + w / 2, y + 2 * h + 0.8, s, va="bottom", size=S35)   # как размерные числа (ГОСТ 2.304: 3,5)
 
 
 def _sym(sh, kind, cx, cy):
@@ -111,15 +111,19 @@ def datum(sh, base, d, letter, dist=7.0):
     sh.text(c[0], c[1], letter, size=S35)
 
 
-def cutmark(sh, p, d, letter, arrow_dir):
-    """Метка разреза ГОСТ 2.305: штрих разомкнутой линии, стрелка направления взгляда, буква."""
+def cutmark(sh, p, d, letter, arrow_dir, inner=False):
+    """Положение секущей плоскости ГОСТ 2.305: штрих разомкнутой линии 8 мм, стрелка взгляда в 2 мм от ВНЕШНЕГО конца
+    штриха, буква у стрелки. p - ВНЕШНИЙ конец штриха (дальний от изображения), d - направление от него к изображению.
+    inner=True - если p задан внутренним концом, а d направлен наружу (так вызывают calkit/viv12kv/diel)."""
     p, d = np.array(p, float), np.array(d, float)
+    if inner:
+        p, d = p + d * 8, -d
     sh.line(tuple(p), tuple(p + d * 8), 1.0)
     a = np.array(arrow_dir, float)
-    q = p + d * 1.5
-    sh.line(tuple(q), tuple(q + a * 8), dl.LW_THIN, track=False)
+    q = p + d * 2.0
+    sh.line(tuple(q), tuple(q + a * 8), dl.LW_THIN)
     sh.arrow(tuple(q + a * 8), a, L=3.5, Wd=1.3)
-    sh.text(*(q + a * 5 + d * 5.5), letter, size=S50)
+    sh.text(*(q + a * 4.0 + d * 4.5), letter, size=S50)
 
 
 def gen_rough(sh, s="Ra 3,2"):
@@ -134,15 +138,17 @@ def gen_rough(sh, s="Ra 3,2"):
     sh.text(xs + 5.0, y + 3.8, ")", size=S50, track=False)
 
 
-def tnotes(sh, items, x, y, width=200, title="Технические требования"):
-    """ТТ снизу вверх от y, шрифт 2,5, межстрочный интервал 5 мм; пункты переносятся по ширине width (мм)."""
+def tnotes(sh, items, x, y, width=200, title=None):
+    """ТТ снизу вверх от y, шрифт 2,5, межстрочный интервал 5 мм; пункты переносятся по ширине width (мм).
+    title - заголовок раздела (на листе общих данных); «Технические требования» по ГОСТ 2.316 не пишут."""
     nch = int(width / CW25 * 0.97)
     lines = []
     for i, s in enumerate(items, 1):
         w = textwrap.wrap("%d. %s" % (i, s), nch, subsequent_indent="    ")
         lines += w
     yy = y + 5 * (len(lines) - 1)
-    sh.text(x + width / 2, yy + 7.5, title, size=S35)
+    if title:
+        sh.text(x + width / 2, yy + 7.5, title, size=S35)
     for s in lines:
         sh.text(x, yy, s, ha="left", size=S25)
         yy -= 5
@@ -161,8 +167,7 @@ def tnotes2(sh, items, maxl=14):
         else:
             right.append(b_)
     yy = 9 + 5 * (len(left) - 1)
-    sh.text(125, yy + 7.5, "Технические требования", size=S35)
-    for s in left:
+    for s in left:                       # без заголовка «Технические требования» (ГОСТ 2.316 - нет техн. характеристики)
         sh.text(25, yy, s, ha="left", size=S25)
         yy -= 5
     nch2 = int(181 / CW25 * 0.97)
@@ -259,8 +264,8 @@ def front(sh, k, window):
     tol = k["wnd_tol"]
     yd, xd = yb - 13, xr + 13
     if window:
-        v.dim((-a / 2, -b / 2), (a / 2, -b / 2), yd - v.p(0, -b / 2)[1], "%s %s" % (f3(a), tol), size=S30)
-        v.dim((a / 2, -b / 2), (a / 2, b / 2), xd - v.p(a / 2, 0)[0], "%s %s" % (f3(b), tol), "v", size=S30)
+        v.dim((-a / 2, -b / 2), (a / 2, -b / 2), yd - v.p(0, -b / 2)[1], "%s %s" % (f3(a), tol), size=S25)
+        v.dim((a / 2, -b / 2), (a / 2, b / 2), xd - v.p(a / 2, 0)[0], "%s %s" % (f3(b), tol), "v", size=S25)
         # базы В, Г - плоскости симметрии окна (треугольник на продолжении размерной линии)
         xa = v.p(a / 2, 0)[0]
         sh.line((xa, yd), (xa + 10, yd), dl.LW_THIN, track=False)
@@ -276,8 +281,8 @@ def front(sh, k, window):
     sh.leader(tip, pos, "4 отв. Ø%sH9" % g(d))
     fcf(sh, pos[0], pos[1] - 9, ["pos", "Ø0,02(M)", "Б", "В", "Г"] if window else ["pos", "Ø0,05(M)", "Б"])
     sh.leader(v.p(-W / 2 + ch / 2, -W / 2 + ch / 2), (xl + 4, yb - 30), "%s×45°, 4 фаски" % g(ch))
-    cutmark(sh, (CX, yt + 30), (0, 1), "А", (1, 0))
-    cutmark(sh, (CX, yb - 38), (0, -1), "А", (1, 0))
+    cutmark(sh, (CX, yt + 30), (0, 1), "А", (1, 0), inner=True)
+    cutmark(sh, (CX, yb - 38), (0, -1), "А", (1, 0), inner=True)
     return v, (xl, xr, yb, yt)
 
 
