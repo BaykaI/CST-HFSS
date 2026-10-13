@@ -21,7 +21,7 @@ ANT = dict(
     e_name="E-плоскость (yz)", h_name="H-плоскость (xz)",
     pcb_skip=["component1:solid5", "component1:solid6", "component1:solid7"],
     gerber_base="PATCH1575",
-    code="GH-PATCH1575",
+    code="МГТУ.758754.022",
     title_ru="патч 1,575 ГГц, питание снизу, FR4",
     product_ru="Патч 1,575 ГГц, FR4 2 мм",
     title_full_ru=("Микрополосковая антенна (квадратный патч, линейная поляризация) 1,575 ГГц (GPS L1) с питанием снизу "

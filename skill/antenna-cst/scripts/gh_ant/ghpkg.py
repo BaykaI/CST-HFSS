@@ -1354,8 +1354,9 @@ def apply_dims(V, dims):
             if "dot" not in it and (0.6 < dist <= 1.2 or (it.get("snap") and dist < 6.0)):
                 tip, dist = near, 0.0
             dot = it.get("dot", dist > 0.6)
-            V.S.leader(tip, pos, it["text"], ha=it.get("ha", "left" if dx >= 0 else "right"),
-                       size=it.get("size", _lsize(V.S, it["text"])), arrow=not dot, dot=dot)
+            tx = kd_fix(it["text"])
+            V.S.leader(tip, pos, tx, ha=it.get("ha", "left" if dx >= 0 else "right"),
+                       size=it.get("size", _lsize(V.S, tx)), arrow=not dot, dot=dot)
             continue
         p, q, off, s, o = it
         L = abs(q[0] - p[0]) if o == "h" else abs(q[1] - p[1])
@@ -1363,6 +1364,7 @@ def apply_dims(V, dims):
             s = fm(L)
         elif "%s" in s:
             s = s % fm(L)
+        s = kd_fix(s)
         if isinstance(off, (tuple, list)):
             i = 1 if o == "h" else 0
             lvl = (V.P(0, off[1])[1] if o == "h" else V.P(off[1], 0)[0]) + off[2]
@@ -1557,6 +1559,12 @@ def draw_check(S, pdf, png, logl, dxf=True):
     bad = check_sheet(S)
     logl.append("%s: %s (размерные числа %s мм)" % (Path(png).name, "наездов нет" if not bad else "НАЕЗДЫ: " +
                                                        "; ".join(bad[:8]), "3,5" if getattr(S, "dsize", 1.0) > 0.9 else "2,5"))
+    if os.environ.get("GH_TXT"):         # выгрузка всех надписей листа (проверка терминов/текстов)
+        with open(os.environ["GH_TXT"], "a", encoding="utf-8") as fh:
+            fh.write("## %s\n" % png)
+            for t in S.ax.texts:
+                if t.get_text().strip():
+                    fh.write("   " + t.get_text().replace("\n", " | ") + "\n")
     for t in S.texts:                    # белая подложка с полем TXT_PAD мм — штриховка у надписи прерывается
         t.set_bbox(dict(boxstyle="square,pad=%.4f" % (TXT_PAD * E.PT / t.get_fontsize()), fc="white", ec="none"))
         t.set_zorder(4)
@@ -1772,9 +1780,99 @@ def _blocks(tt, table, rough, opt):
     return fixed, put
 
 
-def _sheet_auto(title, code, material, mass, items, tt, ks, table=None, rough=None, ds=E.S35, fixed_extra=()):
+# ---------------------------------------------------------------------------------------------------- тексты листов
+# Правила КД (C:\WORK\gostlib\ПРАВИЛА_КД.md), пп. 2–3: на листах ЕСКД — только русские термины; в ТТ — только то, что
+# нужно для изготовления и контроля (без ссылок на модель/расчёт, без дублей). Применяется к ТТ, таблицам, выноскам,
+# наименованию (_sheet_auto, apply_dims).
+_SMA = "соединитель коаксиальный типа SMA (розетка)"
+KD_FIX = [
+    (r"Вход — торец WR-90 без фланца[^;]*; при изготовлении добавить фланец WR-90\.",
+     "Фланец входного волновода 22,86 × 10,16 на чертеже не показан — выбирается по присоединяемому тракту."),
+    (r"\s*\(в модели — волноводный\s+порт\)", ""),
+    (r"\s*\(в модели — 16 перекрывающихся квадратов 35 × 35, в Gerber — их объединение\)", ""),
+    (r" Топология — DXF/Gerber\.", ""),
+    (r"полная топология делителя — Gerber и DXF 1:1", "полная топология делителя — файлы фотошаблонов (папка 01_Gerber)"),
+    (r"\s*\(Excellon PTH\)", ""),
+    (r"вход SIW", "вход волновода, интегрированного в подложку"),
+    (r"Щель SIW 24 ГГц", "Щелевая антенна 24 ГГц"),
+    (r"2 × λ/4 2,5 × 9 мм", "2 отвода 2,5 × 9 мм"),
+    (r"λ/4: 2,5 × 9 \(2 шт\.\)", "отводы 2,5 × 9 (2 шт.)"),
+    (r"меандр \(задержка\)", "меандр"),
+    (r"петля задержки", "петля"),
+    (r"петля \(синфазность\)", "петля"),
+    (r" \(24 ГГц\)", ""),
+    (r"Нижний слой меди НЕТ \(как в модели\)\. Разъём — торцевой SMA на CPW у нижней кромки",
+     "Нижнего слоя меди нет. Соединитель коаксиальный типа SMA (розетка) торцевой — на копланарную линию у нижней "
+     "кромки"),
+    (r"линия CPW", "копланарная линия"),
+    (r"под торцевой SMA", "под торцевой " + _SMA),
+    (r"под торцевой разъём", "под торцевой коаксиальный соединитель"),
+    (r"\(центральный штырь SMA, пайка к патчу сверху\)",
+     "(под центральный контакт соединителя коаксиального типа SMA, пайка к патчу сверху)"),
+    (r"под фланцевый SMA", "под фланцевый " + _SMA),
+    (r", WR-90(?=\n|$)", ""),
+    (r"Волновод WR-90", "Волновод 22,86 × 10,16"),
+    (r"Переход WR-90", "Переход 22,86 × 10,16"),
+    (r"тракт: WR-90 22,86", "тракт: волновод 22,86"),
+    (r"WR-90 22,86 × 10,16", "22,86 × 10,16"),
+    (r"волновод WR-90 и переход", "волновод и переход"),
+    (r"стенка 2 \(по модели\)", "стенка 2"),
+    (r"Щель — электроэрозия; скругления углов щели сдвигают резонанс — проверять пробным образцом\.",
+     "Щель — электроэрозионная обработка с минимальным скруглением углов."),
+    (r"допускается без покрытия \(алюминий с хроматированием\)", "допускается химическое оксидирование (хроматирование)"),
+    (r"\(напр\. Rexolite 1422 — профиль пересчитать под реальную εr\)", "(например, Rexolite 1422)"),
+    (r"стенка 0,5, h 6", "стенка 0,5, высота 6"),
+    (r"U-образные", "П-образные"),
+    (r"^Щель 1,64 × 14,24 мм \(длинная сторона — вдоль y\) насквозь по центру диска; канавки — концентрические кольца\.$",
+     "Длинная сторона щели — вдоль оси y; канавки — концентрические кольца."),
+    (r"(\d)x(\d)", "\\1×\\2"),
+]
+KD_DROP = [r"^Полная топология \(все линии и скосы\) — Gerber и DXF 1:1\.$"]
+
+
+def kd_cutmark(S, p, d, letter, a, gap=1.5):
+    """eskd.cutmark (ГОСТ 2.305) + буква отодвинута ещё на gap мм от хвоста стрелки: в eskd от 13.10 15:29 буква стоит
+    вплотную к хвосту, и проверка листа считает это наездом (eskd не меняем)."""
+    n = len(S.texts)
+    E.cutmark(S, p, d, letter, a)
+    for t in S.texts[n:]:
+        x, y = t.get_position()
+        t.set_position((x - a[0] * gap, y - a[1] * gap))
+
+
+def kd_fix(s):
+    if not isinstance(s, str):
+        return s
+    for a, b in KD_FIX:
+        s = re.sub(a, b, s)
+    return s
+
+
+def kd_tt(items):
+    """ТТ: термины + удаление лишнего и дублей (допуск ±0,02 при общем допуске рисунка ±0,02; медь до кромки)."""
+    items = [kd_fix(x) for x in items]
+    out = []
+    tol02 = any("проводящего рисунка ±0,02" in x for x in items)
+    edge = any(x.startswith("Медь доходит до края платы") for x in items)
+    for x in items:
+        if any(re.search(r, x) for r in KD_DROP):
+            continue
+        if tol02 and "с отклонением не более ±0,02 мм" in x:
+            continue
+        if edge and x.startswith("Медь до нижней кромки платы"):
+            continue
+        if x not in out:
+            out.append(x)
+    return out
+
+
+def _sheet_auto(title, code, material, mass, items, tt, ks, table=None, rough=None, ds=E.S35, fixed_extra=(), sheet="",
+                sheets="1"):
     """Лист A3 с основной надписью формы 1: подбор масштаба (первый из ks, при котором всё помещается) и раскладка
     изображений items = [fn(S, k, X0, Y0)]; ТТ над основной надписью или в свободном поле. -> (S, k) | (None, None)."""
+    tt, title = kd_tt(tt), kd_fix(title)
+    if table:
+        table = dict(table, rows=[[kd_fix(c) for c in r] for r in table["rows"]])
     for k in ks:
         boxes = [_measure(fn, k, ds) for fn in items]
         for opt in ("a", "b"):
@@ -1785,7 +1883,7 @@ def _sheet_auto(title, code, material, mass, items, tt, ks, table=None, rough=No
             if not L.arrange(boxes):
                 continue
             S = _instrument(E.Sheet("A3", title=title, code=code, material=material, scale=E.scale_str(k), mass=mass,
-                                    sheet="", sheets="1"))
+                                    sheet=sheet, sheets=sheets))
             S.dsize = ds
             put(S)
             for fn, b, r in zip(items, boxes, L.items):
@@ -1932,20 +2030,25 @@ def _wavy_frame(S, n0, X0, Y0, w, h, inside_fn, amp=0.6):
 
 def readme_drawings(d, product, sheets, std, extra=(), addition=()):
     """README.txt папки 03_Чертежи: список листов, стандарты ЕСКД, прочие файлы, дополнение (наглядные рисунки)."""
-    L = ["Чертежи — %s" % product, "",
+    L = ["Чертежи — %s" % kd_fix(product), "",
          "Оформлено по ЕСКД: рамка ГОСТ 2.301 (формат A3), основная надпись ГОСТ 2.104 (форма 1), шрифт ГОСТ 2.304 "
          "тип Б (размерные числа 3,5 мм, ТТ и таблицы 2,5 мм), масштабы ГОСТ 2.302, линии ГОСТ 2.303, изображения "
          "ГОСТ 2.305, штриховка ГОСТ 2.306, размеры ГОСТ 2.307, технические требования ГОСТ 2.316%s." % std,
-         "Каждый лист — отдельный документ со своим обозначением (форма 1, «Листов 1»). Графы «Разраб.», «Пров.», "
-         "«Т.контр.», «Н.контр.», «Утв.», литера и организация не заполнены — заполняются при оформлении.", "",
+         "Обозначения — по ГОСТ 2.201: МГТУ.ХХХХХХ.ННН (МГТУ — условный код организации, ХХХХХХ — код "
+         "классификационной характеристики по классификатору ЕСКД, ННН — регистрационный номер из блока 001–099 "
+         "семейства). Листы одного документа имеют одно обозначение и одно наименование; основная надпись — форма 1 на "
+         "всех листах («Листов N» — на листе 1); технические требования — на листе 1 (ГОСТ 2.316). Графы «Разраб.», "
+         "«Пров.», «Т.контр.», «Н.контр.», «Утв.», литера и организация не заполнены — заполняются при оформлении.", "",
          "Листы (PDF — все листы; PNG 110 dpi и DXF каждого листа — в мм листа, слои CONTOUR/TEXT/HOLES):"]
     for it in sheets:                     # (файл, обозначение, наименование, формат, масштаб[, шрифт размеров])
         fn, code, title, fmt, sc = it[:5]
         ds = ("; размерные числа 2,5 мм (плотная цепочка размеров)" if len(it) > 5 and it[5] and it[5] < 0.9 else "")
-        L.append("  %s — %s «%s», %s, М %s%s" % (fn, code, title.replace("\n", " "), fmt, sc, ds))
+        L.append("  %s — %s «%s», %s, М %s%s" % (fn, code, kd_fix(title).replace("\n", " "), fmt, sc, ds))
     if extra:
         L += ["", "Прочие файлы (не чертежи):"] + ["  " + x for x in extra]
-    L += ["", "Дополнение (наглядные изображения без рамки, не документы ЕСКД):"] + \
+    L += ["", "Дополнение (наглядные изображения, не документы ЕСКД):",
+          "  Наглядный_чертёж.pdf, Наглядный_лист*.png — наглядный цветной чертёж: общий вид по материалам, главные "
+          "размеры, состав, сборка и подключение, характеристики из ПАСПОРТ.txt."] + \
          ["  " + x for x in (addition or ["04_Характеристики\\Модель_*.png — виды модели CST."])]
     readme(Path(d) / "README.txt", "\n".join(L))
 
@@ -1976,13 +2079,12 @@ def _pcb_info(A, G):
     if A.get("coat_ru"):
         coat = A["coat_ru"]
     elif "OSP" in otxt:
-        coat = ("Покрытие открытой меди — иммерсионное серебро или OSP; иммерсионное золото (ENIG) допускается; "
-                "горячее лужение (HASL) не применять.")
+        coat = ("Покрытие открытой меди — иммерсионное серебро или органическое защитное покрытие; допускается "
+                "иммерсионное золото; горячее лужение не применять.")
     elif "HASL не применять" in otxt or A["f0"] > 10:
-        coat = ("Покрытие открытой меди — иммерсионное золото (ENIG) или иммерсионное серебро; горячее лужение (HASL) "
-                "не применять.")
+        coat = "Покрытие открытой меди — иммерсионное золото или иммерсионное серебро; горячее лужение не применять."
     else:
-        coat = "Покрытие открытой меди — иммерсионное золото (ENIG) или горячее лужение (HASL)."
+        coat = "Покрытие открытой меди — иммерсионное золото или горячее лужение."
     base = ("Стеклотекстолит " + mat) if fr4 else (mat if mat.startswith("Rogers") else "Rogers " + mat)
     return dict(mat=mat, base=base, T=T, tcu=tcu, holes=holes, mass=area * T * rho + cu * tcu * RHO_CU, tol=tol,
                 # класс точности ГОСТ Р 53429: 24 ГГц — проводники и зазоры 0,2…0,3 мм (меньше минимума 3-го класса
@@ -2117,7 +2219,7 @@ def drawings_pcb(A, G, P, d, logl, product):
     mod = A["mod"]
     ol = G["outline"]
     Wb, Hb = float(ol[:, 0].max()), float(ol[:, 1].max())
-    code = A.get("code", "GH-" + A["id"].upper()[:12])
+    code = A["code"]                     # МГТУ.75875х.ННН — плата (один документ, 2 листа)
     I = _pcb_info(A, G)
     mat3 = "%s, %s мм" % (I["base"], fm(I["T"], 3))
     massS = mass_str(I["mass"])
@@ -2135,8 +2237,8 @@ def drawings_pcb(A, G, P, d, logl, product):
             _pcb_vias(V, G)
         xl, yb, xr, yt = X0, Y0, X0 + Wb * k, Y0 + Hb * k
         yc = (yb + yt) / 2
-        E.cutmark(S, (xl - 10, yc), (1, 0), "А", (0, 1))
-        E.cutmark(S, (xr + 10, yc), (-1, 0), "А", (0, 1))
+        kd_cutmark(S, (xl - 10, yc), (1, 0), "А", (0, 1))
+        kd_cutmark(S, (xr + 10, yc), (-1, 0), "А", (0, 1))
         S.dim((xl, yb), (xr, yb), -10, fm(Wb), "h", size=S.dsize)
         S.dim((xl, yb), (xl, yt), -20, fm(Hb), "v", size=S.dsize)
         th = I["T"] * k
@@ -2167,13 +2269,16 @@ def drawings_pcb(A, G, P, d, logl, product):
                "с двух сторон" if has_bot else "(медь — только на верхней стороне, нижнюю фольгу стравить)"),
            "Класс точности %d по ГОСТ Р 53429-2009." % I["cls"],
            "Предельные отклонения размеров: проводящего рисунка %s, контура платы ±0,1 мм." % I["tol"],
-           "Проводящий рисунок показан штриховкой. Размеры рисунка верхнего слоя — по документу %s-01 и файлам "
-           "Gerber (папка 01_Gerber); начало координат — левый нижний угол платы на главном виде." % code]
+           "Проводящий рисунок показан штриховкой. Размеры рисунка верхнего слоя — см. лист 2 и файлы фотошаблонов "
+           "(папка 01_Gerber); начало координат — левый нижний угол платы на главном виде."]
     if I["edge"]:
         tt0.append("Медь доходит до края платы — фрезеровать контур без отступа меди от края; заусенцы удалить.")
     if I["holes"]:
         tt0.append("Отверстия — по таблице; металлизация отверстий — медь не менее 20 мкм.")
-    tt0.append(I["coat"] + " Паяльную маску и маркировку не наносить (сдвигают настройку антенны).")
+    tt0.append(I["coat"])
+    tt0.append("Паяльную маску и маркировку не наносить.")
+    # ТТ — только на первом листе документа (ГОСТ 2.316): указания плагина к рисунку верхнего слоя — сюда же
+    tt0 += list(getattr(mod, "notes_pcb", lambda P, G: [])(P, G))
     table0 = None
     if I["holes"]:
         grp = {}
@@ -2187,12 +2292,13 @@ def drawings_pcb(A, G, P, d, logl, product):
     title0 = "Плата антенны\n%s" % product
 
     def build0(v):
-        return _sheet_auto(title0, code + "-00", mat3, massS, items0, tt0, kscales(min(10.0, 2 * k00)), table=table0, ds=v["ds"])
+        return _sheet_auto(title0, code, mat3, massS, items0, tt0, kscales(min(10.0, 2 * k00)), table=table0, ds=v["ds"],
+                           sheet="1", sheets="2")
     S, k, _ = _best_sheet(build0, [dict(ds=E.S35), dict(ds=E.S25)])
     draw_check(S, pdf, d / "Лист1_Общий_вид.png", logl)
-    sheets.append(("Лист1_Общий_вид", code + "-00", title0, "A3", E.scale_str(k), S.dsize))
+    sheets.append(("Лист1_Общий_вид", code + ", лист 1", title0, "A3", E.scale_str(k), S.dsize))
 
-    # ---- документ -01: топология верхнего слоя
+    # ---- лист 2 того же документа: рисунок верхнего слоя
     det = mod.detail_pcb(P, G) if hasattr(mod, "detail_pcb") else None
     k01 = pick_scale(Wb, Hb, (220 if det else 330) - 60, 175)[0]          # прежний масштаб (под него размеры плагина)
 
@@ -2250,20 +2356,17 @@ def drawings_pcb(A, G, P, d, logl, product):
         bb = _bbox_since(S, n0)
         E.view_label(S, X0 + w_ / 2, bb[3] + 6, det.get("label", "А"), E.scale_str(kd))
 
-    tt1 = list(getattr(mod, "notes_pcb", lambda P, G: [])(P, G)) + [
-        "Размеры в мм по параметрам проекта CST; начало координат — левый нижний угол платы.",
-        "Неуказанные предельные отклонения размеров проводящего рисунка %s." % I["tol"],
-        "Проводящий рисунок показан штриховкой. Остальные технические требования — по документу %s-00." % code]
-    title1 = "Плата антенны\nТопология верхнего слоя"
+    title1 = title0                      # тот же документ — то же наименование; ТТ — на листе 1
 
     def build1(v):
         its = [main01(v)] + ([detail] if det else [])
-        return _sheet_auto(title1, code + "-01", mat3, massS, its, tt1, kscales(v.get("kx", 1) * k01), ds=v["ds"])
+        return _sheet_auto(title1, code, mat3, massS, its, [], kscales(v.get("kx", 1) * k01), ds=v["ds"],
+                           sheet="2", sheets="")
     var = [dict(ds=ds, ang=ang, kx=kx) for ds, kx in ((E.S35, 1), (E.S35, 2), (E.S25, 1))
            for ang in ((45, 135, -45, -135) if det else (45,))]
     S, k, _ = _best_sheet(build1, var)
     draw_check(S, pdf, d / "Лист2_Топология.png", logl)
-    sheets.append(("Лист2_Топология", code + "-01", title1, "A3", E.scale_str(k), S.dsize))
+    sheets.append(("Лист2_Топология", code + ", лист 2", title1, "A3", E.scale_str(k), S.dsize))
     pdf.close()
     extra = []
     if not A.get("_redraw"):             # перерисовка листов не трогает DXF 1:1 для станка
@@ -2404,7 +2507,7 @@ def drawings_metal(A, P, d, logl, product):
     inf, sol, loops, (umin, umax, vmin, vmax) = _metal_geom(A)
     parts = metal_parts(A, inf, sol)
     hatch = _metal_hatches(A, inf, parts)
-    code = A.get("code", "GH-" + A["id"].upper()[:12])
+    code = A["code"] + "ВО"              # МГТУ.46465х.ННН ВО — чертёж общего вида антенны (2 листа)
     pdf = PdfPages(d / ("Чертежи_%s.pdf" % A["latin"]))
     pad = A.get("sheet_pad", (50, 60))          # запас под размеры при выборе масштаба, мм модели (u, v)
     kold = pick_scale(umax - umin + pad[0], vmax - vmin + pad[1], 330, 170)[0]
@@ -2455,26 +2558,31 @@ def drawings_metal(A, P, d, logl, product):
             # полка — в сторону от детали (выноска подходит к ближнему концу полки)
             S.leader(t, pos, str(i), ha="left" if pos[0] >= t[0] else "right", size=E.S50, arrow=False, dot=True)
 
-    tt0 = ["* Размеры для справок."] + list(getattr(mod, "notes_metal", lambda P: [])(P)[:3]) + [
-        A.get("hatch_note_ru", "Разрез плоскостью через ось излучения; металл — в модели идеальный проводник (PEC)."
-              ).replace("точки", "сетка"),
-        "Габариты в мм по модели CST; STEP/STL — папка 01_STEP_STL; размеры тракта — по документу %s-01." % code]
+    # ТТ — только на листе 1 (ГОСТ 2.316): общие указания + указания к разрезу с размерами (лист 2)
+    tt0 = (["* Размеры для справок."] + list(getattr(mod, "notes_metal", lambda P: [])(P)[:3]) +
+           ["Размеры тракта — см. лист 2. Модель (формат STEP) — папка 01_STEP_STL."] +
+           list(getattr(mod, "notes_metal2", lambda P: [])(P)) +
+           ["Внутренние размеры (тракт) — определяющие; толщина стенок — по технологии изготовления.",
+            ("Допускается замена материала на %s." % MAT_METAL_ALT) if all_metal else
+            ("Металлические детали допускается изготавливать из %s." % MAT_METAL_ALT),
+            "Неуказанные предельные отклонения размеров: отверстий H14, валов h14, остальных ±IT14/2."] +
+           list(getattr(mod, "tt_metal", lambda P: [])(P)))
     rows = []
     for i, (p, m) in enumerate(zip(parts, masses), 1):
         rows.append([str(i), p["name"], str(p.get("qty", 1)), MAT_METAL if p["mat"] == "metal" else p["mat"],
                      mass_str(m) if m else "—"])
     table0 = dict(cols=["Поз.", "Наименование", "Кол.", "Материал", "Масса, кг"], rows=rows,
                   widths=[12, 70, 12, 68, 23], title="Составные части")
-    title0 = "%s\nОбщий вид" % product
+    title0 = "%s\nЧертёж общего вида" % product
 
     def build0(v):
-        return _sheet_auto(title0, code + "-00", "", mass_str(mtot), [main00], tt0, ks, table=table0,
-                           ds=v["ds"])
+        return _sheet_auto(title0, code, "", mass_str(mtot), [main00], tt0, ks, table=table0,
+                           ds=v["ds"], sheet="1", sheets="2")
     S, k, _ = _best_sheet(build0, [dict(ds=E.S35), dict(ds=E.S25)])
     draw_check(S, pdf, d / "Лист1_Общий_вид.png", logl)
-    sheets.append(("Лист1_Общий_вид", code + "-00", title0, "A3", E.scale_str(k), S.dsize))
+    sheets.append(("Лист1_Общий_вид", code + ", лист 1", title0, "A3", E.scale_str(k), S.dsize))
 
-    # ---- документ -01: разрез с размерами
+    # ---- лист 2 того же документа: разрез с размерами
     def main01(S, k, X0, Y0):
         V = View(S, k, X0, Y0, umin, vmin)
         _metal_section(V, loops, hatch, k)
@@ -2487,22 +2595,14 @@ def drawings_metal(A, P, d, logl, product):
             E.rough(S, (t[0] + dx, t[1] + dy), s, tip=t)
             S._leaders.append((list(S.segs[n:n + 1]), s))          # выноска знака шероховатости
 
-    mats = "; ".join("%s — %s" % (p["name"], MAT_METAL if p["mat"] == "metal" else p["mat"]) for p in parts)
-    tt1 = list(getattr(mod, "notes_metal2", lambda P: [])(P)) + [
-        "Размеры в мм по параметрам и истории проекта CST.",
-        "Внутренние размеры (тракт) — определяющие; толщина стенок — по технологии изготовления.",
-        ("Допускается замена материала на %s." % MAT_METAL_ALT) if all_metal else
-        ("Материал: %s; металл допускается заменить на %s." % (mats, MAT_METAL_ALT)),
-        "Неуказанные предельные отклонения размеров: отверстий H14, валов h14, остальных ±IT14/2."] + \
-        list(getattr(mod, "tt_metal", lambda P: [])(P))
-    title1 = "%s\nРазрез с размерами" % product
+    title1 = title0                      # тот же документ — то же наименование
 
     def build1(v):
-        return _sheet_auto(title1, code + "-01", MAT_METAL if all_metal else "", mass_str(mtot) if all_metal else "",
-                           [main01], tt1, ks, rough="Ra 3,2", ds=v["ds"])
+        return _sheet_auto(title1, code, "", mass_str(mtot), [main01], [], ks, rough="Ra 3,2", ds=v["ds"],
+                           sheet="2", sheets="")
     S, k, _ = _best_sheet(build1, [dict(ds=E.S35), dict(ds=E.S25)])
     draw_check(S, pdf, d / "Лист2_Разрез.png", logl)
-    sheets.append(("Лист2_Разрез", code + "-01", title1, "A3", E.scale_str(k), S.dsize))
+    sheets.append(("Лист2_Разрез", code + ", лист 2", title1, "A3", E.scale_str(k), S.dsize))
     pdf.close()
     if not A.get("_redraw"):
         import ezdxf
@@ -2864,7 +2964,7 @@ Run Macro -> выбрать .bas -> запустить решатель. Про�
 5. ФАЙЛЫ
 {f01}
 02_CST — проект CST 2026 с результатами + макрос {lat}_CST2024.bas для CST 2024 (README);
-03_Чертежи — PDF (2 листа) + PNG каждого листа + DXF 1:1;
+03_Чертежи — чертёж ЕСКД (PDF, 2 листа; PNG и DXF каждого листа; обозначение — в README папки) + DXF 1:1; наглядный чертёж (Наглядный_чертёж.pdf, Наглядный_лист1.png);
 04_Характеристики — КСВН, |S11|, ДН (полярные на f1/f0/f2, нормированная на f0, 3D), усиление и КПД по частоте, виды модели;
 LICENSE.txt — лицензия GPL-3 исходных моделей (обязательна при распространении).
 """.format(

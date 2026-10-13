@@ -145,6 +145,7 @@ class Sheet:
         self.center((c[0], c[1] - r - ext), (c[0], c[1] + r + ext))
 
     def text(self, x, y, s, ha="center", va="center", size=1.0, rot=0, track=True, color="k", **_):
+        s = str(s).replace("Ø", "⌀").replace("ø", "⌀")      # знак диаметра ГОСТ 2.307 (не перечёркнутый ноль)
         t = self.ax.text(x, y, s, ha=ha, va=va, fontsize=self.fs * size, rotation=rot, family=FONT, color=color)
         if track:
             self.texts.append(t)
@@ -158,8 +159,9 @@ class Sheet:
         self.ax.add_patch(Polygon([tip, b + n * Wd / 2, b - n * Wd / 2], closed=True, fc="k", ec="k", lw=0))
 
     # ------------------------------------------------------------------------------------------- размеры
-    def dim(self, p, q, off, s, orient="h", tpos=0.5, size=S35):
-        """Линейный размер ГОСТ 2.307 между p и q (мм листа); off - вынос размерной линии от p (знак = сторона);
+    def dim(self, p, q, off, s, orient="h", tpos=0.5, size=S35, tol=None):
+        """Линейный размер ГОСТ 2.307 (tol - предельные отклонения мелким шрифтом: "+0,01" или ("+0,02", "-0,01");
+        симметричные писать прямо в s: "7,2±0,005") между p и q (мм листа); off - вынос размерной линии от p (знак = сторона);
         orient 'h' | 'v' | 'a' (параллельно pq). Короткий размер - стрелки снаружи, текст за пределы."""
         p, q = np.array(p, float), np.array(q, float)
         if orient == "a":
@@ -194,7 +196,12 @@ class Sheet:
             rot, ha, va = 90, "right", "center"
         Ld = np.linalg.norm(b - a)
         dd = (b - a) / max(Ld, 1e-9)
-        Lt = cw(size) * len(s) + 2.0
+        tl = None if tol is None else (tuple(tol) if isinstance(tol, (tuple, list)) else (tol, None))
+        st = size * 0.7
+        Wm = cw(size) * len(s)
+        Wt = cw(st) * max(len(t) for t in tl if t) if tl else 0.0
+        total = Wm + (0.6 + Wt if tl else 0.0)
+        Lt = total + 2.0
         if Lt > Ld - 2 and tpos == 0.5:            # не влезает - текст на полке за стрелкой
             tpos = 1.0 + (Lt / 2 + 3.0) / max(Ld, 1e-6)
             off_t = (np.array([0, 1.0]) if orient == "h" else (np.array([-1.0, 0]) if orient == "v" else
@@ -209,7 +216,19 @@ class Sheet:
             self.arrow(tuple(a), dd)
             self.arrow(tuple(b), -dd)
             self.line(tuple(a - dd * 5), tuple(b + dd * 5), LW_THIN)
-        self.text(tx[0], tx[1], s, rot=rot, size=size, va=va, ha=ha)
+        if not tl or orient == "a":
+            self.text(tx[0], tx[1], s + ((" " + " ".join(t for t in tl if t)) if tl else ""), rot=rot, size=size, va=va, ha=ha)
+        else:
+            u = np.array([1.0, 0]) if orient == "h" else np.array([0, 1.0])
+            nup = np.array([0, 1.0]) if orient == "h" else np.array([-1.0, 0])
+            cm = tx + u * (-total / 2 + Wm / 2)
+            ct = tx + u * (-total / 2 + Wm + 0.6 + Wt / 2)
+            self.text(cm[0], cm[1], s, rot=rot, size=size, va=va, ha=ha)
+            cap = 3.5 * size
+            up = ct + nup * (cap * (0.45 if tl[1] else 0.5))
+            self.text(up[0], up[1], tl[0], rot=rot, size=st, va=va, ha=ha)
+            if tl[1]:
+                self.text(ct[0], ct[1] - (0.3 if orient == "h" else 0), tl[1], rot=rot, size=st, va=va, ha=ha)
 
     def diam(self, c, r, ang_deg, s, size=S35, outside=True):
         """Диаметр по ГОСТ 2.307: размерная линия через центр под углом, текст на полке снаружи."""
@@ -439,34 +458,48 @@ class Sheet:
 
 
 # ============================================================================================= знаки ЕСКД
-def rough(sh, pos, s, tip=None, removal=True):
-    """Шероховатость ГОСТ 2.309: вершина знака в pos; tip - точка поверхности (выноска со стрелкой);
-    removal=False - знак без указания способа (без перекладины)."""
+def rough(sh, pos, s, tip=None, removal=True, k=1.0, size=S35):
+    """Шероховатость ГОСТ 2.309-73 (изм. 3): вершина знака в pos; ЗНАЧЕНИЕ ПАРАМЕТРА - ПОД ПОЛКОЙ знака (черт. 1),
+    над полкой - только способ обработки; tip - точка поверхности (выноска со стрелкой); removal=False - знак без
+    перекладины; k - масштаб знака (1,5 для знака в правом верхнем углу, п. 2.6). Возвращает правый край."""
     x, y = pos
-    if tip is not None:
+    h = 3.5 * k
+    t = math.tan(math.radians(30))
+    if tip is not None:                       # линия-выноска со стрелкой и полкой; знак стоит на полке (ГОСТ 2.309 п. 2.1)
+        w0 = cw(size) * len(s) + 2
         sh.line(tip, pos, LW_THIN)
         sh.arrow(tuple(tip), np.array(tip) - np.array(pos), L=2.5, Wd=0.8)
-    h = 3.5
-    t = math.tan(math.radians(30))
+        sh.line(pos, (x + h * t + 2 * h * t + w0 + 1, y), LW_THIN)
+        x = x + h * t + 1
     sh.line((x, y), (x - h * t, y + h), LW_THIN)
     sh.line((x, y), (x + 2 * h * t, y + 2 * h), LW_THIN)
     if removal:
         sh.line((x - h * t, y + h), (x + h * t, y + h), LW_THIN)
-    w = cw(S35) * len(s) + 2
-    sh.line((x + 2 * h * t, y + 2 * h), (x + 2 * h * t + w, y + 2 * h), LW_THIN)
-    sh.text(x + 2 * h * t + w / 2, y + 2 * h + 0.8, s, va="bottom", size=S35)   # как размерные числа (ГОСТ 2.304: 3,5)
+    x1 = x + 2 * h * t
+    w = cw(size) * len(s) + 2
+    sh.line((x1, y + 2 * h), (x1 + w, y + 2 * h), LW_THIN)
+    sh.text(x1 + w / 2 + 0.5, y + 2 * h - 0.7, s, va="top", size=size)
+    return x1 + w
 
 
 def gen_rough(sh, s="Ra 3,2"):
-    """Шероховатость остальных поверхностей: «Ra 3,2 (√)» в правом верхнем углу поля чертежа."""
-    x, y = sh.W - 52, sh.H - 18
-    rough(sh, (x, y), s)
-    sh.text(x + 26, y + 3.8, "(", size=S50, track=False)
-    xs, ys = x + 30.5, y + 1.8
+    """Шероховатость остальных поверхностей в правом верхнем углу (ГОСТ 2.309 п. 2.7, черт. 12-13): «√Ra 3,2 (√)»,
+    основной знак в 1,5 раза крупнее (п. 2.6), значение под полкой, знак в скобках - обычного размера;
+    5-10 мм от верхней и правой линий рамки."""
+    k = 1.5
+    h = 3.5 * k
     t = math.tan(math.radians(30))
-    sh.line((xs, ys), (xs - 2.4 * t, ys + 2.0), LW_THIN, track=False)
-    sh.line((xs, ys), (xs + 4.8 * t, ys + 4.0), LW_THIN, track=False)
-    sh.text(xs + 5.0, y + 3.8, ")", size=S50, track=False)
+    wv = cw(S50) * len(s) + 2
+    total = 2 * h * t + wv + 3 + 12
+    x = sh.W - 5 - 8 - total + h * t
+    y = sh.H - 5 - 8 - 2 * h
+    xe = rough(sh, (x, y), s, k=k, size=S50)
+    yc = y + h * 0.9
+    sh.text(xe + 3.5, yc, "(", size=S50, track=False)
+    xs, ys = xe + 7.5, yc - 1.8
+    sh.line((xs, ys), (xs - 3.5 * t, ys + 3.5), LW_THIN, track=False)
+    sh.line((xs, ys), (xs + 7.0 * t, ys + 5.5), LW_THIN, track=False)
+    sh.text(xs + 6.0, yc, ")", size=S50, track=False)
 
 
 def _sym(sh, kind, cx, cy):
@@ -548,9 +581,9 @@ def cutmark(sh, p, d, letter, arrow_dir, inner=False):
     sh.line(tuple(p), tuple(p + d * 8), 1.0)
     a = np.array(arrow_dir, float)
     q = p + d * 2.0
-    sh.line(tuple(q), tuple(q + a * 8), LW_THIN)
-    sh.arrow(tuple(q + a * 8), a, L=3.5, Wd=1.3)
-    sh.text(*(q + a * 4.0 + d * 4.5), letter, size=S50)
+    sh.line(tuple(q - a * 9), tuple(q), LW_THIN)              # стрелка указывает на штрих (направление взгляда a)
+    sh.arrow(tuple(q), a, L=3.5, Wd=1.3)
+    sh.text(*(q - a * 12.5), letter, size=S50)                 # буква у хвоста стрелки
 
 
 def view_label(sh, x, y, s, scale=None):
@@ -593,8 +626,8 @@ class V:
     def center(self, p, q):
         self.sh.center(self.p(*p), self.p(*q))
 
-    def dim(self, p, q, off, s, orient="h", tpos=0.5, size=S35):
-        self.sh.dim(self.p(*p), self.p(*q), off, s, orient, tpos, size)
+    def dim(self, p, q, off, s, orient="h", tpos=0.5, size=S35, tol=None):
+        self.sh.dim(self.p(*p), self.p(*q), off, s, orient, tpos, size, tol)
 
     def leader(self, tip, pos, s, ha="left", size=S35):
         self.sh.leader(self.p(*tip), pos, s, ha, size)

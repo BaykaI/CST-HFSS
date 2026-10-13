@@ -21,7 +21,7 @@ ANT = dict(
     e_name="E-плоскость (yz)", h_name="H-плоскость (xz)",
     vswr_list_from=1,
     gerber_base="ARR2X2_6G",
-    code="GH-ARR2X2-6G",
+    code="МГТУ.758754.005",
     title_ru="решётка патчей 2×2 6 ГГц, FR4",
     product_ru="Решётка 2×2 6 ГГц, FR4",
     order_thickness_ru="1,5 мм (ближайшая стандартная к 1,57 мм модели)",

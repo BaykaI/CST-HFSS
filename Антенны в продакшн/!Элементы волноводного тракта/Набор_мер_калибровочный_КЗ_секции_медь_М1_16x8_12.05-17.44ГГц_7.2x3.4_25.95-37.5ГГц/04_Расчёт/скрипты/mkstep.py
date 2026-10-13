@@ -33,10 +33,10 @@ def extrude(name, pts, L):
 def parts():
     for key, k in K.items():
         tag = "16x8" if key == "16x8" else "7.2x3.4"
-        code = "КНВ16" if key == "16x8" else "КНВ7"
+        code = {"16x8": ("МГТУ.468541.201", "МГТУ.468517.201"), "72x34": ("МГТУ.468541.202", "МГТУ.468517.202")}[key]
         for s in k["sec"]:
-            yield ("%s.01%s_Секция_%s_%s_L%.3f" % (code, s["suf"], tag, s["lab"].replace("/", "-"), s["L"]), k, s["L"], True)
-        yield ("%s.02_КЗ_%s_L%.1f" % (code, tag, k["Lsc"]), k, k["Lsc"], False)
+            yield ("%s%s_Секция_%s_%s_L%.3f" % (code[0], s["suf"], tag, s["lab"].replace("/", "-"), s["L"]), k, s["L"], True)
+        yield ("%s_КЗ_%s_L%.1f" % (code[1], tag, k["Lsc"]), k, k["Lsc"], False)
 
 
 def main():

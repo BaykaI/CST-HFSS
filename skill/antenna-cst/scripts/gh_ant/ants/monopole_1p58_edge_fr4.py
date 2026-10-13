@@ -28,7 +28,7 @@ ANT = dict(
                '     .StimulationPort "All"\n     .ResetExcitationHandling\n'
                '     .AddToExcitationList "portmode", "1", "1"\nEnd With')],
     gerber_base="MONO158", detail_label_bg=True,
-    code="GH-MONO158",
+    code="МГТУ.758754.012",
     title_ru="печатный монополь 1,58 ГГц, CPW, FR4",
     product_ru="Монополь 1,58 ГГц, FR4 1 мм",
     title_full_ru=("Печатный монополь 1,58 ГГц с питанием копланарной линией от торцевого SMA, без земли на обратной "

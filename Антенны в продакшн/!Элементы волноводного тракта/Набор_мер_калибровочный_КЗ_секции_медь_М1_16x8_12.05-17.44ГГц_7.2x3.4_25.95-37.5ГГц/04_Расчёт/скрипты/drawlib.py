@@ -12,7 +12,7 @@ from matplotlib import font_manager as _fm
 
 LW_MAIN, LW_THIN = 0.5, 0.25          # мм -> толщины линий в pt задаём ниже
 PT = 72 / 25.4
-PROJ = "Набор мер КНВ"
+PROJ = ""
 # шрифт ГОСТ 2.304 тип Б (GOST Type BU, кириллица); недостающие знаки (≤ ≥ √ ⊥ ∥) - из DejaVu Sans
 try:
     _fm.fontManager.addfont(r"C:\Windows\Fonts\GOST_BU.ttf")
@@ -73,6 +73,7 @@ class Sheet:
         self.center((c[0], c[1] - r - 2), (c[0], c[1] + r + 2))
 
     def text(self, x, y, s, ha="center", va="center", size=1.0, rot=0, bold=False, track=True):
+        s = str(s).replace("Ø", "⌀").replace("ø", "⌀")      # знак диаметра ГОСТ 2.307
         t = self.ax.text(x, y, s, ha=ha, va=va, fontsize=self.fs * size, rotation=rot,
                          family=FONT)
         if track:

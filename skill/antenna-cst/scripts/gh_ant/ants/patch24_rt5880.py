@@ -19,7 +19,7 @@ ANT = dict(
     axis=(0, 0, 1), phi0=(1, 0, 0), e_phi=90,
     e_name="E-плоскость (yz)", h_name="H-плоскость (xz)",
     gerber_base="P24_RT5880",
-    code="GH-P24RT5880",
+    code="МГТУ.758751.021",
     title_ru="патч 24 ГГц, торцевое питание, RT5880",
     product_ru="Патч 24 ГГц, RT5880",
     order_thickness_ru="0,254 мм (0,010\")",

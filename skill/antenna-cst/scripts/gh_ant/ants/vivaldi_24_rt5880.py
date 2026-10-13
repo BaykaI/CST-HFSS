@@ -14,7 +14,7 @@ ANT = dict(
     axis=(0, 1, 0), phi0=(1, 0, 0), e_phi=0,
     e_name="E-плоскость (xy, плоскость платы)", h_name="H-плоскость (yz)",
     gerber_base="VIV24",
-    code="GH-VIV24",
+    code="МГТУ.758751.032",
     title_ru="Вивальди 24 ГГц, RT5880",
     product_ru="Вивальди 24 ГГц, RT5880",
     order_thickness_ru="0,254 мм (0,010\")",

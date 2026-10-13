@@ -24,7 +24,7 @@ ANT = dict(
     axis=(0, 0, 1), phi0=(1, 0, 0), e_phi=90,          # излучение +z; ток патчей вдоль y -> E-плоскость yz
     e_name="E-плоскость (yz)", h_name="H-плоскость (xz)",
     gerber_base="ARR2X2_RO3006",
-    code="GH-ARR2X2-RO",
+    code="МГТУ.758751.016",
     title_ru="решётка 2×2 патчей 24 ГГц, RO3006",
     product_ru="Решётка 2x2 24 ГГц, RO3006",
     order_thickness_ru="0,254 мм (0,010\")",

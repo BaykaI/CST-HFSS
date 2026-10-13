@@ -55,10 +55,11 @@ def part_dxf(path, k, window, title):
 def main():
     for key, k in K.items():
         tag = "16x8" if key == "16x8" else "7.2x3.4"
-        code = "KNV16" if key == "16x8" else "KNV7"
-        part_dxf(CAM / ("%s.01_Sekciya_%s_okno_otv.dxf" % (code, tag)), k, True,
-                 "%s.01-01/-02/-03 section %s (L per drawing)" % (code, tag))
-        part_dxf(CAM / ("%s.02_KZ_%s_otv.dxf" % (code, tag)), k, False, "%s.02 short %s, L = %.1f" % (code, tag, k["Lsc"]))
+        n = "201" if key == "16x8" else "202"
+        sec, kz = "MGTU.468541." + n, "MGTU.468517." + n
+        part_dxf(CAM / ("%s_Sekciya_%s_okno_otv.dxf" % (sec, tag)), k, True,
+                 "%s-01/-02 section %s (L per drawing)" % (sec, tag))
+        part_dxf(CAM / ("%s_KZ_%s_otv.dxf" % (kz, tag)), k, False, "%s short %s, L = %.1f" % (kz, tag, k["Lsc"]))
     # график фаз
     fig, axs = plt.subplots(1, 2, figsize=(13, 5.2))
     for ax, (key, k) in zip(axs, K.items()):
@@ -66,7 +67,7 @@ def main():
         lg = (C0 / f) / np.sqrt(1 - (C0 / f / (2 * k["a"])) ** 2)
         d = {s["lab"]: s["L"] for s in k["sec"]}
         for lab, L, st in (("КЗ+λ/8 (= эл. длина Line λ/4 для TRL)", d["λ/8"], "-"), ("КЗ+λ/4 (Open в SOL)", d["λ/4"], "-"),
-                           ("КЗ+λ/8+λ/4 (= 3λ/8)", d["λ/8"] + d["λ/4"], "-"), ("КЗ+λ/2 (контрольная)", d["λ/2"], "--")):
+                           ("КЗ+λ/8+λ/4 (= 3λ/8)", d["λ/8"] + d["λ/4"], "-")):
             ax.plot(f, 720 * L / lg, st, label=lab)
         ax.axhspan(20, 160, color="0.92", zorder=0)
         ax.axhline(360, color="k", lw=1.2, ls=":")
@@ -77,11 +78,11 @@ def main():
         ax.set_xlabel("Частота, ГГц")
         ax.set_ylabel("Градусы")
         ax.set_xlim(k["f1"], k["f2"])
-        ax.set_ylim(0, 500)
-        ax.set_yticks(range(0, 501, 45))
+        ax.set_ylim(0, 470)
+        ax.set_yticks(range(0, 406, 45))
         ax.grid(alpha=0.3)
         ax.text(k["f1"] + 0.1, 25, "серое - допустимая электрическая длина Line TRL (20…160°)", fontsize=8, color="0.35")
-    axs[0].legend(fontsize=8, loc="upper left")
+    axs[0].legend(fontsize=8, loc="upper left", ncol=2)
     fig.tight_layout()
     fig.savefig(OUT / "Фазы_мер.png", dpi=130)
     print("ok")

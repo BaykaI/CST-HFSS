@@ -19,7 +19,7 @@ ANT = dict(
     axis=(0, 0, 1), phi0=(1, 0, 0), e_phi=90,          # излучение +z; питание вдоль y -> E-плоскость yz
     e_name="E-плоскость (yz)", h_name="H-плоскость (xz)",
     gerber_base="P24_RO3003",
-    code="GH-P24RO3003",
+    code="МГТУ.758751.019",
     title_ru="патч 24 ГГц, торцевое питание, RO3003",
     product_ru="Патч 24 ГГц, RO3003",
     order_thickness_ru="0,254 мм (0,010\")",

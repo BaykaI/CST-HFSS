@@ -36,7 +36,7 @@ ANT = dict(
                 ("gh: stimulate port 1 mode 1",
                  'With Solver\n.StimulationPort "1"\n.StimulationMode "1"\nEnd With')],
     dc=False,
-    code="GH-HORNL2",
+    code="МГТУ.464653.011",
     title_ru="квадратный рупор с линзой 2, 13 ГГц",
     product_ru="Рупор с линзой 2, 13 ГГц",
     title_full_ru=("Пирамидальный (квадратный) рупор 11–15 ГГц (диапазон по автору) с диэлектрической гиперболической линзой в раскрыве "
