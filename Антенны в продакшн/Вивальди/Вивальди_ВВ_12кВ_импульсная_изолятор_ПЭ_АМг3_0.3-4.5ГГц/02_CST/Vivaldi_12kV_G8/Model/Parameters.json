@@ -1,0 +1,85 @@
+{
+    "parameters": [
+        {
+            "expr": "3.0",
+            "name": "t",
+            "value": "3.0"
+        },
+        {
+            "expr": "0.15",
+            "name": "fmin",
+            "value": "0.15"
+        },
+        {
+            "expr": "5.0",
+            "name": "fmax",
+            "value": "5.0"
+        },
+        {
+            "expr": "2.3",
+            "name": "eps_b",
+            "value": "2.3"
+        },
+        {
+            "expr": "0.0003",
+            "name": "tand_b",
+            "value": "0.0003"
+        },
+        {
+            "expr": "20.0",
+            "name": "Wb",
+            "value": "20.0"
+        },
+        {
+            "expr": "8.0",
+            "name": "Tb",
+            "value": "8.0"
+        },
+        {
+            "expr": "380.0",
+            "name": "Lb",
+            "value": "380.0"
+        },
+        {
+            "expr": "110.0",
+            "name": "Lbk",
+            "value": "110.0"
+        },
+        {
+            "expr": "250.0",
+            "name": "Lext",
+            "value": "250.0"
+        },
+        {
+            "expr": "1.03",
+            "name": "ri",
+            "value": "1.03"
+        },
+        {
+            "expr": "3.62",
+            "name": "rd",
+            "value": "3.62"
+        },
+        {
+            "expr": "3.92",
+            "name": "ro",
+            "value": "3.92"
+        },
+        {
+            "expr": "2.25",
+            "name": "eps_c",
+            "value": "2.25"
+        },
+        {
+            "expr": "0.0003",
+            "name": "tand_c",
+            "value": "0.0003"
+        },
+        {
+            "expr": "3.0",
+            "name": "yj",
+            "value": "3.0"
+        }
+    ],
+    "version": 1
+}
