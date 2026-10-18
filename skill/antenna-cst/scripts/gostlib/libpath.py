@@ -9,7 +9,8 @@ from pathlib import Path
 LIB = Path.home() / "Desktop" / "Антенны в продакшн"
 MOVES = [Path(r"C:\WORK\claude_skill\antenna-cst\library_moves.json")]
 WG = "!Элементы волноводного тракта"
-GROUPS = ("Патчи", "Решётки", "Диэлектрические", "Вивальди", "Диполи_и_монополи", "Рупоры", "Щелевые", WG)
+GROUPS = ("Патчи", "Решётки", "Диэлектрические", "Вивальди", "Диполи_и_монополи", "Рупоры", "Щелевые",
+          "Спиральные", WG)
 
 
 def group(name):
@@ -31,6 +32,8 @@ def group(name):
         return "Рупоры"
     if n.startswith("Щелев"):
         return "Щелевые"
+    if n.startswith("Спирал"):
+        return "Спиральные"
     return None
 
 

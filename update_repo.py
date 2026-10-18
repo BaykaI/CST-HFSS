@@ -26,7 +26,7 @@ SKILL = REPO / "skill" / "antenna-cst"
 EXCLUDE = ["Rusov_Russo_Smirnov_Solomonov_Few_Element_Dielectric_Rod_Antenna_Array_ENG (1).docx",   # не грузить (просьба 11.10)
            "Rusov_Russo_Smirnov_Solomonov_Few_Element_Dielectric_Rod_Antenna_Array_RUS.docx",
            "Ферритинг.docx"]
-PROJECTS = ["viv12kv", "calkit", "gostlib", "array_restore", "gost_redo", "rod143", "viv", "fps", "gsm80", "gsm125", "tee", "tee5", "gh_ant", "report_src", "dctest", "antenna_check"]
+PROJECTS = ["viv12kv", "calkit", "gostlib", "array_restore", "gost_redo", "rod143", "viv", "fps", "gsm80", "gsm125", "tee", "tee5", "gh_ant", "report_src", "dctest", "antenna_check", "gnss_helix"]
 
 
 def git(*a, check=True, **kw):
@@ -120,6 +120,7 @@ for pr in PROJECTS:
         copy_new(WORK / pr, ["*.py", "*.ps1", "*.md"], SKILL / "scripts" / pr)
 copy_new(WORK / "patch24" / "thick_fr4", ["*.py"], SKILL / "scripts" / "patch24")
 copy_new(WORK / "gh_ant" / "ants", ["*.py"], SKILL / "scripts" / "gh_ant" / "ants")
+copy_new(WORK / "gnss_helix" / "pkg", ["*.py"], SKILL / "scripts" / "gnss_helix" / "pkg")
 # 3) библиотека — сначала перемещения/удаления из library_moves.json (общие для всех устройств), затем в обе стороны
 dst = REPO / "Антенны в продакшн"
 apply_moves(dst)
