@@ -48,3 +48,5 @@
 - [Знак solkon](solkon-mark.md) — подпись-клеймо пользователя на платах: свои буквы, росчерк-ЭЭГ, без овала; Logo_solkon
 - [Плата метеостанции STM32 120×92](meteo-stm32-board.md) — 28.10 разведена генератором C:\WORK\meteo_stm32\gen, силовая часть полигонами, сетка 0,5+0,25
 - [ФАР Ka заново: ⌀6,2/7, 4 излучателя](ka-array-v8-restart.md) — 30.10 перезапуск, ε 2,4, пластина, крест 28, углы скана узкого/широкого луча; C:/WORK/reshetca7
+- [ФАР Ku на стержнях с ферритами (2-й ПК)](ku-rod-array-ferrite.md) — тороид 390°, Р-С не годится, двухмодовый 380-493°, крест 48 УБЛ -17,5..-23,8, треуг. сетка ±45° КСВН ≤1,8, вентили на входе 1,23-1,32, каскад ±0,07 дБ
+- [Ka rod array reshetca2](reshetca2-ka-rod-array.md) — 20-rod plus array 34 GHz: port-polarization & open-slot bugs, layouts vs pitch, scan 20° limits

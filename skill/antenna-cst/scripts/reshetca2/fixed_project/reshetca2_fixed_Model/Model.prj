@@ -1,0 +1,13 @@
+{
+   "Author": "Oleg",
+   "Comment": "",
+   "Last Problem Type": "High Frequency",
+   "Last Solver Type": "HF Time Domain",
+   "Last Solver Type Abb": "t",
+   "Mesh Cells": "5,355,642",
+   "Mesh Type": "Hexahedral",
+   "Modeler Unique ID": "5:reshetca2_fixed.cst?cc0b0e40b56809286d56d9710ed4ca4c?53705:numberofparameters=20:port=1>mode=1>zre=0>zim=0?port=2>mode=1>zre=0>zim=0?port=3>mode=1>zre=0>zim=0?port=4>mode=1>zre=0>zim=0?port=5>mode=1>zre=0>zim=0?port=6>mode=1>zre=0>zim=0?port=7>mode=1>zre=0>zim=0?port=8>mode=1>zre=0>zim=0?port=9>mode=1>zre=0>zim=0?port=10>mode=1>zre=0>zim=0?port=11>mode=1>zre=0>zim=0?port=12>mode=1>zre=0>zim=0?port=13>mode=1>zre=0>zim=0?port=14>mode=1>zre=0>zim=0?port=15>mode=1>zre=0>zim=0?port=16>mode=1>zre=0>zim=0?port=17>mode=1>zre=0>zim=0?port=18>mode=1>zre=0>zim=0?port=19>mode=1>zre=0>zim=0?port=20>mode=1>zre=0>zim=0:::n?nk?d?d1?d1izl1?d2?d2izl1?dizl2?dst?eps?h1?h2?h3?hiz2?hizl1?hst?px?py?pz?r",
+   "ProjectVersion": "'# MWS Version: Version 2024.1 - Oct 16 2023 - ACIS 33.0.1 -",
+   "Results": "Time Domain: S-Parameter",
+   "Version": "3"
+}
