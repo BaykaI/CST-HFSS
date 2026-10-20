@@ -1,0 +1,99 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "d1",
+         "type": "float",
+         "value": 7.2
+      },
+      {
+         "name": "N",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "d",
+         "type": "float",
+         "value": 8.0
+      },
+      {
+         "name": "h1",
+         "type": "float",
+         "value": 16.5
+      },
+      {
+         "name": "d2",
+         "type": "float",
+         "value": 5.8
+      },
+      {
+         "name": "h2",
+         "type": "float",
+         "value": 17.6
+      },
+      {
+         "name": "eps",
+         "type": "float",
+         "value": 2.4
+      },
+      {
+         "name": "dst",
+         "type": "float",
+         "value": 2.82
+      },
+      {
+         "name": "hst",
+         "type": "float",
+         "value": 2.42
+      },
+      {
+         "name": "hiz2",
+         "type": "float",
+         "value": 14.48
+      },
+      {
+         "name": "d1izl1",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "hizl1",
+         "type": "float",
+         "value": 28.0
+      },
+      {
+         "name": "Nk",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "pz",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "px",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "py",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "h3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "r",
+         "type": "float",
+         "value": 0.25
+      }
+   ],
+   "outputVariables": []
+}

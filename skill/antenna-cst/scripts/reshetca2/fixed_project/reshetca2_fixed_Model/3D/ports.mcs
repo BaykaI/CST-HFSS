@@ -1,0 +1,111 @@
+' ports
+
+Sub Main () 
+' ----- ОБЪЯВЛЕНИЕ ПЕРЕМЕННЫХ -----
+    Dim i As Integer
+    Dim N As Integer
+    Dim Nk As Integer
+    Dim d As Double
+	Dim z As Double
+    Dim startX As Double
+    Dim startY As Double
+    Dim baseName As String
+    Dim bodyName As String
+
+    ' ----- ЧТЕНИЕ ПАРАМЕТРОВ ИЗ СПИСКА ПАРАМЕТРОВ CST -----
+    N = Val(GetParameter("N"))  ' Количество элементов
+	Nk = Val(GetParameter("Nk"))  ' Количество элементов
+    d = Val(GetParameter("d"))          ' Шаг решетки (мм)
+	z = Val(GetParameter("z"))          ' Pozition port on axesZ (мм)
+
+    ' Если параметров нет в списке, задаем значения по умолчанию
+    If numElements = 0 Then numElements = 5
+    If spacing = 0 Then spacing = 10
+
+    ' Имя базового тела (которое ты копируешь)
+    baseName = "Unit_Cell"  ' Укажи имя своего базового элемента
+
+    ' Начальная координата по X (центровка решетки)
+    startX = -(numElements - 1) * spacing / 2
+
+    ' ----- ПРОВЕРКА: ОТКРЫТ ЛИ ПРОЕКТ -----
+    If Not DSOLibrary.IsProjectOpen Then
+        MsgBox "Проект не открыт!", vbCritical
+        Exit Sub
+    End If
+
+    ' ----- УДАЛЕНИЕ СТАРЫХ ПОРТОВ (кроме первого, если нужно) -----
+    ' Оставляем только первый порт как шаблон, остальные удаляем
+    With Port
+        ' Удаляем все порты, начиная со второго
+        Dim portCount As Integer
+        portCount = .GetNumberOfPorts
+        If portCount > 1 Then
+            For i = portCount To 2 STEP -1
+                .Delete i
+            Next i
+        End If
+    End With
+
+    ' ----- ОСНОВНОЙ ЦИКЛ СОЗДАНИЯ ЭЛЕМЕНТОВ -----
+    For i = 0 To numElements - 1
+        Dim xPos As Double
+        xPos = startX + i * spacing
+
+        ' --- КОПИРУЕМ ТЕЛО (ЕСЛИ ЭТО НЕ ПЕРВЫЙ ЭЛЕМЕНТ) ---
+        If i > 0 Then
+            With Solid
+                .Copy baseName
+                .Paste
+                ' Перемещаем скопированное тело
+                ' ВНИМАНИЕ: первый аргумент - индекс тела в списке
+                .Translate i, xPos, 0, 0
+            End With
+        Else
+            ' Первый элемент просто перемещаем в нужную позицию
+            With Solid
+                .Translate baseName, xPos, 0, 0
+            End With
+        End If
+
+        ' --- СОЗДАНИЕ ВОЛНОВОДНОГО ПОРТА ДЛЯ ЭТОГО ЭЛЕМЕНТА ---
+        ' Создаем новый порт с уникальным номером
+        With Port
+            .Reset
+            ' Имя порта: Port_1, Port_2, Port_3, ...
+            .Create "Port_" & (i + 1), 1  ' 1 = волноводный порт
+
+            ' НАСТРОЙКИ ПОРТА (подставь свои значения!)
+            ' Ориентация порта
+            .SetOrientation "x"     ' 'x', 'y' или 'z'
+
+            ' Позиция порта (на грани элемента)
+            ' Если порт на левой грани: xPos - 0.1
+            ' Если на правой: xPos + размер_элемента + 0.1
+            .SetPosition "x", xPos - 0.1   ' Пример для левой грани
+
+            ' Размеры порта (под свою геометрию!)
+            .SetSize 5, 5           ' Ширина и высота порта (мм)
+
+            ' Поляризация: 1 - TE, 2 - TM
+            .SetPolarization 1
+
+            ' Количество мод
+            .SetModeCount 1
+
+            ' Пересчет порта (важно для точности)
+            .Renormalize True
+
+            ' Применить настройки
+            .Update
+        End With
+
+    Next i
+
+    ' ----- ПЕРЕСТРОЙКА МОДЕЛИ -----
+    Rebuild
+
+    ' ----- ВЫВОД СООБЩЕНИЯ ОБ УСПЕХЕ -----
+    MsgBox "Создано " & numElements & " элементов и портов!", vbInformation
+
+End Sub

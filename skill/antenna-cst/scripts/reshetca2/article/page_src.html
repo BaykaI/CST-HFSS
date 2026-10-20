@@ -1,0 +1,337 @@
+<title>Расстановка стержней в ФАР Ka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Макет: журнальная колонка ~68 знаков для текста; таблицы, схемы и графики выходят на всю ширину рабочей полосы */
+:root{
+  --bg:#f5f7f8; --paper:#ffffff; --fg:#14212b; --muted:#5b6b76; --rule:#d5dde2;
+  --accent:#1f5f9e; --accent-soft:#e3edf7; --copper:#9a4a12;
+  --good:#1d7a46; --good-bg:#e1f3e8; --warn:#8a5a00; --warn-bg:#fbf0d6; --bad:#a3272b; --bad-bg:#f8e1e1;
+  --c1:#1f5f9e; --c2:#c2410c; --c3:#2e8b57; --c4:#7c3aed; --c5:#64748b;
+  --f-display:"Literata", "PT Serif", Georgia, serif;
+  --f-body:"IBM Plex Sans", "PT Sans", "Segoe UI", Arial, sans-serif;
+  --f-mono:"IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161c; --paper:#151e26; --fg:#e3eaef; --muted:#93a3ae; --rule:#2a3843;
+  --accent:#7fb2e6; --accent-soft:#1c2c3b; --copper:#e39a62;
+  --good:#6fd39b; --good-bg:#15301f; --warn:#f0c46a; --warn-bg:#352a12; --bad:#f28b8f; --bad-bg:#3a1a1c;
+  --c1:#7fb2e6; --c2:#f0925d; --c3:#6fd39b; --c4:#b79cf7; --c5:#9fb0bd; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161c; --paper:#151e26; --fg:#e3eaef; --muted:#93a3ae; --rule:#2a3843;
+  --accent:#7fb2e6; --accent-soft:#1c2c3b; --copper:#e39a62;
+  --good:#6fd39b; --good-bg:#15301f; --warn:#f0c46a; --warn-bg:#352a12; --bad:#f28b8f; --bad-bg:#3a1a1c;
+  --c1:#7fb2e6; --c2:#f0925d; --c3:#6fd39b; --c4:#b79cf7; --c5:#9fb0bd; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);padding-inline:16px;padding-block:0 48px}
+.wrap{max-width:1080px;margin:0 auto}
+.col{max-width:68ch}
+header.hd{padding-block:40px 24px;border-bottom:1px solid var(--rule);display:grid;gap:12px}
+.kicker{font:500 12px/1.4 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--copper)}
+h1{font:650 clamp(26px,4vw,40px)/1.15 var(--f-display);margin:0;text-wrap:balance}
+h2{font:650 24px/1.25 var(--f-display);margin:0;text-wrap:balance}
+h3{font:600 17px/1.35 var(--f-body);margin:0}
+.authors{color:var(--muted);font-size:14px}
+section{padding-block:28px;border-bottom:1px solid var(--rule);display:grid;gap:14px}
+p{margin:0}
+.abstract{background:var(--paper);border:1px solid var(--rule);padding:18px 20px;display:grid;gap:10px}
+.abstract .lbl{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fact{background:var(--paper);border:1px solid var(--rule);padding:12px 14px;display:grid;gap:4px;min-width:0}
+.fact b{font:600 22px/1.2 var(--f-mono);font-variant-numeric:tabular-nums}
+.fact span{color:var(--muted);font-size:13px;line-height:1.4}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:14px}
+.controls label{display:flex;gap:6px;align-items:center;color:var(--muted)}
+select,button.seg{font:500 14px var(--f-body);color:var(--fg);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:5px 8px}
+.segs{display:inline-flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.segs button{border:0;border-right:1px solid var(--rule);background:var(--paper);color:var(--fg);font:500 13px var(--f-body);padding:6px 10px;cursor:pointer}
+.segs button:last-child{border-right:0}
+.segs button[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tbl{overflow-x:auto;border:1px solid var(--rule);background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font:600 12px/1.3 var(--f-body);color:var(--muted);vertical-align:bottom;text-align:right}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tr.grp td{background:var(--accent-soft);font-weight:600;text-align:left;color:var(--fg)}
+.chip{display:inline-block;min-width:3.6em;padding:1px 6px;border-radius:3px;font-family:var(--f-mono);font-size:12.5px;text-align:center}
+.ok{background:var(--good-bg);color:var(--good)} .mid{background:var(--warn-bg);color:var(--warn)} .no{background:var(--bad-bg);color:var(--bad)}
+.na{color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.card{background:var(--paper);border:1px solid var(--rule);padding:10px;display:grid;gap:6px;min-width:0}
+.card .t{font:600 14px/1.3 var(--f-body)} .card .s{font:12px/1.4 var(--f-mono);color:var(--muted)}
+.card svg{width:100%;height:auto;display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.fig{background:var(--paper);border:1px solid var(--rule);padding:12px;display:grid;gap:8px;min-width:0}
+.cv{position:relative;width:100%;min-width:0}
+.cap{font-size:13px;color:var(--muted);line-height:1.45}
+.mono{font-family:var(--f-mono);font-size:13px}
+ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.eq{font-family:var(--f-mono);background:var(--paper);border:1px solid var(--rule);padding:8px 12px;display:inline-block}
+.legend-sm{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend-sm i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+
+<div class="wrap">
+<header class="hd">
+  <div class="kicker">Ka-диапазон · 33–35 ГГц · диэлектрические стержни ABS · расчёт CST</div>
+  <h1>Малогабаритные решётки диэлектрических стержней: сравнение расстановок элементов</h1>
+  <div class="authors">Развитие работы «Few-Element Dielectric Rod Antenna Array for Spacecraft Onboard Systems» (Русов, Смирнов, Руссо, Соломонов, МГТУ им. Н. Э. Баумана). Материалы расчёта, 11.10.2026.</div>
+</header>
+
+<section>
+  <div class="abstract col" id="abstract"></div>
+  <div class="facts" id="facts"></div>
+</section>
+
+<section>
+  <h2>1. Постановка</h2>
+  <div class="col" style="display:grid;gap:10px">
+    <p>В исходной работе на базе печатного стержня из ABS построена крестообразная фазированная решётка из 20 излучателей с шагом 0,9λ и спадом «косинус на пьедестале». Заявлены ширина луча 12°, боковые лепестки не выше −21 дБ без отклонения и сканирование до 20°.</p>
+    <p>Здесь та же задача решена для нескольких расстановок при тех же исходных условиях: частота 33–35 ГГц, стержни из ABS (ε 2,4, tgδ 0,0055), питание круглым волноводом ⌀5,8, отклонение луча до 20°. Цель — понять, как форма раскрыва и шаг влияют на габарит, направленность, боковые лепестки при сканировании и согласование, и выбрать расстановку, которая при меньших размерах даёт не худшие характеристики.</p>
+  </div>
+</section>
+
+<section>
+  <h2>2. Модель и проверка исходного расчёта</h2>
+  <div class="col" style="display:grid;gap:10px">
+    <p>Все варианты рассчитаны во временной области CST Studio Suite 2024 при одновременном возбуждении всех портов с заданными амплитудами и фазами. Сетка 12 ячеек на длину волны: сравнение с сеткой 16 дало расхождение КНД не более 0,2 дБ и КСВН не более 0,02. Для луча по нормали использована симметрия x = 0 (магнитная стенка) и y = 0 (электрическая), при отклонении в главных плоскостях — одна плоскость, по диагонали — без симметрии. Поляризация E ∥ y; ко- и кросс-поляризация разделены по Людвигу-3.</p>
+    <p>Боковые лепестки оцениваются по всей передней полусфере: главный лепесток выделяется заливкой от максимума по убыванию уровня, УБЛ — наибольший уровень вне него. Такая оценка строже, чем по двум сечениям: у крестообразных раскрывов наибольшие лепестки лежат в диагональных плоскостях.</p>
+    <p>При проверке исходной модели найдены две ошибки и одно упрощение; все расчёты ниже сделаны с исправлениями.</p>
+    <ul>
+      <li><b>Поляризация портов.</b> Мода TE11 круглого волновода вырождена; без явного задания (Adjust Polarization) CST выбирал ориентацию поля в каждом порту произвольно, и от запуска к запуску она менялась: в одном прогоне 16 портов по y и 4 по x, в другом наоборот. КНД по нужной поляризации составлял 9 дБи вместо 22.</li>
+      <li><b>Открытая щель у ступеньки ⌀5,8 → ⌀7,2.</b> Плита была задана материалом «вакуум», трубки разного диаметра не смыкались, и между ними оставалась кольцевая щель 0,45 мм, открытая наружу. Через неё элементы связывались: всплески активного КСВН до 3,5 на 33,3 и 34,9 ГГц. Металлическое кольцо снижает КСВН до 1,5–1,65.</li>
+      <li><b>Потери (упрощение).</b> Пластик был задан без потерь; с tgδ 0,0055 реализованный КУ ниже на 1 дБ (КПД излучения 0,75–0,83).</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>3. Излучатели</h2>
+  <div class="col" style="display:grid;gap:10px">
+    <p>Сравниваются три варианта элемента на металлической плите. <b>Элемент статьи</b> — гильза ⌀7,2 на волноводе ⌀5,8, шлейф ⌀2,82×2,42, конус ⌀7,2 → ⌀1 длиной 28 мм. <b>E1</b> — тот же элемент, подстроенный в CST: гильза глубже (17,3 мм), шлейф ⌀2,23×2,59, вылет цилиндра 1,38 мм; в решётках активный КСВН в 33–35 ГГц не выше 1,20–1,26. <b>S (тонкий)</b> — стержень ⌀5,8 вставлен прямо в волновод ⌀5,8 с внутренним конусом длиной 24 мм, без гильзы; наружный диаметр 5,8 мм позволяет ставить элементы с шагом 6,5 мм.</p>
+  </div>
+  <div class="grid2">
+    <div class="fig"><div class="cv" style="height:260px"><canvas id="chElem" aria-label="КСВН одиночных элементов"></canvas></div>
+      <div class="cap">КСВН одиночного элемента на металлической плите. Серое — рабочая полоса 33–35 ГГц.</div></div>
+    <div class="fig"><div class="tbl"><table id="tElem"></table></div>
+      <div class="cap">КНД одиночного элемента по оси и наибольший КСВН в 33–35 ГГц.</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>4. Расстановки</h2>
+  <div class="col"><p>Группа A — шаг 8 мм (0,9λ, как в статье), элемент E1. Группа B — шаг 6,5 мм (0,74λ), тонкий элемент S. В каждой группе: крест («плюс») из 20 элементов, квадрат 5×5, квадрат 6×6 со срезанными углами и сплошной квадрат. Амплитуды: у креста — как в исходном проекте (0,943 / 0,726 / 0,347), у квадратов — косинус-квадрат на пьедестале 0,4 по радиусу. Цвет точки на схемах — амплитуда возбуждения, рамка — габарит раскрыва.</p></div>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+<section>
+  <h2>5. Результаты</h2>
+  <div class="controls">
+    <label>Частота <span class="segs" id="segF"><button data-f="33">33</button><button data-f="34" aria-pressed="true">34</button><button data-f="35">35</button><button data-f="worst">худшее 33–35</button></span></label>
+  </div>
+  <div class="tbl"><table id="tMain"></table></div>
+  <div class="legend-sm"><span><i style="background:var(--good)"></i>УБЛ ≤ −15 дБ, КСВН ≤ 1,25</span><span><i style="background:var(--warn)"></i>УБЛ −15…−12 дБ, КСВН ≤ 1,40</span><span><i style="background:var(--bad)"></i>УБЛ выше −12 дБ, КСВН выше 1,40</span></div>
+  <div class="cap col">КНД и реализованный КУ (с потерями в ABS и рассогласованием) — в направлении максимума. «20° E» — отклонение в E-плоскости (φ = 90°), «20° H» — в H-плоскости (φ = 0°), «20°+20°» — по обеим координатам (направляющие косинусы sin20°, θ = 28,9°, φ = 45°). УБЛ — по всей полусфере. КСВН — наибольший активный по всем портам и всем лучам в 33–35 ГГц.</div>
+  <div class="grid2">
+    <div class="fig"><div class="cv" style="height:300px"><canvas id="chFoot" aria-label="Габарит и КНД"></canvas></div>
+      <div class="cap">Площадь раскрыва и КНД по нормали. Пунктир — предел 4πS/λ² для габарита.</div></div>
+    <div class="fig"><div class="cv" style="height:300px"><canvas id="chScan" aria-label="УБЛ при сканировании"></canvas></div>
+      <div class="cap">Худший УБЛ в полосе 33–35 ГГц для каждого направления луча.</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Диаграммы направленности</h2>
+  <div class="controls">
+    <label>Луч <select id="selCase"><option value="bs">по нормали</option><option value="E20">20° в E-плоскости</option><option value="H20" selected>20° в H-плоскости</option><option value="D20">20°+20°</option></select></label>
+    <label>Частота <select id="selF"><option>33</option><option selected>34</option><option>35</option></select></label>
+  </div>
+  <div class="controls" id="pickDes"></div>
+  <div class="fig"><div class="cv" style="height:300px"><canvas id="chCut" aria-label="Сечение ДН"></canvas></div>
+    <div class="cap" id="cutCap"></div></div>
+</section>
+
+<section>
+  <h2>7. Обсуждение</h2>
+  <div class="col" style="display:grid;gap:10px" id="discussion"></div>
+  <div class="grid2">
+    <div class="fig"><div class="cv" style="height:260px"><canvas id="chPitch" aria-label="Шаг креста"></canvas></div>
+      <div class="cap">Крест из 20 элементов при разном шаге, луч по нормали: КНД растёт с шагом, но вместе с ним растёт габарит, а при шаге 10 мм на 35 ГГц уже выходят дифракционные лепестки. Для сканирующей решётки увеличение шага неприемлемо.</div></div>
+    <div class="fig"><div class="cv" style="height:260px"><canvas id="chVswr" aria-label="Активный КСВН"></canvas></div>
+      <div class="cap" id="vswrCap">Активный КСВН всех портов при луче по нормали.</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>8. Заключение</h2>
+  <div class="col" style="display:grid;gap:10px" id="conclusion"></div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const DATA = /*DATA*/null;
+const TEXT = /*TEXT*/null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ru = (v, d = 1) => (v == null || isNaN(v)) ? "—" : v.toFixed(d).replace(".", ",").replace("-", "−");
+const FR = ["33", "34", "35"];
+const CASES = [["bs", "нормаль"], ["E20", "20° E"], ["H20", "20° H"], ["D20", "20°+20°"]];
+const des = DATA.designs;
+const byKey = Object.fromEntries(des.map(d => [d.key, d]));
+const COL = ["--c1", "--c2", "--c3", "--c4", "--c5"];
+
+function val(d, c, f, k) {
+  const cs = d.cases[c]; if (!cs) return null;
+  if (f === "worst") {
+    const vs = FR.map(x => cs.f[x] && cs.f[x][k]).filter(v => v != null);
+    if (!vs.length) return null;
+    return (k === "sll" || k === "hpbw") ? Math.max(...vs) : Math.min(...vs);
+  }
+  return cs.f[f] ? cs.f[f][k] : null;
+}
+const chipS = v => v == null ? '<span class="na">не считалось</span>' : `<span class="chip ${v <= -15 ? "ok" : v <= -12 ? "mid" : "no"}">${ru(v)}</span>`;
+const chipV = v => v == null ? '<span class="na">—</span>' : `<span class="chip ${v <= 1.25 ? "ok" : v <= 1.4 ? "mid" : "no"}">${ru(v, 2)}</span>`;
+function vswrAll(d) { const v = Object.values(d.cases).map(c => c.vswr_max).filter(x => x != null); return v.length ? Math.max(...v) : null; }
+
+/* ---------- аннотация и итоги ---------- */
+document.getElementById("abstract").innerHTML = '<div class="lbl">Аннотация</div>' + TEXT.abstract.map(p => `<p>${p}</p>`).join("");
+document.getElementById("facts").innerHTML = TEXT.facts.map(f => `<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("");
+document.getElementById("discussion").innerHTML = TEXT.discussion.map(p => `<p>${p}</p>`).join("");
+document.getElementById("conclusion").innerHTML = TEXT.conclusion.map(p => `<p>${p}</p>`).join("");
+
+/* ---------- схемы расстановок ---------- */
+function layoutSvg(d) {
+  const L = d.layout, xs = L.map(p => p[0]), ys = L.map(p => p[1]);
+  const R = 30, pad = 4, rr = d.pitch === 8 ? 3.85 : 3.15;
+  const k = 150 / (2 * R);
+  const fx = x => 75 + x * k, fy = y => 75 - y * k;
+  const fw = d.footprint[0] * k, fh = d.footprint[1] * k;
+  let s = `<svg viewBox="0 0 150 150" role="img" aria-label="${d.title}, шаг ${ru(d.pitch)} мм">`;
+  s += `<rect x="${75 - fw / 2}" y="${75 - fh / 2}" width="${fw}" height="${fh}" fill="none" stroke="var(--muted)" stroke-dasharray="3 2" stroke-width="0.8"/>`;
+  for (const [x, y, a] of L) {
+    const op = (0.25 + 0.75 * a).toFixed(2);
+    s += `<circle cx="${fx(x)}" cy="${fy(y)}" r="${rr * k}" fill="var(--accent)" fill-opacity="${op}" stroke="var(--accent)" stroke-width="0.6"/>`;
+  }
+  return s + "</svg>";
+}
+const gal = document.getElementById("gallery");
+for (const d of des.filter(d => d.key !== "B3s")) {
+  gal.insertAdjacentHTML("beforeend", `<div class="card"><div class="t">${d.key === "ref" ? "Статья (исправлено)" : d.group + d.key.slice(1)} · ${d.title}</div>${layoutSvg(d)}
+  <div class="s">N = ${d.N} · шаг ${ru(d.pitch)} мм<br>габарит ${ru(d.footprint[0])}×${ru(d.footprint[1])} мм<br>высота над плитой ${ru(d.height)} мм</div></div>`);
+}
+
+/* ---------- главная таблица ---------- */
+let curF = "34";
+function renderMain() {
+  const t = document.getElementById("tMain");
+  let h = `<thead><tr><th>Вариант</th><th>Расстановка</th><th>N</th><th>Габарит, мм</th><th>КНД, дБи</th><th>Реализ. КУ, дБи</th><th>Ширина луча</th>`;
+  for (const [c, nm] of CASES) h += `<th>УБЛ, дБ<br>${nm}</th>`;
+  h += `<th>КНД при 20° H, дБи</th><th>КСВН макс.</th></tr></thead><tbody>`;
+  const groups = [["статья", "Исходная конфигурация статьи (модель исправлена)"], ["A", "A — шаг 8 мм (0,9λ), элемент E1"], ["B", "B — шаг 6,5 мм (0,74λ), тонкий элемент S"]];
+  for (const [g, gt] of groups) {
+    h += `<tr class="grp"><td colspan="14">${gt}</td></tr>`;
+    for (const d of des.filter(x => x.group === g)) {
+      const D = val(d, "bs", curF, "D"), RG = val(d, "bs", curF, "RG"), hp = val(d, "bs", curF, "hpbw");
+      h += `<tr><td>${d.key === "ref" ? "—" : d.key}</td><td>${d.title}</td><td>${d.N}</td><td>${ru(d.footprint[0])}×${ru(d.footprint[1])}</td>
+        <td>${ru(D)}</td><td>${ru(RG)}</td><td>${hp == null ? "—" : ru(hp, 0) + "°"}</td>`;
+      for (const [c] of CASES) h += `<td>${chipS(val(d, c, curF, "sll"))}</td>`;
+      h += `<td>${ru(val(d, "H20", curF, "D"))}</td><td>${chipV(vswrAll(d))}</td></tr>`;
+    }
+  }
+  t.innerHTML = h + "</tbody>";
+}
+document.querySelectorAll("#segF button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#segF button").forEach(x => x.setAttribute("aria-pressed", "false"));
+  b.setAttribute("aria-pressed", "true"); curF = b.dataset.f; renderMain();
+}));
+renderMain();
+
+/* ---------- таблица элементов ---------- */
+document.getElementById("tElem").innerHTML = `<thead><tr><th>Элемент</th><th>КНД 33 / 34 / 35, дБи</th><th>КСВН макс. 33–35</th></tr></thead><tbody>` +
+  DATA.elements.map(e => `<tr><td>${e.title}</td><td>${e.D.map(v => ru(v)).join(" / ")}</td><td>${chipV(e.vmax)}</td></tr>`).join("") + "</tbody>";
+
+/* ---------- графики ---------- */
+const charts = {};
+function base(opts) {
+  opts.options = Object.assign({ responsive: true, maintainAspectRatio: false }, opts.options || {});
+  const fg = css("--fg"), mu = css("--muted"), ru_ = css("--rule");
+  Chart.defaults.color = mu; Chart.defaults.font.family = css("--f-body"); Chart.defaults.borderColor = ru_;
+  return opts;
+}
+const tick = v => String(Math.round(v * 100) / 100).replace(".", ",").replace("-", "−");
+function axis(title, extra = {}) { return Object.assign({ title: { display: true, text: title }, grid: { color: css("--rule") }, ticks: { callback: tick } }, extra); }
+const bandPlugin = { id: "band", beforeDraw(ch, a, o) { if (!o || !o.from) return; const { ctx, chartArea: c, scales: { x } } = ch;
+  ctx.save(); ctx.fillStyle = css("--accent-soft"); const x1 = x.getPixelForValue(o.from), x2 = x.getPixelForValue(o.to);
+  ctx.fillRect(x1, c.top, x2 - x1, c.bottom - c.top); ctx.restore(); } };
+
+function drawAll() {
+  for (const k in charts) charts[k].destroy();
+  const cc = COL.map(css);
+  // элементы
+  charts.e = new Chart(document.getElementById("chElem"), base({ type: "line", plugins: [bandPlugin],
+    data: { datasets: DATA.elements.map((e, i) => ({ label: e.title, data: e.f.map((f, j) => ({ x: f, y: e.v[j] })), borderColor: cc[i], pointRadius: 0, borderWidth: 2 })) },
+    options: { parsing: false, animation: false, plugins: { band: { from: 33, to: 35 }, legend: { position: "bottom" } },
+      scales: { x: axis("Частота, ГГц", { type: "linear", min: 32, max: 35 }), y: axis("КСВН", { min: 1, max: 1.8 }) } } }));
+  // габарит — КНД
+  const lam = 299.792458 / 34, pts = [];
+  const lim = []; for (let A = 8; A <= 25; A += 0.5) lim.push({ x: A, y: 10 * Math.log10(4 * Math.PI * A * 100 / lam / lam) });
+  const ds = [{ label: "предел 4πS/λ²", data: lim, borderColor: css("--muted"), borderDash: [4, 3], pointRadius: 0, showLine: true, borderWidth: 1 }];
+  for (const [g, i, nm] of [["статья", 4, "статья"], ["A", 0, "группа A (8 мм)"], ["B", 1, "группа B (6,5 мм)"]]) {
+    ds.push({ label: nm, type: "scatter", pointRadius: 6, backgroundColor: cc[i], borderColor: cc[i],
+      data: des.filter(d => d.group === g && d.key !== "B3s").map(d => ({ x: d.footprint[0] * d.footprint[1] / 100, y: val(d, "bs", "34", "D"), t: (d.key === "ref" ? "статья" : d.key) + " " + d.title + " (N = " + d.N + ")" })) });
+  }
+  charts.f = new Chart(document.getElementById("chFoot"), base({ type: "line", data: { datasets: ds },
+    options: { parsing: false, animation: false, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => (c.raw.t || c.dataset.label) + ": " + tick(c.raw.y) + " дБи" } } },
+      scales: { x: axis("Площадь раскрыва, см²", { type: "linear", min: 8, max: 25 }), y: axis("КНД по нормали на 34 ГГц, дБи", { min: 19, max: 26 }) } } }));
+  // УБЛ при сканировании
+  const sel = des.filter(d => d.key !== "B3s");
+  charts.s = new Chart(document.getElementById("chScan"), base({ type: "bar",
+    data: { labels: sel.map(d => (d.key === "ref" ? "статья" : d.key)), datasets: CASES.map(([c, nm], i) => ({ label: nm, backgroundColor: cc[i], base: -25, data: sel.map(d => val(d, c, "worst", "sll")) })) },
+    options: { animation: false, plugins: { legend: { position: "bottom" } }, scales: { x: { grid: { display: false } }, y: axis("худший УБЛ 33–35 ГГц, дБ (выше — хуже)", { min: -25, max: -5 }) } } }));
+  // шаг креста
+  charts.p = new Chart(document.getElementById("chPitch"), base({ type: "line",
+    data: { datasets: [{ label: "КНД 34 ГГц, дБи", data: DATA.pitch_sweep.map(p => ({ x: p.d, y: p.D[1] })), borderColor: cc[0], yAxisID: "y" },
+      { label: "худший УБЛ 33–35, дБ", data: DATA.pitch_sweep.map(p => ({ x: p.d, y: Math.max(...p.sll) })), borderColor: cc[1], yAxisID: "y2" }] },
+    options: { parsing: false, animation: false, plugins: { legend: { position: "bottom" } },
+      scales: { x: axis("Шаг, мм", { type: "linear" }), y: axis("КНД, дБи", { position: "left" }), y2: axis("УБЛ, дБ", { position: "right", grid: { drawOnChartArea: false } }) } } }));
+  // КСВН выбранных
+  const vs = ["ref", "A3", "B3"].map(k => byKey[k]).filter(Boolean);
+  const vds = [];
+  vs.forEach((d, i) => { const c = d.cases.bs.vswr_curves; c.v.forEach((row, j) => vds.push({ label: j === 0 ? (d.key === "ref" ? "статья" : d.key + " " + d.title) : "", data: c.f.map((f, n) => ({ x: f, y: row[n] })), borderColor: cc[i], pointRadius: 0, borderWidth: 1 })); });
+  charts.v = new Chart(document.getElementById("chVswr"), base({ type: "line", plugins: [bandPlugin], data: { datasets: vds },
+    options: { parsing: false, animation: false, plugins: { band: { from: 33, to: 35 }, legend: { position: "bottom", labels: { filter: l => l.text !== "" } } },
+      scales: { x: axis("Частота, ГГц", { type: "linear", min: 32, max: 35 }), y: axis("активный КСВН", { min: 1, max: 1.8 }) } } }));
+  drawCut();
+}
+
+/* ---------- просмотр ДН ---------- */
+const picked = new Set(["ref", "A4", "B3"]);
+const pick = document.getElementById("pickDes");
+for (const d of des) {
+  const id = "pk_" + d.key;
+  pick.insertAdjacentHTML("beforeend", `<label><input type="checkbox" id="${id}" ${picked.has(d.key) ? "checked" : ""}> ${d.key === "ref" ? "статья" : d.key} ${d.title}</label>`);
+  document.getElementById(id).addEventListener("change", e => { e.target.checked ? picked.add(d.key) : picked.delete(d.key); drawCut(); });
+}
+document.getElementById("selCase").addEventListener("change", drawCut);
+document.getElementById("selF").addEventListener("change", drawCut);
+function drawCut() {
+  if (charts.c) charts.c.destroy();
+  const c = document.getElementById("selCase").value, f = document.getElementById("selF").value;
+  const cc = COL.map(css); const ds = []; let i = 0; const miss = [];
+  for (const k of picked) {
+    const d = byKey[k]; const cs = d.cases[c];
+    if (!cs || !cs.f[f]) { miss.push(k); continue; }
+    const y = cs.f[f].cut, mx = Math.max(...y);
+    ds.push({ label: (k === "ref" ? "статья" : k) + " " + d.title + " — УБЛ " + ru(cs.f[f].sll) + " дБ", data: DATA.x.map((x, j) => ({ x, y: y[j] - mx })), borderColor: cc[i++ % cc.length], pointRadius: 0, borderWidth: 1.6 });
+  }
+  const plane = { bs: "φ = 0° (H-плоскость)", E20: "φ = 90° (E-плоскость)", H20: "φ = 0° (H-плоскость)", D20: "φ = 45°" }[c];
+  charts.c = new Chart(document.getElementById("chCut"), base({ type: "line", data: { datasets: ds },
+    options: { parsing: false, animation: false, plugins: { legend: { position: "bottom" } },
+      scales: { x: axis("θ, град, сечение " + plane, { type: "linear", min: -90, max: 90 }), y: axis("нормированная ДН, дБ", { min: -35, max: 1 }) } } }));
+  document.getElementById("cutCap").textContent = "Сечение ко-поляризационной ДН через направление луча; уровень УБЛ в подписи — по всей полусфере, поэтому может быть выше, чем видно в этом сечении." + (miss.length ? " Не считалось: " + miss.join(", ") + "." : "");
+}
+if (window.Chart) drawAll(); else window.addEventListener("load", drawAll);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => window.Chart && drawAll());
+new MutationObserver(() => window.Chart && drawAll()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
