@@ -155,3 +155,12 @@ CST. Связанное: [[antenna-dualband-design]], [[waveguide-magic-tee]].
   (exp(-jk r̂·r0)), иначе при R ≈ 0,3 м на C (шаг 2°) ложная рябь 1-2 дБ.
 - Цепочки заданий в PowerShell 5.1: файл .ps1 без BOM читается как ANSI - кириллица в шаблоне Select-String ломается.
   Ждать по PID: `Wait-Process -Id (Get-Content _py_pid.txt)` (Out-File пишет pid в UTF-16 - Get-Content читает).
+- **CST 2026: одновременное возбуждение по-новому.** `.SimultaneousExcitation "True"` + `.ExcitationPortMode` молча
+  игнорируются — решатель гоняет порты по одному («Solver cycle 1..N, Stimulation at port k»). Нужно:
+  `CombineResults.Reset/.SetOffsetType "phase"/.SetReferenceFrequency f/.SetLabel L/.SetExcitationValues "port","k",1,amp,phase/.AddToExcitationList`,
+  затем `Solver.StimulationPort "Selected"`, `.ResetExcitationModes`, `.ActivateExcitation "Simultaneous", L, "1", "True"`
+  (справка: VBA_3D/special_vbapostproc/combineresults_object). Скрипты второго ПК (CST 2024, reshetca2/gen.py) так ломаются.
+- **Фаза при одновременном возбуждении = задержка.** CST переводит фазу порта в сдвиг сигнала t = φ/(2π·f_ref), т.е. на
+  частоте f фаза = φ·f/f_ref (не постоянная, как у фазовращателя, и не истинная задержка, если фазы приведены к ±180°).
+  На краях 33–35 ГГц это до ~5° и до 1,4 дБ разницы УБЛ в отдельных точках. Для модели «идеальный фазовращатель» -
+  синтез по ДН элементов в решётке (reshetca2\synth.py) с постоянными комплексными весами.
