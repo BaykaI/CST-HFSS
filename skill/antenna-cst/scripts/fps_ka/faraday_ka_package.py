@@ -20,6 +20,7 @@ RES = os.path.join(ROOT, "results_faraday_ka")
 REPO = os.path.join(ROOT, "HFSS-CST.microwaveModeling")
 NAME = "ФВ_Фарадея_элемент_проходной_ФАР_стержень1.45_Li-феррит_32-36ГГц_34ГГц"
 PKG = os.path.join(REPO, "Антенны в продакшн", "!Элементы волноводного тракта", NAME)
+DESK = os.path.join(os.path.expanduser("~"), "Desktop", "Антенны в продакшн", NAME)   # рабочая копия изделий
 SCR = os.path.join(REPO, "skill", "antenna-cst", "scripts", "fps_ka")
 
 
@@ -35,7 +36,7 @@ def main():
     for f in glob.glob(os.path.join(RES, "step3d", "*")):
         cp(f, os.path.join(PKG, "01_STEP_STL"))
     open(os.path.join(PKG, "01_STEP_STL", "README.txt"), "w", encoding="utf-8").write(
-        "Модели (экспорт из HFSS, мм): ячейка решётки с элементом целиком (Cell_Ka34) и стержень с обмоткой и скобами\n"
+        "Модели STEP и STL (экспорт из HFSS, мм): ячейка решётки с элементом целиком (Cell_Ka34) и стержень с обмоткой и скобами\n"
         "(Faraday_Ka34_full). Корпус в модели ячейки — фрагмент плиты 4,85×4,85 мм; воздух и порты не экспортируются.\n")
     # --- 02 HFSS
     for f in ("Faraday_PS_Ka34.aedt", "Faraday_PS_Ka34_magnet.aedt"):
@@ -111,7 +112,9 @@ def main():
     for f in glob.glob(os.path.join(ROOT, "scripts", "faraday_ka_*.py")):
         cp(f, SCR)
     cp(os.path.join(RES, "ГАЙД_как_сделать_самому.md"), SCR, "README.md")
+    shutil.copytree(PKG, DESK, dirs_exist_ok=True)
     print("пакет:", PKG)
+    print("копия:", DESK)
     print("скрипты:", SCR)
 
 

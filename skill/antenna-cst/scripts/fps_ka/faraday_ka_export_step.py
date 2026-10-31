@@ -30,6 +30,12 @@ for des, name, ru_name in (("Cell_Ka34", "cell_element", "Элемент_в_яч
             if os.path.exists(src):
                 os.replace(src, os.path.join(OUT, ru_name + fmt))
             break
+    try:                                         # STL для просмотра/печати (по правилам пакета — STEP и STL)
+        if h.export_3d_model(file_name=name, file_path=OUT, file_format=".stl", assignment_to_export=objs):
+            os.replace(os.path.join(OUT, name + ".stl"), os.path.join(OUT, ru_name + ".stl"))
+            print(des, ".stl True", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(des, ".stl ошибка:", e)
     if not ok:
         for msg in h.odesktop.GetMessages(h.project_name, des, 0)[-5:]:
             print("MSG:", msg[:300])
