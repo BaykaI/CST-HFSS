@@ -41,8 +41,14 @@ NSTEP_MAX = int(os.environ.get("FPS_NSTEP", "0"))   # >0 — пробный ра
 DT = 1e-3
 
 
-def bh_branch():
-    Js, Br, Hc = LOOP["Bs_G"] * 1e-4, LOOP["Br_G"] * 1e-4, LOOP["Hc_Oe"] * OE
+# скобы: на СВЧ не работают — можно другой феррит (FPS_YLOOP, напр. LiZn 4πMs 4000 Гс); по умолчанию — как стержень
+YLOOP = json.loads(os.environ.get("FPS_YLOOP", "null")) or dict(LOOP)
+YMAT = "YokeHyst" if os.environ.get("FPS_YLOOP") else "LiFerriteHyst"
+
+
+def bh_branch(loop=None):
+    loop = loop or LOOP
+    Js, Br, Hc = loop["Bs_G"] * 1e-4, loop["Br_G"] * 1e-4, loop["Hc_Oe"] * OE
     w = Hc / np.arctanh(Br / Js)
     Hmax = 8000.0
     core = np.arange(-Hc - 8 * w, -Hc + 8 * w + 1e-9, w / 4)
@@ -52,21 +58,22 @@ def bh_branch():
     return H, B
 
 
-def material(m):
-    H, B = bh_branch()
+def material(m, name="LiFerriteHyst", loop=None):
+    loop = loop or LOOP
+    H, B = bh_branch(loop)
     pts = [["NAME:Point", float(h), float(b)] for h, b in zip(H, B)]
-    props = ["NAME:LiFerriteHyst", "CoordinateSystemType:=", "Cartesian", "BulkOrSurfaceType:=", 1,
+    props = ["NAME:" + name, "CoordinateSystemType:=", "Cartesian", "BulkOrSurfaceType:=", 1,
              ["NAME:PhysicsTypes", "set:=", ["Electromagnetic"]],
              ["NAME:permeability", "property_type:=", "nonlinear", "BTypeForSingleCurve:=", "normal",
               "HUnit:=", "A_per_meter", "BUnit:=", "tesla", "IsTemperatureDependent:=", False,
               ["NAME:BHCoordinates", ["NAME:DimUnits", "", ""]] + pts, ["NAME:Temperatures"]],
              "conductivity:=", "0",
              ["NAME:magnetic_coercivity", "property_type:=", "VectorProperty",
-              "Magnitude:=", "%gA_per_meter" % (-LOOP["Hc_Oe"] * OE), "DirComp1:=", "0", "DirComp2:=", "0",
+              "Magnitude:=", "%gA_per_meter" % (-loop["Hc_Oe"] * OE), "DirComp1:=", "0", "DirComp2:=", "0",
               "DirComp3:=", "0"]]
     dm = m.odefinition_manager
-    if m.materials.exists_material("LiFerriteHyst"):
-        dm.EditMaterial("LiFerriteHyst", props)
+    if m.materials.exists_material(name):
+        dm.EditMaterial(name, props)
     else:
         dm.AddMaterial(props)
     m.materials._load_from_project()
@@ -103,6 +110,8 @@ def build(m):
     for sn in m.setup_names:
         m.delete_setup(sn)
     material(m)
+    if YMAT != "LiFerriteHyst":
+        material(m, YMAT, YLOOP)
     hs, Lb, Lf = P["s"] / 2, P["Lb"], P["Lf"]
     Lt = 2 * Lb + Lf
     rod = [md.create_box([-hs, -hs, 0], [2 * hs, 2 * hs, Lb], name="buf1", material="LiFerriteHyst"),
@@ -121,11 +130,11 @@ def build(m):
     for sgn, nm in ((1, "yoke_p"), (-1, "yoke_n")):
         xs = lambda a, b: [min(sgn * a, sgn * b), abs(b - a)]
         parts = [md.create_box([xs(x1, x2)[0], -hs, G["c_yoke"]], [xs(x1, x2)[1], 2 * hs, Lt - 2 * G["c_yoke"]],
-                               name=nm, material="LiFerriteHyst"),
+                               name=nm, material=YMAT),
                  md.create_box([xs(hs, x2)[0], -hs, G["c_yoke"]], [xs(hs, x2)[1], 2 * hs, Lb - 2 * G["c_yoke"]],
-                               name=nm + "_l1", material="LiFerriteHyst"),
+                               name=nm + "_l1", material=YMAT),
                  md.create_box([xs(hs, x2)[0], -hs, Lb + Lf + G["c_yoke"]], [xs(hs, x2)[1], 2 * hs, Lb - 2 * G["c_yoke"]],
-                               name=nm + "_l2", material="LiFerriteHyst")]
+                               name=nm + "_l2", material=YMAT)]
         md.unite(parts)
         yokes.append(nm)
     md.create_region([300, 300, 300, 300, 100, 100])
@@ -151,7 +160,7 @@ def build(m):
     st.props["NonlinearSolverResidual"] = "0.001"
     st.update()
     m.save_project()
-    json.dump(dict(LOOP=LOOP, NI_RESET=NI_RESET, LEVELS=LEVELS, meas=meas, pts=pts), open(os.path.join(OUT, "setup.json"), "w"),
+    json.dump(dict(LOOP=LOOP, YLOOP=YLOOP, Lf=P["Lf"], NI_RESET=NI_RESET, LEVELS=LEVELS, meas=meas, pts=pts), open(os.path.join(OUT, "setup.json"), "w"),
               indent=1)
     print("построено: шагов %d, записей %d" % (round(pts[-1][0] / DT), len(meas)), flush=True)
     return meas

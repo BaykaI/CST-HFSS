@@ -44,7 +44,7 @@ def main():
     open(os.path.join(PKG, "02_HFSS", "README.txt"), "w", encoding="utf-8").write(
         "HFSS 2024 R2 (AEDT v242), проекты без результатов (*.aedtresults не включены — пересчитать).\n"
         "Faraday_PS_Ka34.aedt — дизайны:\n"
-        "  Faraday_Ka34       — фазовращатель: стержень 1,45×1,45, Lf 25 мм, порты по 2 моды;\n"
+        "  Faraday_Ka34       — фазовращатель: стержень 1,45×1,45, Lf 26 мм, порты по 2 моды;\n"
         "  Faraday_Ka34_full  — то же + медное покрытие, обмотка, 2 скобы (на СВЧ не влияют);\n"
         "  Faraday_PW         — эталон: плоская волна через пластину феррита (ячейка Флоке), проверка тензора;\n"
         "  Polarizer_Ka34     — КФПП, λ/4-пластина 7,45 мм, поперечное поле 2 кЭ;\n"
@@ -52,7 +52,10 @@ def main():
         "  Element_Ka34       — тракт ФВ → апертурный ВДИ (одиночный, граница излучения);\n"
         "  RxVDI_Ka34         — приёмный ВДИ;\n"
         "  Cell_Ka34          — ГЛАВНАЯ модель: элемент целиком в ячейке решётки (порты Флоке с двух сторон).\n"
-        "Faraday_PS_Ka34_magnet.aedt — Maxwell 3D, магнитостатика: обмотка, скобы, размагничивание.\n"
+        "  Faraday_Ka34_seg   — ФВ, феррит разбит на 10 отрезков (намагниченность из Maxwell по импульсу тока);\n"
+        "Faraday_PS_Ka34_magnet.aedt — Maxwell 3D: магнитостатика (обмотка, скобы, размагничивание) и Transient\n"
+        "  с векторным гистерезисом: pulse (подробно, Li-скобы), stair (лестница импульсов, Li-скобы, Lf 25),\n"
+        "  stair26 (ИТОГ: скобы LiZn, Lf 26). Скрипты fps_ka/faraday_ka_pulse*.py.\n"
         "Состояние намагниченности m задаётся скриптами (fps_ka/faraday_ka_cell.py run 1,0.5,0,-0.5,-1): величина —\n"
         "материал LiFerrite (4πM = |m|·2200 Гс), знак — MagBias (XAngle 0/180°). Вручную: Edit material + Edit MagBias.\n"
         "Проверка в CST 2024 — скрипт fps_ka/faraday_ka_cst_check.py.\n")
@@ -105,10 +108,16 @@ def main():
         for i in range(0, len(f), 2):
             fh.write(("%g" % f[i]).replace(".", ",") + ";" +
                      ";".join(("%.1f" % S[str(m)]["dphi"][i]).replace(".", ",") for m in ms) + "\n")
+    iu = os.path.join(ch, "Импульсное_управление")
+    for fn in glob.glob(os.path.join(RES, "pulse_lizn26", "*.csv")) + [os.path.join(RES, "pulse_lizn26", "discrete.txt")]:
+        cp(fn, iu)
+    if os.path.exists(os.path.join(RES, "FIG13_pulse_LiZn_Lf26.png")):
+        cp(os.path.join(RES, "FIG13_pulse_LiZn_Lf26.png"), iu, "Фаза_от_импульса_дискреты.png")
+    old = os.path.join(iu, "Lf25_Li")
     for fn in glob.glob(os.path.join(RES, "pulse_stair", "*.csv")) + [os.path.join(RES, "pulse_stair", "discrete.txt")]:
-        cp(fn, os.path.join(ch, "Импульсное_управление"))
+        cp(fn, old)
     if os.path.exists(os.path.join(RES, "FIG12_pulse_table.png")):
-        cp(os.path.join(RES, "FIG12_pulse_table.png"), os.path.join(ch, "Импульсное_управление"), "Фаза_от_импульса_дискреты.png")
+        cp(os.path.join(RES, "FIG12_pulse_table.png"), old, "Фаза_от_импульса_дискреты.png")
     # --- паспорт и гайд
     for fn in ("ПАСПОРТ.txt", "ГАЙД_как_сделать_самому.md", "ТЕХНОЛОГИЧНОСТЬ.md", "ОТЧЁТ_фазовращатель_Фарадея_Ka.md"):
         cp(os.path.join(RES, fn), PKG)

@@ -18,7 +18,8 @@ from faraday_ka_pulse_hfss import smat  # noqa: E402
 
 P = F.P
 ROOT = os.path.join(F.ROOT, "results_faraday_ka")
-D = os.path.join(ROOT, "pulse_stair")
+D = os.path.join(ROOT, os.environ.get("FPS_POUT", "pulse_stair"))
+FIG = os.environ.get("FPS_FIG", "FIG12_pulse_table.png")
 TURNS = (20, 40, 60)                   # варианты числа витков для пересчёта в ток
 ru = lambda x, nd=1: ("%.*f" % (nd, x)).replace(".", ",")
 
@@ -100,14 +101,14 @@ def main():
     ax[1].plot(ni, slope, "o-", ms=3)
     ax[1].set_xlabel("N·I, А·вит"); ax[1].set_ylabel("dφ/d(N·I), °/А·вит"); ax[1].set_title("Крутизна управления (34 ГГц)")
     ax[1].grid(True, alpha=.4)
-    lsb = 360 / 32; tgt = np.arange(0, rng + 1e-9, lsb); need = np.interp(tgt, -dphi[:, i0], ni)
+    lsb = 360 / 32; tgt = np.arange(0, min(rng, 360 - lsb) + 1e-9, lsb); need = np.interp(tgt, -dphi[:, i0], ni)
     ax[2].step(need, -tgt, where="post", label="5 бит, шаг 11,25°")
     ax[2].plot(ni, dphi[:, i0], "-", color="gray", lw=1, label="характеристика 34 ГГц")
     ax[2].set_xlabel("N·I, А·вит"); ax[2].set_ylabel("Δφ, °"); ax[2].set_title("Дискреты фазы → импульс")
     ax[2].grid(True, alpha=.4); ax[2].legend(fontsize=8)
     for a in ax:
         a.xaxis.set_major_formatter(FMT); a.yaxis.set_major_formatter(FMT)
-    fig.tight_layout(); fig.savefig(os.path.join(ROOT, "FIG12_pulse_table.png"), dpi=150)
+    fig.tight_layout(); fig.savefig(os.path.join(ROOT, FIG), dpi=150)
 
 
 if __name__ == "__main__":

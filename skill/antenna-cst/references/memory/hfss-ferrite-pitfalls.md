@@ -76,3 +76,8 @@ Related: [[pyaedt-setup-quirks]], [[ferrite-ps-kit]], [[cst-python-quirks]].
 0,25 mm length mesh = 300k tets → ~3 min/step, 200 steps ≈ 10 h. I launched it blind and the user was unhappy.
 ALWAYS do a 3–5 step trial first, measure time/step, coarsen mesh (0,5 mm is enough for segment-averaged Mz), and check
 progress (profile file `Name='Time - …'`) in the first 10–15 min instead of waiting for the completion notification.
+- **Pulse control (01.11.2026):** Maxwell Transient + descending-branch BH = vector hysteresis; staircase after one reset
+  is valid (wipe-out; ±5 G vs separate cycles). Yokes of the rod's own Li ferrite with smaller cross-section (1,74 vs
+  2,10 mm²) hold only 0,9 Mr → 325°. LiZn-ferrite yokes (4πMs 4000) push the rod to 1,08 Mr → Lf 26 mm gives ≥ 360° over
+  32–36 GHz, 5 bit all codes, pulse tolerance ±0,13 A·turn. If a script dies before release_desktop the project stays
+  open — attach with `aedt_process_id`; killing AEDT processes is refused by the sandbox.
