@@ -23,8 +23,8 @@ sys.path.insert(0, r"C:\Users\koste\HFSS\scripts")
 import faraday_ka_build as F  # noqa: E402
 
 PROJ = os.path.join(F.ROOT, "Faraday_PS_Ka34_magnet.aedt")
-DES = "pulse"
-OUT = os.path.join(F.ROOT, "results_faraday_ka", "pulse")
+DES = os.environ.get("FPS_PDES", "pulse")
+OUT = os.path.join(F.ROOT, "results_faraday_ka", os.environ.get("FPS_POUT", "pulse"))
 os.makedirs(OUT, exist_ok=True)
 P = F.P
 G = dict(gap=0.05, t_coil=0.3, t_yoke=0.6, c_yoke=0.3)
@@ -34,7 +34,10 @@ LOOP = dict(Bs_G=2900.0, Br_G=2200.0, Hc_Oe=1.5)
 LOOP.update(json.loads(os.environ.get("FPS_LOOP", "{}")))
 NI_RESET = float(os.environ.get("FPS_NIRESET", "80"))
 LEVELS = [float(x) for x in os.environ.get("FPS_LEVELS", "0,4,8,12,16,24,40,80").split(",")]
-NR, NH = 5, 1                              # шагов на фронт, шагов «полки»
+NR, NH = int(os.environ.get("FPS_NR", "5")), 1     # шагов на фронт, шагов «полки»
+STAIR = os.environ.get("FPS_STAIR") == "1"       # один сброс, затем растущие импульсы (свойство стирания)
+MESH = [float(x) for x in os.environ.get("FPS_MESH", "0.25,0.4").split(",")]
+NSTEP_MAX = int(os.environ.get("FPS_NSTEP", "0"))   # >0 — пробный расчёт: только первые N шагов
 DT = 1e-3
 
 
@@ -77,9 +80,15 @@ def schedule():
         nonlocal t
         t += n * DT
         pts.append((t, v))
-    for ni in LEVELS:
-        go(-NI_RESET, NR); go(-NI_RESET, NH); go(0.0, NR); go(0.0, NH)
-        go(ni, NR); go(ni, NH); go(0.0, NR); go(0.0, NH + 1)
+    for i, ni in enumerate(LEVELS):
+        if not STAIR or i == 0:
+            go(-NI_RESET, NR); go(-NI_RESET, NH); go(0.0, NR); go(0.0, NH)
+        if STAIR:                                  # модель гистерезиса не зависит от скорости: импульс за 1 шаг
+            if ni > 0:
+                go(ni, 1)
+            go(0.0, 1)
+        else:
+            go(ni, NR); go(ni, NH); go(0.0, NR); go(0.0, NH + 1)
         meas.append(t)
     return pts, meas
 
@@ -131,10 +140,10 @@ def build(m):
     m.assign_coil(sh, conductors_number=1, polarity="Positive", name="Cterm")
     m.add_winding_coils(w.name, ["Cterm"])
     # сетка: переходный решатель без адаптации — задать явно
-    m.mesh.assign_length_mesh([o.name for o in rod], maximum_length=0.25, maximum_elements=300000, name="L_rod")
-    m.mesh.assign_length_mesh(yokes + ["coil"], maximum_length=0.4, maximum_elements=300000, name="L_yoke")
+    m.mesh.assign_length_mesh([o.name for o in rod], maximum_length=MESH[0], maximum_elements=300000, name="L_rod")
+    m.mesh.assign_length_mesh(yokes + ["coil"], maximum_length=MESH[1], maximum_elements=300000, name="L_yoke")
     st = m.create_setup("Setup1")
-    st.props["StopTime"] = "%gs" % pts[-1][0]
+    st.props["StopTime"] = "%gs" % (pts[-1][0] if not NSTEP_MAX else NSTEP_MAX * DT)
     st.props["TimeStep"] = "%gs" % DT
     st.props["SaveFieldsType"] = "Custom"
     st.props["SweepRanges"] = {"Subrange": [{"RangeType": "SinglePoints", "RangeStart": "%.6gs" % t,

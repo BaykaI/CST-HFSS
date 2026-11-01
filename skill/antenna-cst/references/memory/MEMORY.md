@@ -52,3 +52,4 @@
 - [Ka rod array reshetca2](reshetca2-ka-rod-array.md) — 20-rod plus array 34 GHz: port-polarization & open-slot bugs, layouts vs pitch, scan 20° limits
 - [Элемент проходной ФАР Ka с ФВ Фарадея в HFSS](hfss-ferrite-pitfalls.md) — HFSS/Maxwell: смещение числом А/м, ячейка Флоке целиком, согласование ступенью у фланца, скан 30° провалы, металлизация керамики снимает чувствительность к зазору; пакет «ФВ_Фарадея_элемент_проходной_ФАР…»
 - [Элемент = полная сборка](element-complete-assembly.md) — все узлы статьи в одной модели и одном чертеже (оба излучателя), ячейка Флоке
+- [Отчёты каждые 5 мин при расчётах](progress-reports-long-runs.md) — CST/HFSS/Maxwell: проба на скорость, затем прогресс, темп и ETA каждые 5 мин

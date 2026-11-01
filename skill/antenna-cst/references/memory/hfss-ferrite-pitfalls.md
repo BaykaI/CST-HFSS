@@ -71,3 +71,8 @@ Faraday phase shifter Ka (article microwave-e.ru «Модернизация ан
 Polder plane-wave estimate overestimates the filled guide ≈3× near cutoff (f/fc 1,27).
 
 Related: [[pyaedt-setup-quirks]], [[ferrite-ps-kit]], [[cst-python-quirks]].
+
+**Long runs (01.11.2026):** Maxwell 3D Transient with vector hysteresis (descending-branch BH curve) on rod+yokes with
+0,25 mm length mesh = 300k tets → ~3 min/step, 200 steps ≈ 10 h. I launched it blind and the user was unhappy.
+ALWAYS do a 3–5 step trial first, measure time/step, coarsen mesh (0,5 mm is enough for segment-averaged Mz), and check
+progress (profile file `Name='Time - …'`) in the first 10–15 min instead of waiting for the completion notification.

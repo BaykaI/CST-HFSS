@@ -105,6 +105,10 @@ def main():
         for i in range(0, len(f), 2):
             fh.write(("%g" % f[i]).replace(".", ",") + ";" +
                      ";".join(("%.1f" % S[str(m)]["dphi"][i]).replace(".", ",") for m in ms) + "\n")
+    for fn in glob.glob(os.path.join(RES, "pulse_stair", "*.csv")) + [os.path.join(RES, "pulse_stair", "discrete.txt")]:
+        cp(fn, os.path.join(ch, "Импульсное_управление"))
+    if os.path.exists(os.path.join(RES, "FIG12_pulse_table.png")):
+        cp(os.path.join(RES, "FIG12_pulse_table.png"), os.path.join(ch, "Импульсное_управление"), "Фаза_от_импульса_дискреты.png")
     # --- паспорт и гайд
     for fn in ("ПАСПОРТ.txt", "ГАЙД_как_сделать_самому.md", "ТЕХНОЛОГИЧНОСТЬ.md", "ОТЧЁТ_фазовращатель_Фарадея_Ka.md"):
         cp(os.path.join(RES, fn), PKG)

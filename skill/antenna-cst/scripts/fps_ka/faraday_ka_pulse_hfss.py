@@ -19,7 +19,7 @@ import faraday_ka_build as F  # noqa: E402
 
 P = F.P
 DES = "Faraday_Ka34_seg"
-OUT = os.path.join(F.ROOT, "results_faraday_ka", "pulse")
+OUT = os.path.join(F.ROOT, "results_faraday_ka", os.environ.get("FPS_POUT", "pulse"))
 NSEG = int(os.environ.get("FPS_NSEG", "10"))
 EXPRS = ["S(P%d:%d,P%d:%d)" % (a, i, b, j) for a in (1, 2) for i in (1, 2) for b in (1, 2) for j in (1, 2)]
 
