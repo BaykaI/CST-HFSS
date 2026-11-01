@@ -89,12 +89,13 @@ def main():
                      ("FIG2_control.png", "ФВ_управляющая_характеристика.png"),
                      ("FIG3_maxwell.png", "Магнитная_цепь_Maxwell.png"),
                      ("FIG7_hfss_model.png", "Модель_HFSS.png"),
-                     ("FIG10_scan.png", "Сканирование_луча.png")):
+                     ("FIG10_scan.png", "Сканирование_луча.png"),
+                     ("FIG11_pulse.png", "Импульсное_управление_фаза_от_тока.png")):
         if os.path.exists(os.path.join(RES, src)):
             cp(os.path.join(RES, src), ch, new)
     for src, new in (("cell/cell.txt", "Таблица_элемент_в_решётке.txt"), ("control.txt", "Таблица_ФВ.txt"),
                      ("element/element.txt", "Таблица_одиночный_элемент.txt"),
-                     ("cell/scan.txt", "Таблица_сканирование.txt"), ("cell/tolerances.txt", "Таблица_допуски.txt")):
+                     ("cell/scan.txt", "Таблица_сканирование.txt"), ("pulse/pulse_phase.txt", "Таблица_импульс_фаза.txt"), ("cell/tolerances.txt", "Таблица_допуски.txt")):
         if os.path.exists(os.path.join(RES, src)):
             cp(os.path.join(RES, src), ch, new)
     S = json.load(open(os.path.join(RES, "cell", "cell_summary.json")))
