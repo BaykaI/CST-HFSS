@@ -26,3 +26,5 @@ noticed after 4,5 h that it would take 10 h.
 - After each event, answer in 1–2 sentences in Russian: progress, pace, ETA; flag at once if the pace is worse than the trial.
 
 Related: [[hfss-ferrite-pitfalls]], [[antenna-cst-user-rules]].
+
+03.11.2026: интервал 30 мин вместо 5 («отчеты не раз в 5 а раз в 30 давай»), затем в тот же день 15 мин («Отчеты 15 минут»). Окончание и ошибки — сообщать сразу.

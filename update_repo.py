@@ -121,6 +121,9 @@ for pr in PROJECTS:
 copy_new(WORK / "patch24" / "thick_fr4", ["*.py"], SKILL / "scripts" / "patch24")
 copy_new(WORK / "gh_ant" / "ants", ["*.py"], SKILL / "scripts" / "gh_ant" / "ants")
 copy_new(WORK / "gnss_helix" / "pkg", ["*.py"], SKILL / "scripts" / "gnss_helix" / "pkg")
+copy_new(WORK / "stacked15" / "ms", ["*.py"], SKILL / "scripts" / "stacked15" / "ms")
+copy_new(WORK / "stacked15" / "pkg_gen", ["*.py"], SKILL / "scripts" / "stacked15" / "pkg_gen")
+copy_new(WORK / "stacked15", ["*.py"], SKILL / "scripts" / "stacked15")
 # 3) библиотека — сначала перемещения/удаления из library_moves.json (общие для всех устройств), затем в обе стороны
 dst = REPO / "Антенны в продакшн"
 apply_moves(dst)

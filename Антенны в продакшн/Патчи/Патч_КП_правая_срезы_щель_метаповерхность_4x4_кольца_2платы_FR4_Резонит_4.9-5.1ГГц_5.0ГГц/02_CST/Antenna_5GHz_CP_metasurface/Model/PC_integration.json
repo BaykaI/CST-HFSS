@@ -1,0 +1,89 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "GND",
+         "type": "float",
+         "value": 60.0
+      },
+      {
+         "name": "Hs",
+         "type": "float",
+         "value": 1.5
+      },
+      {
+         "name": "t",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "Lp",
+         "type": "float",
+         "value": 12.48
+      },
+      {
+         "name": "c",
+         "type": "float",
+         "value": 4.624
+      },
+      {
+         "name": "ls",
+         "type": "float",
+         "value": 2.926
+      },
+      {
+         "name": "ws_",
+         "type": "float",
+         "value": 0.969
+      },
+      {
+         "name": "wF",
+         "type": "float",
+         "value": 2.632
+      },
+      {
+         "name": "wl",
+         "type": "float",
+         "value": 2.219
+      },
+      {
+         "name": "p",
+         "type": "float",
+         "value": 7.847
+      },
+      {
+         "name": "g",
+         "type": "float",
+         "value": 1.238
+      },
+      {
+         "name": "s",
+         "type": "float",
+         "value": 1.58
+      },
+      {
+         "name": "R_Coax",
+         "type": "float",
+         "value": 2.05
+      },
+      {
+         "name": "R_Pin",
+         "type": "float",
+         "value": 0.65
+      },
+      {
+         "name": "R_Sh",
+         "type": "float",
+         "value": 2.5
+      },
+      {
+         "name": "Lc",
+         "type": "float",
+         "value": -5.0
+      }
+   ],
+   "outputVariables": []
+}

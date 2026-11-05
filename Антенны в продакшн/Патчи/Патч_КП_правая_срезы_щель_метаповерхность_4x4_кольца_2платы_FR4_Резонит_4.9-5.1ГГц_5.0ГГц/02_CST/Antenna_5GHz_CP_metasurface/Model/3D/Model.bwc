@@ -1,0 +1,26 @@
+3500 0 1 0           
+20 CST MICROWAVE STUDIO 12 ACIS 35.0 NT 24 Thu Nov  5 21:21:29 2026 
+1 9.9999999999999995e-07 1e-10 
+T @77 9_5TCP_PAVFTQ8PE98963VQQH4UU_C5CHAJVS2Q2UC84Q47X2C7CGJNXT8NKQ4QA3BPBGZQVJC54P 
+face $1 -1 -1 $-1 $-1 $2 $-1 $-1 $3 forward single F F #
+name_attrib-gen-attrib $-1 -1 $4 $-1 $0 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 nant:ptfe #
+loop $-1 -1 -1 $-1 $5 $6 $0 F unknown #
+plane-surface $-1 -1 -1 $-1 1.3499999999999999 -7.1429999999999998 -5 0 0 -1 -1 -0 -0 forward_v I I I I #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $7 $1 $0 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @17 backwd_pickNumber 1 #
+loop $-1 -1 -1 $-1 $-1 $8 $0 F unknown #
+coedge $-1 -1 -1 $-1 $6 $6 $-1 $9 reversed $2 $-1 #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $10 $4 $0 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @18 backwd_blockNumber 12 #
+coedge $-1 -1 -1 $-1 $8 $8 $-1 $11 forward $5 $-1 #
+edge $12 -1 -1 $-1 $13 0 $13 6.2831853071795862 $6 $14 forward @7 unknown F #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $15 $7 $0 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @9 backwd_id 1 #
+edge $16 -1 -1 $-1 $17 0 $17 6.2831853071795862 $8 $18 forward @7 unknown F #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $9 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $9 $19 #
+ellipse-curve $-1 -1 -1 $-1 1.0542682702254784e-60 -7.1429999999999998 -5 2.0891136966251378e-60 0 1 2.0499999999999998 0 3.7203146546333364e-16 1 I I #
+integer_attrib-name_attrib-gen-attrib $-1 -1 $-1 $10 $0 2 0 0 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 fif 0 #
+name_attrib-gen-attrib $-1 -1 $-1 $-1 $11 2 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 @3 eif #
+vertex $-1 -1 -1 $-1 $11 $20 #
+ellipse-curve $-1 -1 -1 $-1 1.0542682702254784e-60 -7.1429999999999998 -5 2.0891136966251378e-60 0 1 0.65000000000000002 0 1.1796119636642288e-16 1 I I #
+point $-1 -1 -1 $-1 2.0499999999999998 -7.1429999999999998 -5 #
+point $-1 -1 -1 $-1 0.65000000000000002 -7.1429999999999998 -5 #
+End-of-ACIS-data 
