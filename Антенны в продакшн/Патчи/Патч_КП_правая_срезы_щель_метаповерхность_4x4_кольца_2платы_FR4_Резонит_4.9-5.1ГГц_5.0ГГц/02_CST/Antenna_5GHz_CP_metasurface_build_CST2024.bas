@@ -2,7 +2,7 @@
 ' Usage (CST Studio Suite 2024 or newer): File -> New project (empty, MW & RF & Optical) ->
 '   Home -> Macros -> Run VBA Macro (or open this file in the VBA editor and press Run).
 ' Builds the full parametric model in the History List: 16 parameters, 17 history steps
-'   (materials, boards, patch with U-slots, feed line, pin, port, monitors, mesh, solver settings).
+'   (materials, two boards, patch with slot and feed tab, ring metasurface, coax, port, monitors, mesh, solver).
 ' Then start the solver: Simulation -> Start (Time Domain). Units: mm, GHz.
 ' History steps marked hidden in the source project (not executed by CST) are skipped.
 Sub Main()

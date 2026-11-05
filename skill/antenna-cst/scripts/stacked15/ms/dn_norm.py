@@ -47,5 +47,5 @@ for i, k in enumerate(FR):
               title="%s ГГц, φ = %d° (θ<0 — φ = %d°)" % (("%.1f" % float(k)).replace(".", ","), p0, p0 + 180))
         x.legend(fontsize=8, loc="lower center")
 fig.suptitle(title)
-plt.tight_layout()
+plt.tight_layout(rect=[0, 0, 1, 0.975])
 plt.savefig(out, dpi=110)
