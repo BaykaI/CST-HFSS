@@ -113,6 +113,10 @@ def main():
         cp(fn, iu)
     if os.path.exists(os.path.join(RES, "FIG13_pulse_LiZn_Lf26.png")):
         cp(os.path.join(RES, "FIG13_pulse_LiZn_Lf26.png"), iu, "Фаза_от_импульса_дискреты.png")
+    for fn in glob.glob(os.path.join(RES, "pulse_time", "*")):
+        cp(fn, os.path.join(iu, "По_длительности"))
+    if os.path.exists(os.path.join(RES, "FIG14_pulse_time.png")):
+        cp(os.path.join(RES, "FIG14_pulse_time.png"), os.path.join(iu, "По_длительности"), "Фаза_от_длительности.png")
     old = os.path.join(iu, "Lf25_Li")
     for fn in glob.glob(os.path.join(RES, "pulse_stair", "*.csv")) + [os.path.join(RES, "pulse_stair", "discrete.txt")]:
         cp(fn, old)
