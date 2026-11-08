@@ -1,0 +1,24 @@
+13:41:27 старт A2 n2A2: {'sc': 1.0, 'Ly': 33.5309, 'Wx': 11.5971, 'Wy': 20.3251, 'rr': 5.1359, 'wf': 3.9703, 'kap': -3.1684}
+13:43:56 #1 c=6.565 КСВН макс 1.49 ср 1.48 КЭ макс 3.5 дБ RHCP 1.00 мин [(1.3462, 1.068), (1.7635, 1.469)] (115 с) sc=1.00 Ly=33.53 Wx=11.60 Wy=20.33 rr=5.14 wf=3.97 kap=-3.17
+13:46:30 #2 c=5.993 КСВН макс 1.55 ср 1.55 КЭ макс 2.1 дБ RHCP 1.00 мин [(1.2793, 1.051), (1.6497, 1.542)] (119 с) sc=1.06 Ly=35.54 Wx=12.29 Wy=21.54 rr=5.44 wf=3.97 kap=-3.17
+13:50:00 #3 c=7.114 КСВН макс 1.64 ср 1.64 КЭ макс 3.2 дБ RHCP 1.00 мин [(1.2747, 1.241), (1.666, 1.636)] (178 с) sc=1.00 Ly=37.55 Wx=11.60 Wy=20.33 rr=5.14 wf=3.97 kap=-3.17
+14:01:44 #4 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on convergence error
+
+Reported error messages:
+ERROR: The calculation seems to be unstable! Consider reducing the value for the stability factor in the solver specials options.
+ERROR: Time Domain Solver (HEX): Terminated on convergence
+14:03:29 #4 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.
+14:04:57 #5 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.

@@ -1,0 +1,28 @@
+10:18:22 старт: настройка А2 в решётке, {'sc': 1.0, 'Ly': 29.8424, 'Wx': 10.3214, 'Wy': 18.0892, 'wf': 3.9703, 'kap': -3.1684}
+10:22:54 #1 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on convergence error
+
+Reported error messages:
+ERROR: The calculation seems to be unstable! Consider reducing the value for the stability factor in the solver specials options.
+ERROR: Time Domain Solver (HEX): Terminated on convergence
+10:24:26 #1 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 39 warnings occurred.
+10:25:53 #2 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 33 warnings occurred.
+10:27:25 #2 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 33 warnings occurred.

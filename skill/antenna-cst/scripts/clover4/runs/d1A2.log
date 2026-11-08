@@ -1,0 +1,17 @@
+15:10:25 старт A2 d1A2: {'sc': 1.0, 'Ly': 35.5428, 'Wx': 12.2929, 'Wy': 21.5446, 'rr': 6.0974, 'wf': 3.9703, 'kap': -3.1684}
+15:11:25 #1 c=8.146 КСВН макс 1.81 ср 1.76 КЭ макс 1.8 дБ RHCP 1.00 мин [(1.354, 1.127)] (50 с) sc=1.00 Ly=35.54 Wx=12.29 Wy=21.54 rr=6.10 wf=3.97 kap=-3.17
+15:11:46 #2 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: The mesh representation of discrete edge port 1 is a single point.
+(Probably you need to create a finer mesh so that the port is properly resolved.)
+ERROR: The mesh representation of di
+15:13:01 #2 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: The mesh representation of discrete edge port 1 is a single point.
+(Probably you need to create a finer mesh so that the port is properly resolved.)
+ERROR: The mesh representation of di
+15:15:48 #3 c=9.662 КСВН макс 1.95 ср 1.87 КЭ макс 1.6 дБ RHCP 1.00 мин [(1.3358, 1.063)] (82 с) sc=1.00 Ly=39.81 Wx=12.29 Wy=21.54 rr=6.10 wf=3.97 kap=-3.17

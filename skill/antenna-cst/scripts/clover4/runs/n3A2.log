@@ -1,0 +1,14 @@
+14:08:12 старт A2 n3A2: {'sc': 1.0, 'Ly': 35.5428, 'Wx': 12.2929, 'Wy': 21.5446, 'rr': 5.4441, 'wf': 3.9703, 'kap': -3.1684}
+14:12:08 #1 c=5.993 КСВН макс 1.55 ср 1.55 КЭ макс 2.1 дБ RHCP 1.00 мин [(1.2793, 1.051), (1.6497, 1.542)] (212 с) sc=1.00 Ly=35.54 Wx=12.29 Wy=21.54 rr=5.44 wf=3.97 kap=-3.17
+14:28:06 #2 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on convergence error
+
+Reported error messages:
+ERROR: The calculation seems to be unstable! Consider reducing the value for the stability factor in the solver specials options.
+ERROR: Time Domain Solver (HEX): Terminated on convergence
+14:47:17 #2 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated on convergence error
+
+Reported error messages:
+ERROR: The calculation seems to be unstable! Consider reducing the value for the stability factor in the solver specials options.
+ERROR: Time Domain Solver (HEX): Terminated on convergence

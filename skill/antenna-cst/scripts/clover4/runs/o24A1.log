@@ -1,0 +1,93 @@
+10:17:02 старт A1 o24A1: {'sc': 1.0, 'Ly': 48.3986, 'Wx': 14.997, 'Wy': 21.366, 'rr': 6.561, 'wf': 4.354, 'kap': 7.4161}
+10:18:12 #1 c=13.054 КСВН макс 1.62 ср 1.58 КЭ макс 5.5 дБ RHCP 1.00 мин [(1.096, 1.456), (1.2899, 1.52)] (67 с) sc=1.00 Ly=48.40 Wx=15.00 Wy=21.37 rr=6.56 wf=4.35 kap=7.42
+10:19:41 #2 c=17.751 КСВН макс 2.03 ср 1.78 КЭ макс 6.5 дБ RHCP 1.00 мин [(1.0036, 1.734), (1.2206, 1.69)] (85 с) sc=1.06 Ly=51.30 Wx=15.90 Wy=22.65 rr=6.95 wf=4.35 kap=7.42
+10:21:38 #3 c=11.890 КСВН макс 1.89 ср 1.82 КЭ макс 5.0 дБ RHCP 1.00 мин [(1.1051, 1.883), (1.2472, 1.775)] (113 с) sc=1.00 Ly=54.21 Wx=15.00 Wy=21.37 rr=6.56 wf=4.35 kap=7.42
+10:22:04 #4 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: PA: Error in distance model.
+ERROR: Error in calculating solver matrix
+ERROR: Adaptive port meshing failed.
+ERROR: 3 errors and 4 warnings occurred.
+10:22:43 #4 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: PA: Error in distance model.
+ERROR: Error in calculating solver matrix
+ERROR: Adaptive port meshing failed.
+ERROR: 3 errors and 4 warnings occurred.
+10:23:16 #5 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.
+10:23:49 #5 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.
+10:24:18 #6 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.
+10:24:45 #6 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.
+10:25:10 #7 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: Port mode solver setup failed for port 1.
+ERROR: Adaptive port meshing failed.
+ERROR: 2 errors and 4 warnings occurred.
+10:25:34 #7 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: Port mode solver setup failed for port 1.
+ERROR: Adaptive port meshing failed.
+ERROR: 2 errors and 4 warnings occurred.
+10:25:54 #8 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: PA: Error in distance model.
+ERROR: Error in calculating solver matrix
+ERROR: Adaptive port meshing failed.
+ERROR: 3 errors and 4 warnings occurred.
+10:26:19 #8 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: PA: Error in distance model.
+ERROR: Error in calculating solver matrix
+ERROR: Adaptive port meshing failed.
+ERROR: 3 errors and 4 warnings occurred.
+10:26:27 итерация: лучший 11.8895, худший 1000.0000, вычислений 8
+10:26:59 #9 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.
+10:27:31 #9 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.

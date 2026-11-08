@@ -113,6 +113,11 @@ CST. Связанное: [[antenna-dualband-design]], [[waveguide-magic-tee]].
 
 
 **CST 2024 на втором ПК (C:\Users\koste\HFSS, 09–10.2026):**
+- **Сетка (08.11.2026, клевер Clover4):** `With Mesh .LinesPerWavelength` CST 2024 для hex-сетки ИГНОРИРУЕТ — при lpw 20/40/70
+  число ячеек одинаковое (~15 шагов/λ по умолчанию). Плотность — только `With MeshSettings .SetMeshType "Hex"
+  .Set "StepsPerWaveNear","N" .Set "StepsPerWaveFar","N"`. Печатный клевер 1,2 ГГц (узел питания ~1 мм): КСВН 15→1,50, 30→1,53,
+  42→2,30, 55→2,09 (X −20 Ом). Ошибку выдал широкополосный расчёт решётки 0,9–5,9 ГГц (на низких частотах сетка мелкая сама).
+  ДО оптимизации — проверка сходимости 15/30/45 шагов (число ячеек в Result/Model.log + КСВН); PML и Z0 порта причиной не были.
 - API `python_cst_libraries` CST 2024 работает только с Python 3.9 (`...\Microsoft Visual Studio\Shared\Python39_64\python.exe`);
   с 3.11/3.12 — «__class__ assignment: object layout differs». numpy там нет — обработка отдельным Python 3.12.
 - `_execute_vba_code` не возвращает значение: писать в файл внутри `Sub Main` и читать (cstlib.vba_eval).

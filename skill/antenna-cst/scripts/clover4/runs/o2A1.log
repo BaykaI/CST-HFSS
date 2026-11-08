@@ -1,0 +1,14 @@
+20:22:24 старт A1 o2A1: {'Lx': 33.5, 'Ly': 33.5, 'Wx': 16.7, 'Wy': 16.7, 'rr': 8.0, 'wr': 1.5, 'hr': 55.0, 'kap': 0.0}
+20:27:38 #1 c=28.941 КСВН макс 3.37 ср 2.47 КЭ макс 13.0 дБ RHCP 1.00 мин [(1.1646, 1.735)] (304 с) Lx=33.50 Ly=33.50 Wx=16.70 Wy=16.70 rr=8.00 wr=1.50 hr=55.00 kap=0.00
+20:35:14 #2 c=30.158 КСВН макс 3.66 ср 3.45 КЭ макс 7.9 дБ RHCP 1.00 мин [] (441 с) Lx=37.52 Ly=33.50 Wx=16.70 Wy=16.70 rr=8.00 wr=1.50 hr=55.00 kap=0.00
+20:43:15 #3 c=38.567 КСВН макс 3.99 ср 2.85 КЭ макс 13.7 дБ RHCP 1.00 мин [(1.1303, 1.331)] (473 с) Lx=33.50 Ly=37.52 Wx=16.70 Wy=16.70 rr=8.00 wr=1.50 hr=55.00 kap=0.00
+20:50:31 #4 c=29.406 КСВН макс 3.46 ср 2.61 КЭ макс 12.2 дБ RHCP 1.00 мин [(1.1562, 1.765)] (422 с) Lx=33.50 Ly=33.50 Wx=18.70 Wy=16.70 rr=8.00 wr=1.50 hr=55.00 kap=0.00
+20:57:43 #5 c=28.719 КСВН макс 3.33 ср 2.40 КЭ макс 13.3 дБ RHCP 1.00 мин [(1.1611, 1.603)] (422 с) Lx=33.50 Ly=33.50 Wx=16.70 Wy=18.70 rr=8.00 wr=1.50 hr=55.00 kap=0.00
+21:03:59 #6 c=38.757 КСВН макс 4.12 ср 2.94 КЭ макс 13.6 дБ RHCP 1.00 мин [(1.1408, 1.616)] (365 с) Lx=33.50 Ly=33.50 Wx=16.70 Wy=16.70 rr=8.96 wr=1.50 hr=55.00 kap=0.00
+21:13:15 #7 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on convergence error
+
+Reported error messages:
+ERROR: The calculation seems to be unstable! Consider reducing the value for the stability factor in the solver specials options.
+ERROR: Time Domain Solver (HEX): Terminated on convergence error
+ERROR: 2 errors and 14 warnings occurred.

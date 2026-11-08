@@ -1,0 +1,15 @@
+08:40:00 старт A1 o21A1: {'sc': 1.0, 'Ly': 43.213, 'Wx': 14.997, 'Wy': 21.366, 'rr': 6.561, 'wf': 4.354, 'kap': 7.4161}
+08:43:26 #1 c=18.086 КСВН макс 1.68 ср 1.61 КЭ макс 6.0 дБ RHCP 1.00 мин [(1.0778, 1.328), (1.3235, 1.431)] (183 с) sc=1.00 Ly=43.21 Wx=15.00 Wy=21.37 rr=6.56 wf=4.35 kap=7.42
+08:46:41 #2 c=17.074 КСВН макс 1.74 ср 1.55 КЭ макс 6.4 дБ RHCP 1.00 мин [(1.0288, 1.321), (1.2696, 1.435)] (183 с) sc=1.06 Ly=45.81 Wx=15.90 Wy=22.65 rr=6.95 wf=4.35 kap=7.42
+08:47:00 #3 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: PA: Error in distance model.
+ERROR: Error in calculating solver matrix
+ERROR: Adaptive port meshing failed.
+ERROR: 3 errors and 4 warnings occurred.
+08:49:32 #4 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+08:52:29 #5 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error

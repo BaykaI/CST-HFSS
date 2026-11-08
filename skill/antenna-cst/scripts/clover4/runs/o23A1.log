@@ -1,0 +1,61 @@
+09:36:04 старт A1 o23A1: {'sc': 1.0, 'Ly': 43.213, 'Wx': 14.997, 'Wy': 21.366, 'rr': 6.561, 'wf': 4.354, 'kap': 7.4161}
+09:38:56 #1 c=19.255 КСВН макс 1.79 ср 1.68 КЭ макс 6.0 дБ RHCP 1.00 мин [(1.1135, 1.059), (1.3613, 1.562)] (159 с) sc=1.00 Ly=43.21 Wx=15.00 Wy=21.37 rr=6.56 wf=4.35 kap=7.42
+09:42:15 #2 c=17.371 КСВН макс 1.75 ср 1.56 КЭ макс 6.4 дБ RHCP 1.00 мин [(1.0274, 1.313), (1.2689, 1.441)] (187 с) sc=1.06 Ly=45.81 Wx=15.90 Wy=22.65 rr=6.95 wf=4.35 kap=7.42
+09:49:43 #3 c=13.102 КСВН макс 1.62 ср 1.58 КЭ макс 5.5 дБ RHCP 1.00 мин [(1.096, 1.455), (1.2899, 1.52)] (171 с) sc=1.00 Ly=48.40 Wx=15.00 Wy=21.37 rr=6.56 wf=4.35 kap=7.42
+09:53:11 #4 c=19.413 КСВН макс 1.70 ср 1.61 КЭ макс 6.2 дБ RHCP 1.00 мин [(1.0708, 1.305), (1.3312, 1.403)] (198 с) sc=1.00 Ly=43.21 Wx=16.80 Wy=21.37 rr=6.56 wf=4.35 kap=7.42
+09:56:19 #5 c=18.161 КСВН макс 1.62 ср 1.55 КЭ макс 6.3 дБ RHCP 1.00 мин [(1.11, 1.175), (1.3501, 1.449)] (180 с) sc=1.00 Ly=43.21 Wx=15.00 Wy=23.93 rr=6.56 wf=4.35 kap=7.42
+09:59:22 #6 c=17.417 КСВН макс 1.82 ср 1.76 КЭ макс 5.9 дБ RHCP 1.00 мин [(1.0687, 1.324), (1.2822, 1.707)] (177 с) sc=1.00 Ly=43.21 Wx=15.00 Wy=21.37 rr=7.35 wf=4.35 kap=7.42
+09:59:59 #7 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: Port mode solver setup failed for port 1.
+ERROR: Adaptive port meshing failed.
+ERROR: 2 errors and 4 warnings occurred.
+10:02:27 #8 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+10:02:27 итерация: лучший 13.1018, худший 1000.0000, вычислений 8
+10:09:58 #9 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: The calculation seems to be unstable! Consider reducing the value for the stability factor in the solver specials options.
+ERROR: Time Domain Solver (HEX): Terminated on convergence error
+ERROR: 2 errors and 13 warnings occurred.
+10:11:07 #10 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+10:11:20 #11 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: PA: Error in distance model.
+ERROR: Error in calculating solver matrix
+ERROR: Adaptive port meshing failed.
+ERROR: 3 errors and 4 warnings occurred.
+10:13:51 #12 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: The calculation seems to be unstable! Consider reducing the value for the stability factor in the solver specials options.
+ERROR: Time Domain Solver (HEX): Terminated on convergence error
+ERROR: 2 errors and 13 warnings occurred.
+10:14:58 #13 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+10:15:09 #14 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: PA: Error in distance model.
+ERROR: Error in calculating solver matrix
+ERROR: Adaptive port meshing failed.
+ERROR: 3 errors and 4 warnings occurred.
+10:15:20 #15 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: PA: Error in distance model.
+ERROR: Error in calculating solver matrix
+ERROR: Adaptive port meshing failed.
+ERROR: 3 errors and 4 warnings occurred.
+10:16:11 #16 ОШИБКА An error occurred while trying to execute run_solver:
+Terminated on unknown error

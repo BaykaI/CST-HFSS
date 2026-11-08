@@ -1,0 +1,28 @@
+13:08:38 старт A1 n1A1: {'sc': 1.0, 'Ly': 46.6082, 'Wx': 15.7489, 'Wy': 22.4373, 'rr': 6.498, 'wf': 3.5, 'kap': 11.5488}
+13:20:47 #1 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on convergence error
+
+Reported error messages:
+ERROR: The calculation seems to be unstable! Consider reducing the value for the stability factor in the solver specials options.
+ERROR: Time Domain Solver (HEX): Terminated on convergence
+13:22:26 #1 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.
+13:25:58 #2 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.
+13:28:58 #2 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 15 warnings occurred.

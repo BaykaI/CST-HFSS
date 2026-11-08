@@ -26,7 +26,7 @@ SKILL = REPO / "skill" / "antenna-cst"
 EXCLUDE = ["Rusov_Russo_Smirnov_Solomonov_Few_Element_Dielectric_Rod_Antenna_Array_ENG (1).docx",   # не грузить (просьба 11.10)
            "Rusov_Russo_Smirnov_Solomonov_Few_Element_Dielectric_Rod_Antenna_Array_RUS.docx",
            "Ферритинг.docx"]
-PROJECTS = ["viv12kv", "calkit", "gostlib", "array_restore", "gost_redo", "rod143", "viv", "fps", "gsm80", "gsm125", "tee", "tee5", "gh_ant", "report_src", "dctest", "antenna_check", "gnss_helix"]
+PROJECTS = ["viv12kv", "calkit", "gostlib", "array_restore", "gost_redo", "rod143", "viv", "fps", "gsm80", "gsm125", "tee", "tee5", "gh_ant", "report_src", "dctest", "antenna_check", "gnss_helix", "clover4"]
 
 
 def git(*a, check=True, **kw):

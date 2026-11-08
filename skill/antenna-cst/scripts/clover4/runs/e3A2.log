@@ -1,0 +1,326 @@
+10:45:27 старт: настройка А2 в решётке, {'sc': 1.0, 'Ly': 29.8424, 'Wx': 10.3214, 'Wy': 18.0892, 'wf': 3.9703, 'kap': -3.1684}
+10:50:07 #1 c=8.799 КСВН макс 1.37 ср 1.35 КЭ макс 4.4 дБ мин [(1.824, 1.087)] (262 с) Ly=29.84 Wx=10.32 Wy=18.09 wf=3.97 kap=-3.17
+10:58:13 #2 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on convergence error
+
+Reported error messages:
+ERROR: The calculation seems to be unstable! Consider reducing the value for the stability factor in the solver specials options.
+ERROR: Time Domain Solver (HEX): Terminated on convergence
+10:59:22 #2 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 34 warnings occurred.
+11:00:25 #3 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 28 warnings occurred.
+11:01:26 #3 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 28 warnings occurred.
+11:02:28 #4 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:03:31 #4 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:04:35 #5 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:05:40 #5 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:06:43 #6 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:07:54 #6 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:09:01 #7 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:10:15 #7 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:10:28 итерация: лучший 8.7985, худший 1000.0000, вычислений 7
+11:11:17 #8 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: Port mode solver setup failed for port 4.
+ERROR: Adaptive port meshing failed.
+ERROR: 2 errors and 23 warnings occurred.
+11:12:17 #8 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: Port mode solver setup failed for port 4.
+ERROR: Adaptive port meshing failed.
+ERROR: 2 errors and 23 warnings occurred.
+11:13:12 #9 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 22 warnings occurred.
+11:14:11 #9 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 22 warnings occurred.
+11:15:12 #10 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: Port mode solver setup failed for port 4.
+ERROR: Adaptive port meshing failed.
+ERROR: 2 errors and 23 warnings occurred.
+11:16:13 #10 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: Port mode solver setup failed for port 4.
+ERROR: Adaptive port meshing failed.
+ERROR: 2 errors and 23 warnings occurred.
+11:17:19 #11 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: Port mode solver setup failed for port 4.
+ERROR: Adaptive port meshing failed.
+ERROR: 2 errors and 23 warnings occurred.
+11:18:16 #11 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: Port mode solver setup failed for port 4.
+ERROR: Adaptive port meshing failed.
+ERROR: 2 errors and 23 warnings occurred.
+11:19:21 #12 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:20:23 #12 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:21:37 #13 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 22 warnings occurred.
+11:22:30 #13 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 22 warnings occurred.
+11:23:31 #14 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:24:33 #14 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:25:38 #15 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:26:42 #15 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:26:56 итерация: лучший 8.7985, худший 1000.0000, вычислений 15
+11:28:01 #16 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 34 warnings occurred.
+11:29:14 #16 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 34 warnings occurred.
+11:30:10 #17 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 22 warnings occurred.
+11:31:18 #17 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 22 warnings occurred.
+11:32:29 #18 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 34 warnings occurred.
+11:33:41 #18 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 34 warnings occurred.
+11:34:49 #19 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:35:56 #19 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:37:07 #20 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:38:24 #20 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:39:31 #21 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:40:34 #21 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:41:38 #22 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:42:40 #22 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:43:44 #23 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:44:53 #23 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 29 warnings occurred.
+11:45:06 итерация: лучший 8.7985, худший 1000.0000, вычислений 23
+11:46:08 #24 ОШИБКА (попытка 1) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 34 warnings occurred.
+11:47:31 #24 ОШИБКА (попытка 2) An error occurred while trying to execute run_solver:
+Terminated abnormally
+
+Reported error messages:
+ERROR: Error in calculating solver matrix
+ERROR: Parallelization Control: Terminated abnormally
+ERROR: 2 errors and 34 warnings occurred.
