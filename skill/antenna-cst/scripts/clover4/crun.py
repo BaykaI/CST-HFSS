@@ -29,6 +29,8 @@ def open_prj(path, de=None):
 
 
 def set_params(prj, P):
+    if "Lx" in P:
+        fix_dcab(P)
     m = prj.model3d
     body = "\n".join(f'StoreParameter "{k}", "{float(v):.6f}"' for k, v in P.items())
     m._execute_vba_code("Sub Main\n" + body + "\nRebuildOnParametricChange False, True\nEnd Sub", timeout=None)

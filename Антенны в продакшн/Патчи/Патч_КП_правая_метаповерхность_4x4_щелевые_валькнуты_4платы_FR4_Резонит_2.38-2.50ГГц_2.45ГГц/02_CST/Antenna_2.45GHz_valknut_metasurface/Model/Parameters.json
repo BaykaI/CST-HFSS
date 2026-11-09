@@ -1,0 +1,205 @@
+{
+    "parameters": [
+        {
+            "expr": "100.0",
+            "name": "GND",
+            "value": "100.0"
+        },
+        {
+            "expr": "3.0",
+            "name": "h1",
+            "value": "3.0"
+        },
+        {
+            "expr": "3.0",
+            "name": "h2",
+            "value": "3.0"
+        },
+        {
+            "expr": "4.5",
+            "name": "eps",
+            "value": "4.5"
+        },
+        {
+            "expr": "0.022",
+            "name": "tand",
+            "value": "0.022"
+        },
+        {
+            "expr": "0.035",
+            "name": "tcu",
+            "value": "0.035"
+        },
+        {
+            "expr": "0.035",
+            "name": "tgnd",
+            "value": "0.035"
+        },
+        {
+            "expr": "17.96",
+            "name": "p",
+            "value": "17.96"
+        },
+        {
+            "expr": "4.0",
+            "name": "N",
+            "value": "4.0"
+        },
+        {
+            "expr": "0.27884615384615385",
+            "name": "cs",
+            "value": "0.27884615384615385"
+        },
+        {
+            "expr": "-2.0",
+            "name": "cx0",
+            "value": "-2.0"
+        },
+        {
+            "expr": "5.77",
+            "name": "cy0",
+            "value": "5.77"
+        },
+        {
+            "expr": "22.98",
+            "name": "Lp",
+            "value": "22.98"
+        },
+        {
+            "expr": "-6.98621499812309",
+            "name": "yf",
+            "value": "-6.98621499812309"
+        },
+        {
+            "expr": "0.828",
+            "name": "fs",
+            "value": "0.828"
+        },
+        {
+            "expr": "1.4",
+            "name": "msx",
+            "value": "1.4"
+        },
+        {
+            "expr": "1.4",
+            "name": "msy",
+            "value": "1.4"
+        },
+        {
+            "expr": "0.0",
+            "name": "mirror",
+            "value": "0.0"
+        },
+        {
+            "expr": "0.635",
+            "name": "ri",
+            "value": "0.635"
+        },
+        {
+            "expr": "2.05",
+            "name": "ro",
+            "value": "2.05"
+        },
+        {
+            "expr": "0.5",
+            "name": "tsh",
+            "value": "0.5"
+        },
+        {
+            "expr": "12.0",
+            "name": "Lcx",
+            "value": "12.0"
+        },
+        {
+            "expr": "0.635",
+            "name": "rp",
+            "value": "0.635"
+        },
+        {
+            "expr": "1.8",
+            "name": "fmin",
+            "value": "1.8"
+        },
+        {
+            "expr": "3.2",
+            "name": "fmax",
+            "value": "3.2"
+        },
+        {
+            "expr": "15.77",
+            "name": "Wp",
+            "value": "15.77"
+        },
+        {
+            "expr": "-45.0",
+            "name": "pa",
+            "value": "-45.0"
+        },
+        {
+            "expr": "1.025",
+            "name": "fsy",
+            "value": "1.025"
+        },
+        {
+            "expr": "-6.98621499812309",
+            "name": "xf",
+            "value": "-6.98621499812309"
+        },
+        {
+            "expr": "0.0",
+            "name": "hd",
+            "value": "0.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "rd",
+            "value": "0.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "ag",
+            "value": "0.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "ag1",
+            "value": "0.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "ag2",
+            "value": "0.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "ag3",
+            "value": "0.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "rr",
+            "value": "0.0"
+        },
+        {
+            "expr": "3.0",
+            "name": "zp",
+            "value": "3.0"
+        },
+        {
+            "expr": "6.0",
+            "name": "z2",
+            "value": "6.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "cc",
+            "value": "0.0"
+        },
+        {
+            "expr": "17.96",
+            "name": "py",
+            "value": "17.96"
+        }
+    ],
+    "version": 1
+}

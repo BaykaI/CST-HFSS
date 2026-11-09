@@ -1,0 +1,19 @@
+А4: старт решателя 07:21:55
+You are working in interactive mode.
+А4: КСВН в решётке макс 1.17, развязки (худшие в полосе) А1 -40.3 дБ, А2 -30.7 дБ, А3 -33.2 дБ (195 с)
+А3: старт решателя 07:25:44
+You are working in interactive mode.
+А3: КСВН в решётке макс 1.09, развязки (худшие в полосе) А1 -22.9 дБ, А2 -31.4 дБ, А4 -34.3 дБ (105 с)
+А2: старт решателя 07:28:02
+You are working in interactive mode.
+А2: КСВН в решётке макс 1.08, развязки (худшие в полосе) А1 -21.4 дБ, А3 -26.8 дБ, А4 -33.6 дБ (52 с)
+А1: старт решателя 07:29:27
+Traceback (most recent call last):
+  File "C:\WORK\clover4\array_emb_run.py", line 63, in <module>
+    prj.model3d.run_solver()
+RuntimeError: An error occurred while trying to execute run_solver:
+Terminated on unknown error
+
+Reported error messages:
+ERROR: Port mode solver setup failed for port 1.
+ERROR: 1 error and 7 warnings occurred.

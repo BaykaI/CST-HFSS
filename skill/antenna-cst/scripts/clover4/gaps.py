@@ -48,7 +48,7 @@ def pdist(A, B):
 
 
 def layers(P):
-    r = P["rot"]
+    r = P["rot"] - P.get("brot", 0.0)   # в осях платы
     top = {"лепесток X": leaf(P, P["Lx"], P["Wx"], r), "лепесток Y": leaf(P, P["Ly"], P["Wy"], r + 90),
            "кольцо": arc(P, 90, 363, r), "полоска": feed(P, r, 0), "площадка жилы": circle(P["rtop"])}
     pad_b = np.r_[circle(P["rpad"]), circle(P["rd"])[::-1]]  # кольцевая площадка оплётки (контур — внешний, отверстие отдельно)

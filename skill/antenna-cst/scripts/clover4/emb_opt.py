@@ -27,6 +27,11 @@ def log(s):
 
 if files:
     array4.FILES.update(files)
+if "msw" in opts:
+    array4.MSW[k] = float(opts["msw"])
+if opts.get("gpu", "0") == "1":
+    os.environ["CST_HWACC_ALLOW_UNVERIFIED_HARDWARE"] = "1"
+    array4.GPU[0] = True
 Ps, zb = array4.load_params()
 P = dict(Ps[k])
 if os.path.exists(path):
@@ -39,6 +44,7 @@ S_KK = f"1D Results\\S-Parameters\\S{k},{k}"
 
 
 def suff(Q):
+    fix_dcab(Q)
     return {f"{a}_{k}": b for a, b in Q.items() if a not in array4.SHARED}
 
 
@@ -120,3 +126,7 @@ log(f"старт: настройка А{k} в решётке, {dict(zip(vars_, x
 nelder_mead(fun, x0, steps, maxev, log)
 log(f"ГОТОВО лучший c={best[0]:.4f}")
 st["prj"].save()
+try:
+    st["prj"].close(); st["de"].close()
+except Exception:
+    pass

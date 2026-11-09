@@ -52,7 +52,7 @@ def extent(P):
     NSl = 28
     mx = 0.0
     for L, W, a0 in ((P["Lx"], P["Wx"], 0), (P["Ly"], P["Wy"], 90), (P["Lx"], P["Wx"], 180), (P["Ly"], P["Wy"], 270)):
-        ang = math.radians(P["rot"] + a0)
+        ang = math.radians(P["rot"] - P.get("brot", 0.0) + a0)   # в осях платы (плата может быть повёрнута на brot)
         for i in range(NSl + 1):
             s = (1 - math.cos(math.pi * i / NSl)) / 2
             e = math.sqrt(max(0.0, 1 - (2 * s - 1) ** 2))
@@ -241,6 +241,10 @@ def main():
     xb, fb = nelder_mead(fun, x0, steps, maxev, log)
     log(f"ГОТОВО лучший c={best[0]:.4f}")
     st["prj"].save()
+    try:   # закрыть своё окно CST
+        st["prj"].close(); st["de"].close()
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":

@@ -1,0 +1,159 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrameReduced",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "GND",
+         "type": "float",
+         "value": 100.0
+      },
+      {
+         "name": "h1",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "h2",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "eps",
+         "type": "float",
+         "value": 4.5
+      },
+      {
+         "name": "tand",
+         "type": "float",
+         "value": 0.022
+      },
+      {
+         "name": "tcu",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "tgnd",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "p",
+         "type": "float",
+         "value": 17.38
+      },
+      {
+         "name": "N",
+         "type": "float",
+         "value": 4.0
+      },
+      {
+         "name": "cs",
+         "type": "float",
+         "value": 0.27884615384615385
+      },
+      {
+         "name": "cx0",
+         "type": "float",
+         "value": -2.0
+      },
+      {
+         "name": "cy0",
+         "type": "float",
+         "value": 5.77
+      },
+      {
+         "name": "Lp",
+         "type": "float",
+         "value": 22.05
+      },
+      {
+         "name": "yf",
+         "type": "float",
+         "value": -9.45
+      },
+      {
+         "name": "fs",
+         "type": "float",
+         "value": 0.94
+      },
+      {
+         "name": "msx",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "msy",
+         "type": "float",
+         "value": 1.5
+      },
+      {
+         "name": "ri",
+         "type": "float",
+         "value": 0.635
+      },
+      {
+         "name": "ro",
+         "type": "float",
+         "value": 2.05
+      },
+      {
+         "name": "tsh",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "Lcx",
+         "type": "float",
+         "value": 12.0
+      },
+      {
+         "name": "rp",
+         "type": "float",
+         "value": 0.635
+      },
+      {
+         "name": "fmin",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "fmax",
+         "type": "float",
+         "value": 3.2
+      },
+      {
+         "name": "Wp",
+         "type": "float",
+         "value": 15.5
+      },
+      {
+         "name": "xf",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "hd",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "rd",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "zp",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "z2",
+         "type": "float",
+         "value": 6.0
+      }
+   ],
+   "outputVariables": []
+}

@@ -9,12 +9,17 @@ from clover import *
 PRJ = os.path.join(ROOT, "clover_array4.cst")
 FILES = {1: "pcb_best_A1.json", 2: "pcb_best_A2.json", 3: "pcb_A3.json", 4: "pcb_A4.json"}
 POS = {1: (-50.0, 50.0), 2: (50.0, -50.0), 3: (50.0, 50.0), 4: (-50.0, -50.0)}   # А1 и А2 по диагонали
+# кабель вдоль лепестка (cab>0): оси расчёта повёрнуты на 45° к плате, антенны на осях, лепесток X- каждой смотрит в свой угол
+POS45 = {1: (-70.7107, 0.0), 2: (70.7107, 0.0), 3: (0.0, 70.7107), 4: (0.0, -70.7107)}
+ROTK = {1: 0.0, 2: 180.0, 3: -90.0, 4: 90.0}
 F0 = {1: 1.225, 2: 1.58, 3: 2.4, 4: 5.1}
-SKIP = {"units", "params", "port", "frequency", "background", "boundary", "probe", "mesh", "solver"}
+SKIP = {"units", "params", "port", "frequency", "background", "boundary", "probe", "mesh", "solver", "mesh settings", "fd solver"}
 TOKENS = ["Lx", "Ly", "Wx", "Wy", "rr", "wr", "w0", "wf", "kap", "rot", "hr", "hw", "Lr", "Lb", "trf", "Lc", "rpin",
           "rd", "ro", "rpad", "rtop", "bal", "db", "wfb", "rbal", "abal", "epsr", "tand", "bx", "by", "trs", "pxr",
-          "top", "bot", "coax", "refl", "board", "FR4", "PTFE"]
+          "top", "bot", "coax", "refl", "board", "FR4", "PTFE", "dcab", "brot", "pg", "lsx"]
 SHARED = {"tsub", "tcu"}
+GPU = [False]   # True: решатель TD на видеокарте (нужен env CST_HWACC_ALLOW_UNVERIFIED_HARDWARE=1)
+MSW = {}   # {k: шагов на волну для модели emb=k; 0: для всей решётки}; пусто — по-старому (~15 шагов)
 RX = re.compile(r"\b(" + "|".join(TOKENS) + r")\b")
 
 
@@ -37,9 +42,11 @@ def load_params():
         P = base_params(k)
         P.update(json.load(open(os.path.join(ROOT, fn))))
         P.pop("sc_", None)
-        out[k] = {a: float(b) for a, b in P.items()}
+        out[k] = fix_dcab({a: float(b) for a, b in P.items()})
         # в решётке каждая ячейка — свой кусок платы и экрана 100x100 с центром на антенне (вместе — 200x200)
         out[k].update(Lb=100.0, Lr=100.0, bx=0.0, by=0.0)
+        if out[k].get("cab", 0) > 0:
+            out[k].update(rot=ROTK[k], brot=45.0)
     if all(P.get("noref", 0) > 0 for P in out.values()):   # без экрана: кабели одной длины, порты на одной плоскости
         zb = max(P["Lc"] for P in out.values())
         for P in out.values():
@@ -67,6 +74,9 @@ def build(de, emb=None, path=PRJ, files=None):
     if files:
         FILES.update(files)
     Ps, zb = load_params()
+    for k, P in Ps.items():   # cab=3 (внутренний волноводный порт) — только у возбуждаемой; соседям — модель cab=2
+        if P.get("cab", 0) == 3 and emb is not None and k != emb:
+            P["cab"] = 2.0
     prj = de.new_mws()
     m = prj.model3d
     n = [0]
@@ -78,7 +88,7 @@ def build(de, emb=None, path=PRJ, files=None):
     h("units", 'With Units\n.Geometry "mm"\n.Frequency "GHz"\n.Time "ns"\nEnd With')
     pars = {"tsub": 1.5, "tcu": 0.035, "tsf_e": 0.7}
     for k, P in Ps.items():
-        pars[f"X_{k}"], pars[f"Y_{k}"] = POS[k]
+        pars[f"X_{k}"], pars[f"Y_{k}"] = (POS45 if P.get("cab", 0) > 0 else POS)[k]
         for a, b in P.items():
             if a not in SHARED:
                 pars[f"{a}_{k}"] = b
@@ -89,9 +99,35 @@ def build(de, emb=None, path=PRJ, files=None):
         for name, vba in ant_blocks(k, P):
             h(name, vba)
         h(f"A{k} wcs off", 'WCS.ActivateWCS "global"')
+        if P.get("cab", 0) == 3:   # настоящий коаксиал 5 мм + внутренний волноводный порт (только возбуждаемая антенна)
+            h(f"A{k} port", RX.sub(lambda mm: mm.group(1) + f"_{k}", port3_vba(k, f"X_{k}", f"Y_{k}", f"A{k}")))
+            continue
         nr = P.get("noref", 0) > 0
         zport = f"-Lc_{k}" if nr else f"-hr_{k}-trf_{k}-trs_{k}-Lc_{k}"
         pr = f"pxr_{k}" if nr else "1.6"
+        if P.get("cab", 0) >= 2:   # сосредоточенный порт: cab=2 — в отверстии площадки, cab=4 — на срезе кабеля
+            q1, q2 = ((f"X_{k}+rpin_{k}", f"Y_{k}", "-tcu"), (f"X_{k}+rd_{k}", f"Y_{k}", "-tcu"))
+            if P.get("cab", 0) >= 4 and (emb is None or emb == k):   # пассивным соседям — порт в отверстии (грубая сетка чужой полосы)
+                q1, q2 = port4_points(f"X_{k}", f"Y_{k}", f"_{k}")
+            h(f"A{k} port", f'''With DiscretePort
+.Reset
+.PortNumber "{k}"
+.Type "SParameter"
+.Label "A{k}"
+.Impedance "50.0"
+.Voltage "1.0"
+.Current "1.0"
+.SetP1 "False", "{q1[0]}", "{q1[1]}", "{q1[2]}"
+.SetP2 "False", "{q2[0]}", "{q2[1]}", "{q2[2]}"
+.InvertDirection "False"
+.LocalCoordinates "False"
+.Monitor "True"
+.Radius "0.0"
+.Wire ""
+.Position "end1"
+.Create
+End With''')
+            continue
         h(f"A{k} port", f'''With Port
 .Reset
 .PortNumber "{k}"
@@ -147,6 +183,10 @@ End With''')
 .MinimumStepNumber "10"
 .Automesh "True"
 End With''')
+    msw = MSW.get(emb if emb else 0, 0)   # шагов на волну через MeshSettings (Mesh.LinesPerWavelength CST не слушает)
+    if msw > 0:
+        h("mesh settings", f'With MeshSettings\n.SetMeshType "Hex"\n.Set "StepsPerWaveNear", "{msw:g}"\n'
+          f'.Set "StepsPerWaveFar", "{msw:g}"\nEnd With')
     h("solver", f'''With Solver
 .Method "Hexahedral"
 .CalculationType "TD-S"
@@ -160,6 +200,8 @@ End With''')
 .StoreTDResultsInCache "False"
 .TimeStepStabilityFactor "tsf_e"
 End With''')
+    if GPU[0]:
+        h("gpu", 'With Solver\n.HardwareAcceleration "True"\n.MaximumNumberOfGPUs "1"\nEnd With')
     prj.save(path, allow_overwrite=True)
     return prj
 
