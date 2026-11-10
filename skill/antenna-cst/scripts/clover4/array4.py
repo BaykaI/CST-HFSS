@@ -16,9 +16,11 @@ F0 = {1: 1.225, 2: 1.58, 3: 2.4, 4: 5.1}
 SKIP = {"units", "params", "port", "frequency", "background", "boundary", "probe", "mesh", "solver", "mesh settings", "fd solver"}
 TOKENS = ["Lx", "Ly", "Wx", "Wy", "rr", "wr", "w0", "wf", "kap", "rot", "hr", "hw", "Lr", "Lb", "trf", "Lc", "rpin",
           "rd", "ro", "rpad", "rtop", "bal", "db", "wfb", "rbal", "abal", "epsr", "tand", "bx", "by", "trs", "pxr",
-          "top", "bot", "coax", "refl", "board", "FR4", "PTFE", "dcab", "brot", "pg", "lsx"]
+          "top", "bot", "coax", "refl", "board", "FR4", "PTFE", "dcab", "brot", "pg", "lsx",
+          "line", "cut", "cs", "cg", "cga", "cwi", "du1", "cw", "rv", "rvp", "rgp", "ra", "rpp", "wt", "dv", "rsp", "rsd", "rsh", "dmax", "tsym", "fl", "fh", "rb", "sl", "sgap", "srad", "st", "frnd", "xt", "msq", "drb", "mleg"]
 SHARED = {"tsub", "tcu"}
 GPU = [False]   # True: решатель TD на видеокарте (нужен env CST_HWACC_ALLOW_UNVERIFIED_HARDWARE=1)
+BOARD_ONLY = set()   # диагностика: ячейки, где строится только FR-4 без меди и порта
 MSW = {}   # {k: шагов на волну для модели emb=k; 0: для всей решётки}; пусто — по-старому (~15 шагов)
 RX = re.compile(r"\b(" + "|".join(TOKENS) + r")\b")
 
@@ -97,15 +99,19 @@ def build(de, emb=None, path=PRJ, files=None):
         h(f"A{k} wcs", f'WCS.ActivateWCS "local"\nWCS.SetNormal "0", "0", "1"\nWCS.SetOrigin "X_{k}", "Y_{k}", "0"\n'
                         f'WCS.SetUVector "1", "0", "0"')
         for name, vba in ant_blocks(k, P):
+            if k in BOARD_ONLY and not name.endswith(("units", "params", "materials", "substrate")):
+                continue
             h(name, vba)
         h(f"A{k} wcs off", 'WCS.ActivateWCS "global"')
+        if k in BOARD_ONLY:   # диагностика: только кусок платы этой ячейки, без меди, разъёма и порта
+            continue
         if P.get("cab", 0) == 3:   # настоящий коаксиал 5 мм + внутренний волноводный порт (только возбуждаемая антенна)
             h(f"A{k} port", RX.sub(lambda mm: mm.group(1) + f"_{k}", port3_vba(k, f"X_{k}", f"Y_{k}", f"A{k}")))
             continue
         nr = P.get("noref", 0) > 0
         zport = f"-Lc_{k}" if nr else f"-hr_{k}-trf_{k}-trs_{k}-Lc_{k}"
         pr = f"pxr_{k}" if nr else "1.6"
-        if P.get("cab", 0) >= 2:   # сосредоточенный порт: cab=2 — в отверстии площадки, cab=4 — на срезе кабеля
+        if P.get("cab", 0) >= 2 and P.get("cab", 0) not in (5, 6):   # сосредоточенный порт: cab=2 — в отверстии площадки, cab=4 — на срезе кабеля
             q1, q2 = ((f"X_{k}+rpin_{k}", f"Y_{k}", "-tcu"), (f"X_{k}+rd_{k}", f"Y_{k}", "-tcu"))
             if P.get("cab", 0) >= 4 and (emb is None or emb == k):   # пассивным соседям — порт в отверстии (грубая сетка чужой полосы)
                 q1, q2 = port4_points(f"X_{k}", f"Y_{k}", f"_{k}")
@@ -128,6 +134,10 @@ def build(de, emb=None, path=PRJ, files=None):
 .Create
 End With''')
             continue
+        px, py = f"X_{k}", f"Y_{k}"
+        if P.get("cab", 0) == 5:   # печатный фидер: порт на конце коаксиала разъёма (точка dcab по лепестку X-)
+            px = f"(X_{k}+dcab_{k}*cos((rot_{k}+180)*pi/180))"
+            py = f"(Y_{k}+dcab_{k}*sin((rot_{k}+180)*pi/180))"
         h(f"A{k} port", f'''With Port
 .Reset
 .PortNumber "{k}"
@@ -141,8 +151,8 @@ End With''')
 .Orientation "zmin"
 .PortOnBound "True"
 .ClipPickedPortToBound "False"
-.Xrange "X_{k}-{pr}", "X_{k}+{pr}"
-.Yrange "Y_{k}-{pr}", "Y_{k}+{pr}"
+.Xrange "{px}-{pr}", "{px}+{pr}"
+.Yrange "{py}-{pr}", "{py}+{pr}"
 .Zrange "{zport}", "{zport}"
 .Shield "PEC"
 .SingleEnded "False"
@@ -186,7 +196,7 @@ End With''')
     msw = MSW.get(emb if emb else 0, 0)   # шагов на волну через MeshSettings (Mesh.LinesPerWavelength CST не слушает)
     if msw > 0:
         h("mesh settings", f'With MeshSettings\n.SetMeshType "Hex"\n.Set "StepsPerWaveNear", "{msw:g}"\n'
-          f'.Set "StepsPerWaveFar", "{msw:g}"\nEnd With')
+          f'.Set "StepsPerWaveFar", "{msw:g}"\n' + clover.mesh_min(Ps[emb if emb else 1]) + 'End With')
     h("solver", f'''With Solver
 .Method "Hexahedral"
 .CalculationType "TD-S"

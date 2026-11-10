@@ -1,0 +1,1234 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "tsub",
+         "type": "float",
+         "value": 1.5
+      },
+      {
+         "name": "tcu",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "tsf_e",
+         "type": "float",
+         "value": 0.7
+      },
+      {
+         "name": "X_1",
+         "type": "float",
+         "value": -70.7107
+      },
+      {
+         "name": "Y_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "Lx_1",
+         "type": "float",
+         "value": 46.4234
+      },
+      {
+         "name": "Wx_1",
+         "type": "float",
+         "value": 21.0361
+      },
+      {
+         "name": "Ly_1",
+         "type": "float",
+         "value": 39.0821
+      },
+      {
+         "name": "Wy_1",
+         "type": "float",
+         "value": 26.1912
+      },
+      {
+         "name": "rr_1",
+         "type": "float",
+         "value": 6.6383
+      },
+      {
+         "name": "wr_1",
+         "type": "float",
+         "value": 0.6876
+      },
+      {
+         "name": "w0_1",
+         "type": "float",
+         "value": 2.001
+      },
+      {
+         "name": "wf_1",
+         "type": "float",
+         "value": 3.1301
+      },
+      {
+         "name": "kap_1",
+         "type": "float",
+         "value": 0.9958
+      },
+      {
+         "name": "rot_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "hw_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "bal_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "db_1",
+         "type": "float",
+         "value": 7.9273
+      },
+      {
+         "name": "wfb_1",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "rbal_1",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "abal_1",
+         "type": "float",
+         "value": 45.0
+      },
+      {
+         "name": "hr_1",
+         "type": "float",
+         "value": 44.0
+      },
+      {
+         "name": "Lb_1",
+         "type": "float",
+         "value": 100.0
+      },
+      {
+         "name": "Lr_1",
+         "type": "float",
+         "value": 100.0
+      },
+      {
+         "name": "trf_1",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "Lc_1",
+         "type": "float",
+         "value": 40.0
+      },
+      {
+         "name": "bx_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "by_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "trs_1",
+         "type": "float",
+         "value": 1.5
+      },
+      {
+         "name": "lpw_1",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "tsf_1",
+         "type": "float",
+         "value": 0.7
+      },
+      {
+         "name": "pxr_1",
+         "type": "float",
+         "value": 1.3
+      },
+      {
+         "name": "ssl_1",
+         "type": "float",
+         "value": -35.0
+      },
+      {
+         "name": "mref_1",
+         "type": "float",
+         "value": 4.0
+      },
+      {
+         "name": "epsr_1",
+         "type": "float",
+         "value": 4.55
+      },
+      {
+         "name": "tand_1",
+         "type": "float",
+         "value": 0.022
+      },
+      {
+         "name": "rpin_1",
+         "type": "float",
+         "value": 0.255
+      },
+      {
+         "name": "rd_1",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "ro_1",
+         "type": "float",
+         "value": 1.1
+      },
+      {
+         "name": "rpad_1",
+         "type": "float",
+         "value": 1.882
+      },
+      {
+         "name": "rtop_1",
+         "type": "float",
+         "value": 5.6
+      },
+      {
+         "name": "dcab_1",
+         "type": "float",
+         "value": 72.5
+      },
+      {
+         "name": "pg_1",
+         "type": "float",
+         "value": 0.6
+      },
+      {
+         "name": "lsx_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "noref_1",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "vpml_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "dport_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "sma_1",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "msw_1",
+         "type": "float",
+         "value": 30.0
+      },
+      {
+         "name": "cab_1",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "brot_1",
+         "type": "float",
+         "value": 45.0
+      },
+      {
+         "name": "sl_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "rsp_1",
+         "type": "float",
+         "value": 0.25
+      },
+      {
+         "name": "rsd_1",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "fl_1",
+         "type": "float",
+         "value": 3.175
+      },
+      {
+         "name": "fh_1",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "rb_1",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "ra_1",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "sgap_1",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "srad_1",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "st_1",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "msr_1",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "xt_1",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "frnd_1",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "X_2",
+         "type": "float",
+         "value": 70.7107
+      },
+      {
+         "name": "Y_2",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "Lx_2",
+         "type": "float",
+         "value": 40.3705
+      },
+      {
+         "name": "Wx_2",
+         "type": "float",
+         "value": 18.4337
+      },
+      {
+         "name": "Ly_2",
+         "type": "float",
+         "value": 37.5035
+      },
+      {
+         "name": "Wy_2",
+         "type": "float",
+         "value": 29.2956
+      },
+      {
+         "name": "rr_2",
+         "type": "float",
+         "value": 6.0724
+      },
+      {
+         "name": "wr_2",
+         "type": "float",
+         "value": 0.7752
+      },
+      {
+         "name": "w0_2",
+         "type": "float",
+         "value": 1.551
+      },
+      {
+         "name": "wf_2",
+         "type": "float",
+         "value": 2.3526
+      },
+      {
+         "name": "kap_2",
+         "type": "float",
+         "value": 18.366
+      },
+      {
+         "name": "rot_2",
+         "type": "float",
+         "value": 180.0
+      },
+      {
+         "name": "hw_2",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "bal_2",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "db_2",
+         "type": "float",
+         "value": 6.1884
+      },
+      {
+         "name": "wfb_2",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "rbal_2",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "abal_2",
+         "type": "float",
+         "value": 45.0
+      },
+      {
+         "name": "hr_2",
+         "type": "float",
+         "value": 44.0
+      },
+      {
+         "name": "Lb_2",
+         "type": "float",
+         "value": 100.0
+      },
+      {
+         "name": "Lr_2",
+         "type": "float",
+         "value": 100.0
+      },
+      {
+         "name": "trf_2",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "Lc_2",
+         "type": "float",
+         "value": 40.0
+      },
+      {
+         "name": "bx_2",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "by_2",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "trs_2",
+         "type": "float",
+         "value": 1.5
+      },
+      {
+         "name": "lpw_2",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "tsf_2",
+         "type": "float",
+         "value": 0.7
+      },
+      {
+         "name": "pxr_2",
+         "type": "float",
+         "value": 1.3
+      },
+      {
+         "name": "ssl_2",
+         "type": "float",
+         "value": -35.0
+      },
+      {
+         "name": "mref_2",
+         "type": "float",
+         "value": 4.0
+      },
+      {
+         "name": "epsr_2",
+         "type": "float",
+         "value": 4.55
+      },
+      {
+         "name": "tand_2",
+         "type": "float",
+         "value": 0.022
+      },
+      {
+         "name": "rpin_2",
+         "type": "float",
+         "value": 0.255
+      },
+      {
+         "name": "rd_2",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "ro_2",
+         "type": "float",
+         "value": 1.1
+      },
+      {
+         "name": "rpad_2",
+         "type": "float",
+         "value": 2.8849
+      },
+      {
+         "name": "rtop_2",
+         "type": "float",
+         "value": 3.2207
+      },
+      {
+         "name": "dcab_2",
+         "type": "float",
+         "value": 72.5
+      },
+      {
+         "name": "pg_2",
+         "type": "float",
+         "value": 0.6
+      },
+      {
+         "name": "lsx_2",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "noref_2",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "vpml_2",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "dport_2",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "sma_2",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "cab_2",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "brot_2",
+         "type": "float",
+         "value": 45.0
+      },
+      {
+         "name": "msw_2",
+         "type": "float",
+         "value": 30.0
+      },
+      {
+         "name": "sl_2",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "rsp_2",
+         "type": "float",
+         "value": 0.25
+      },
+      {
+         "name": "rsd_2",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "fl_2",
+         "type": "float",
+         "value": 3.175
+      },
+      {
+         "name": "fh_2",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "rb_2",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "ra_2",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "sgap_2",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "srad_2",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "st_2",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "msr_2",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "frnd_2",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "xt_2",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "X_3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "Y_3",
+         "type": "float",
+         "value": 70.7107
+      },
+      {
+         "name": "Lx_3",
+         "type": "float",
+         "value": 29.5846
+      },
+      {
+         "name": "Wx_3",
+         "type": "float",
+         "value": 13.3084
+      },
+      {
+         "name": "Ly_3",
+         "type": "float",
+         "value": 22.871
+      },
+      {
+         "name": "Wy_3",
+         "type": "float",
+         "value": 19.4941
+      },
+      {
+         "name": "rr_3",
+         "type": "float",
+         "value": 4.5708
+      },
+      {
+         "name": "wr_3",
+         "type": "float",
+         "value": 0.3557
+      },
+      {
+         "name": "w0_3",
+         "type": "float",
+         "value": 1.0208
+      },
+      {
+         "name": "wf_3",
+         "type": "float",
+         "value": 3.1894
+      },
+      {
+         "name": "kap_3",
+         "type": "float",
+         "value": -12.8606
+      },
+      {
+         "name": "rot_3",
+         "type": "float",
+         "value": -90.0
+      },
+      {
+         "name": "hw_3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "bal_3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "db_3",
+         "type": "float",
+         "value": 4.5131
+      },
+      {
+         "name": "wfb_3",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "rbal_3",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "abal_3",
+         "type": "float",
+         "value": 45.0
+      },
+      {
+         "name": "hr_3",
+         "type": "float",
+         "value": 44.0
+      },
+      {
+         "name": "Lb_3",
+         "type": "float",
+         "value": 100.0
+      },
+      {
+         "name": "Lr_3",
+         "type": "float",
+         "value": 100.0
+      },
+      {
+         "name": "trf_3",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "Lc_3",
+         "type": "float",
+         "value": 40.0
+      },
+      {
+         "name": "bx_3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "by_3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "trs_3",
+         "type": "float",
+         "value": 1.5
+      },
+      {
+         "name": "lpw_3",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "tsf_3",
+         "type": "float",
+         "value": 0.7
+      },
+      {
+         "name": "pxr_3",
+         "type": "float",
+         "value": 1.3
+      },
+      {
+         "name": "ssl_3",
+         "type": "float",
+         "value": -35.0
+      },
+      {
+         "name": "mref_3",
+         "type": "float",
+         "value": 4.0
+      },
+      {
+         "name": "epsr_3",
+         "type": "float",
+         "value": 4.5
+      },
+      {
+         "name": "tand_3",
+         "type": "float",
+         "value": 0.02
+      },
+      {
+         "name": "rpin_3",
+         "type": "float",
+         "value": 0.255
+      },
+      {
+         "name": "rd_3",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "ro_3",
+         "type": "float",
+         "value": 1.1
+      },
+      {
+         "name": "rpad_3",
+         "type": "float",
+         "value": 1.7198
+      },
+      {
+         "name": "rtop_3",
+         "type": "float",
+         "value": 0.8743
+      },
+      {
+         "name": "dcab_3",
+         "type": "float",
+         "value": 28.8824
+      },
+      {
+         "name": "pg_3",
+         "type": "float",
+         "value": 0.6
+      },
+      {
+         "name": "lsx_3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "noref_3",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "dport_3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "vpml_3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "sma_3",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "cab_3",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "brot_3",
+         "type": "float",
+         "value": 45.0
+      },
+      {
+         "name": "msw_3",
+         "type": "float",
+         "value": 30.0
+      },
+      {
+         "name": "sl_3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "frnd_3",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "rsp_3",
+         "type": "float",
+         "value": 0.25
+      },
+      {
+         "name": "rsd_3",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "rb_3",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "ra_3",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "fh_3",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "srad_3",
+         "type": "float",
+         "value": 3.4
+      },
+      {
+         "name": "st_3",
+         "type": "float",
+         "value": 0.4
+      },
+      {
+         "name": "fl_3",
+         "type": "float",
+         "value": 3.175
+      },
+      {
+         "name": "sgap_3",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "msr_3",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "xt_3",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "X_4",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "Y_4",
+         "type": "float",
+         "value": -70.7107
+      },
+      {
+         "name": "Lx_4",
+         "type": "float",
+         "value": 9.9009
+      },
+      {
+         "name": "Wx_4",
+         "type": "float",
+         "value": 4.7335
+      },
+      {
+         "name": "Ly_4",
+         "type": "float",
+         "value": 10.509
+      },
+      {
+         "name": "Wy_4",
+         "type": "float",
+         "value": 4.7571
+      },
+      {
+         "name": "rr_4",
+         "type": "float",
+         "value": 2.5596
+      },
+      {
+         "name": "wr_4",
+         "type": "float",
+         "value": 0.5904
+      },
+      {
+         "name": "w0_4",
+         "type": "float",
+         "value": 0.8
+      },
+      {
+         "name": "wf_4",
+         "type": "float",
+         "value": 1.901
+      },
+      {
+         "name": "kap_4",
+         "type": "float",
+         "value": -11.8987
+      },
+      {
+         "name": "rot_4",
+         "type": "float",
+         "value": 90.0
+      },
+      {
+         "name": "hw_4",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "bal_4",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "db_4",
+         "type": "float",
+         "value": 3.777
+      },
+      {
+         "name": "wfb_4",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "rbal_4",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "abal_4",
+         "type": "float",
+         "value": 45.0
+      },
+      {
+         "name": "hr_4",
+         "type": "float",
+         "value": 44.0
+      },
+      {
+         "name": "Lb_4",
+         "type": "float",
+         "value": 100.0
+      },
+      {
+         "name": "Lr_4",
+         "type": "float",
+         "value": 100.0
+      },
+      {
+         "name": "trf_4",
+         "type": "float",
+         "value": 0.035
+      },
+      {
+         "name": "Lc_4",
+         "type": "float",
+         "value": 40.0
+      },
+      {
+         "name": "bx_4",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "by_4",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "trs_4",
+         "type": "float",
+         "value": 1.5
+      },
+      {
+         "name": "lpw_4",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "tsf_4",
+         "type": "float",
+         "value": 0.8
+      },
+      {
+         "name": "pxr_4",
+         "type": "float",
+         "value": 1.3
+      },
+      {
+         "name": "ssl_4",
+         "type": "float",
+         "value": -40.0
+      },
+      {
+         "name": "mref_4",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "epsr_4",
+         "type": "float",
+         "value": 4.4
+      },
+      {
+         "name": "tand_4",
+         "type": "float",
+         "value": 0.02
+      },
+      {
+         "name": "rpin_4",
+         "type": "float",
+         "value": 0.255
+      },
+      {
+         "name": "rd_4",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "ro_4",
+         "type": "float",
+         "value": 1.1
+      },
+      {
+         "name": "rpad_4",
+         "type": "float",
+         "value": 1.45
+      },
+      {
+         "name": "rtop_4",
+         "type": "float",
+         "value": 0.6
+      },
+      {
+         "name": "dcab_4",
+         "type": "float",
+         "value": 70.71
+      },
+      {
+         "name": "pg_4",
+         "type": "float",
+         "value": 0.6
+      },
+      {
+         "name": "lsx_4",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "noref_4",
+         "type": "float",
+         "value": 1.0
+      },
+      {
+         "name": "cab_4",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "sl_4",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "frnd_4",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "rsp_4",
+         "type": "float",
+         "value": 0.25
+      },
+      {
+         "name": "rsd_4",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "rb_4",
+         "type": "float",
+         "value": 1.8
+      },
+      {
+         "name": "ra_4",
+         "type": "float",
+         "value": 0.84
+      },
+      {
+         "name": "fh_4",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "msw_4",
+         "type": "float",
+         "value": 30.0
+      },
+      {
+         "name": "brot_4",
+         "type": "float",
+         "value": 45.0
+      },
+      {
+         "name": "fl_4",
+         "type": "float",
+         "value": 3.175
+      },
+      {
+         "name": "sgap_4",
+         "type": "float",
+         "value": 2.0
+      },
+      {
+         "name": "srad_4",
+         "type": "float",
+         "value": 6.0
+      },
+      {
+         "name": "st_4",
+         "type": "float",
+         "value": 0.5
+      },
+      {
+         "name": "msr_4",
+         "type": "float",
+         "value": 20.0
+      },
+      {
+         "name": "dport_4",
+         "type": "float",
+         "value": 0.0
+      },
+      {
+         "name": "xt_4",
+         "type": "float",
+         "value": 0.0
+      }
+   ],
+   "outputVariables": []
+}

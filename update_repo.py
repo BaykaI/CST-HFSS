@@ -26,7 +26,7 @@ SKILL = REPO / "skill" / "antenna-cst"
 EXCLUDE = ["Rusov_Russo_Smirnov_Solomonov_Few_Element_Dielectric_Rod_Antenna_Array_ENG (1).docx",   # не грузить (просьба 11.10)
            "Rusov_Russo_Smirnov_Solomonov_Few_Element_Dielectric_Rod_Antenna_Array_RUS.docx",
            "Ферритинг.docx"]
-PROJECTS = ["viv12kv", "calkit", "gostlib", "array_restore", "gost_redo", "rod143", "viv", "fps", "gsm80", "gsm125", "tee", "tee5", "gh_ant", "report_src", "dctest", "antenna_check", "gnss_helix", "clover4"]
+PROJECTS = ["viv12kv", "calkit", "gostlib", "array_restore", "gost_redo", "rod143", "viv", "fps", "gsm80", "gsm125", "tee", "tee5", "gh_ant", "report_src", "dctest", "antenna_check", "gnss_helix", "clover4", "viv7kv"]
 
 
 def git(*a, check=True, **kw):
@@ -124,6 +124,8 @@ copy_new(WORK / "gnss_helix" / "pkg", ["*.py"], SKILL / "scripts" / "gnss_helix"
 copy_new(WORK / "stacked15" / "ms", ["*.py"], SKILL / "scripts" / "stacked15" / "ms")
 copy_new(WORK / "stacked15" / "pkg_gen", ["*.py"], SKILL / "scripts" / "stacked15" / "pkg_gen")
 copy_new(WORK / "stacked15", ["*.py"], SKILL / "scripts" / "stacked15")
+copy_new(WORK / "viv7kv" / "parts", ["*.py"], SKILL / "scripts" / "viv7kv" / "parts")
+copy_new(WORK / "viv7kv" / "pkg", ["*.py", "*.json", "*.txt"], SKILL / "scripts" / "viv7kv" / "pkg")
 # 3) библиотека — сначала перемещения/удаления из library_moves.json (общие для всех устройств), затем в обе стороны
 dst = REPO / "Антенны в продакшн"
 apply_moves(dst)

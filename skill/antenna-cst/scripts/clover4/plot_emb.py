@@ -12,7 +12,7 @@ d = json.load(open(os.path.join(R, "final", f"array_{tag}.json")))
 OUT = os.path.join(R, "out_emb"); os.makedirs(OUT, exist_ok=True)
 B = {1: (1.15, 1.30), 2: (1.55, 1.61), 3: (2.30, 2.50), 4: (5.00, 5.20)}
 F0 = {1: 1.225, 2: 1.58, 3: 2.4, 4: 5.1}
-NM = {1: "А1 1150–1300 МГц", 2: "А2 1550–1610 МГц", 3: "А3 2300–2500 МГц", 4: "А4 5000–5200 МГц"}
+NM = {1: "А1 1150-1300 МГц", 2: "А2 1550-1610 МГц", 3: "А3 2300-2500 МГц", 4: "А4 5000-5200 МГц"}
 cm = lambda x, n=2: f"{x:.{n}f}".replace(".", ",")
 summ = {}
 
@@ -34,10 +34,19 @@ for k, ax in zip((1, 2, 3, 4), axs.flat):
     ax.axvspan(f1 * 1e3, f2 * 1e3, color="#cde4ff")
     ax.plot(f[sel] * 1e3, v[sel], "C0", lw=2)
     ax.axhline(1.5, color="r", ls=":", lw=1)
-    loc = [j for j in range(1, len(v) - 1) if inb[j] and v[j] <= v[j - 1] and v[j] <= v[j + 1]]
-    i = min(loc, key=lambda j: v[j]) if loc else int(np.argmin(np.where(inb, v, 99)))
-    summ[k] = {"vswr": float(v[inb].max()), "fmin": float(f[i]), "vmin": float(v[i])}
-    ax.set_title(f"{NM[k]}: КСВН ≤ {cm(v[inb].max())}, минимум в полосе {cm(v[i])} на {f[i] * 1e3:.0f} МГц", fontsize=10)
+    # строгие локальные минимумы (края расчётного диапазона и плато не считаются)
+    loc = [j for j in range(1, len(v) - 1) if v[j] < v[j - 1] and v[j] < v[j + 1]]
+    inl = [j for j in loc if inb[j]]
+    near = [j for j in loc if sel[j]]
+    if inl:
+        i = min(inl, key=lambda j: v[j]); txt = f"минимум в полосе {cm(v[i])} на {f[i] * 1e3:.0f} МГц"
+    else:
+        i = min(near, key=lambda j: abs(f[j] - (f1 + f2) / 2)) if near else int(np.argmin(np.where(inb, v, 99)))
+        txt = f"в полосе минимума нет, ближайший {cm(v[i])} на {f[i] * 1e3:.0f} МГц"
+    ax.plot(f[i] * 1e3, v[i], "o", color="C3", ms=5)
+    summ[k] = {"vswr": float(v[inb].max()), "fmin": float(f[i]), "vmin": float(v[i]), "min_in_band": bool(inl),
+               "vswr_lo": float(v[inb].min())}
+    ax.set_title(f"{NM[k]}: КСВН ≤ {cm(v[inb].max())}, {txt}", fontsize=10)
     ax.set_ylim(1, 2.2); ax.grid(alpha=0.3); ax.set_xlabel("Частота, МГц"); ax.set_ylabel("КСВН")
 fig.suptitle("КСВН антенн в решётке на плате 200×200 (остальные нагружены на 50 Ом)")
 fig.tight_layout(); fig.savefig(os.path.join(OUT, f"{tag}_КСВН.png"), dpi=120); plt.close(fig)
@@ -75,9 +84,9 @@ for k, ax in zip((1, 2, 3, 4), axs.flat):
     inb = (fe >= f1) & (fe <= f2)
     ax.axvspan(f1 * 1e3, f2 * 1e3, color="#cde4ff")
     ax.plot(fe[sel] * 1e3, ke[sel], "C2", lw=2)
-    summ[k]["ke_min"] = float(ke[inb].min()); summ[k]["ke_mean"] = float(ke[inb].mean())
+    summ[k]["ke_min"] = float(ke[inb].min()); summ[k]["ke_mean"] = float(ke[inb].mean()); summ[k]["ke_max"] = float(ke[inb].max())
     ax.set_title(f"{NM[k]}: КЭ в зените {cm(ke[inb].min())}…{cm(ke[inb].max())} (правая)", fontsize=10)
-    ax.set_ylim(0, 1); ax.grid(alpha=0.3); ax.set_xlabel("Частота, МГц"); ax.set_ylabel("КЭ, разы (1 — круговая)")
+    ax.set_ylim(0, 1); ax.grid(alpha=0.3); ax.set_xlabel("Частота, МГц"); ax.set_ylabel("КЭ, разы (1 это круговая)")
 fig.suptitle("Коэффициент эллиптичности в зените антенн в составе решётки")
 fig.tight_layout(); fig.savefig(os.path.join(OUT, f"{tag}_КЭ.png"), dpi=120); plt.close(fig)
 

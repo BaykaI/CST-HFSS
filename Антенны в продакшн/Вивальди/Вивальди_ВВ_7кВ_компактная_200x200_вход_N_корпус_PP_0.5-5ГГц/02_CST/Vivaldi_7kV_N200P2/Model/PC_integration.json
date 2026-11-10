@@ -1,0 +1,89 @@
+{
+   "execution": {
+      "classname": "SMAPowerByEmagHPCFrame",
+      "libname": "SMAPowerByEmagUI"
+   },
+   "inputVariables": [
+      {
+         "name": "t",
+         "type": "float",
+         "value": 3.0
+      },
+      {
+         "name": "fmin",
+         "type": "float",
+         "value": 0.2
+      },
+      {
+         "name": "fmax",
+         "type": "float",
+         "value": 5.5
+      },
+      {
+         "name": "eps_b",
+         "type": "float",
+         "value": 2.7
+      },
+      {
+         "name": "tand_b",
+         "type": "float",
+         "value": 0.01
+      },
+      {
+         "name": "Wb",
+         "type": "float",
+         "value": 15.0
+      },
+      {
+         "name": "Tb",
+         "type": "float",
+         "value": 8.0
+      },
+      {
+         "name": "Lb",
+         "type": "float",
+         "value": 22.79553
+      },
+      {
+         "name": "Lbk",
+         "type": "float",
+         "value": 80.0
+      },
+      {
+         "name": "Lext",
+         "type": "float",
+         "value": 125.0
+      },
+      {
+         "name": "ri",
+         "type": "float",
+         "value": 1.03
+      },
+      {
+         "name": "rd",
+         "type": "float",
+         "value": 3.62
+      },
+      {
+         "name": "ro",
+         "type": "float",
+         "value": 4.5
+      },
+      {
+         "name": "eps_c",
+         "type": "float",
+         "value": 2.25
+      },
+      {
+         "name": "tand_c",
+         "type": "float",
+         "value": 0.0003
+      },
+      {
+         "name": "yj",
+         "type": "float",
+         "value": 3.0
+      }
+   ],
+   "outputVariables": []
+}

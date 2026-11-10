@@ -46,7 +46,7 @@ def _f(x):
     return f"{x:.6f}"
 
 
-def leaf_points(L, W, w0):
+def leaf_points(L, W, w0, R0="rr"):
     """Контур лепестка в локальной системе (ось вдоль u), точки — выражения CST.
     s — доля длины; полуширина hw(s) = w0/2*(1-s) + W/2*sqrt(1-(2s-1)^2); изгиб — поворот на kap*s^2 (град)."""
     ss = [(1 - math.cos(math.pi * i / NS)) / 2 for i in range(NS + 1)]
@@ -55,7 +55,7 @@ def leaf_points(L, W, w0):
         e = math.sqrt(max(0.0, 1 - (2 * s - 1) ** 2))
         hw = f"({w0}/2*{_f(1 - s)}+{W}/2*{_f(e)})"
         b = f"(kap*pi/180*{_f(s * s)})"
-        R = f"(rr+{L}*{_f(s)})"
+        R = f"({R0}+{L}*{_f(s)})"
         def pt(sign):
             return (f"{R}*cos({b})-({sign}{hw})*sin({b})", f"{R}*sin({b})+({sign}{hw})*cos({b})")
         up.append(pt("+"))
@@ -77,12 +77,12 @@ def extrude_vba(name, comp, mat, pts, ang, z0, hgt):
     return "\n".join(lines)
 
 
-def arc_points(a1, a2):
+def arc_points(a1, a2, R0="rr"):
     """Кольцо (дуга) радиуса rr шириной wr от угла a1 до a2 (град, числа; a2 > a1)."""
     n = NARC
     th = [a1 + (a2 - a1) * i / n for i in range(n + 1)]
-    out = [(f"(rr+wr/2)*{_f(math.cos(math.radians(t)))}", f"(rr+wr/2)*{_f(math.sin(math.radians(t)))}") for t in th]
-    inn = [(f"(rr-wr/2)*{_f(math.cos(math.radians(t)))}", f"(rr-wr/2)*{_f(math.sin(math.radians(t)))}") for t in th]
+    out = [(f"({R0}+wr/2)*{_f(math.cos(math.radians(t)))}", f"({R0}+wr/2)*{_f(math.sin(math.radians(t)))}") for t in th]
+    inn = [(f"({R0}-wr/2)*{_f(math.cos(math.radians(t)))}", f"({R0}-wr/2)*{_f(math.sin(math.radians(t)))}") for t in th]
     return out + inn[::-1]
 
 
@@ -299,13 +299,145 @@ def cable_along_arm(P):
 
 
 def fix_dcab(P):
-    """dtip>0: кабель уходит вниз у кончика лепестка X- (rr+Lx+dtip), а не в углу ячейки."""
+    """dtip>0: кабель уходит вниз у кончика лепестка X- (rr+Lx+dtip), а не в углу ячейки.
+    cab=5 (печатный фидер): разъём не дальше dmax от центра (медь площадки в ячейке с запасом 3 мм)."""
+    if float(P.get("cab", 0)) == 5:
+        for kk, vv in CPW_DEF.items():
+            P.setdefault(kk, vv)
     if float(P.get("dtip", 0)) > 0:
         P["dcab"] = round(float(P["rr"]) + float(P["Lx"]) + float(P["dtip"]), 4)
+    if float(P.get("cab", 0)) == 5:
+        P["dcab"] = round(min(float(P["dcab"]), float(P["dmax"])), 4)
     return P
 
 
+# cab=5: копланарная линия в нижнем лепестке X- (центр cs, зазоры cg, боковые земли cw) — печатный «бесконечный» балун;
+# у центра — переходное отверстие на верхнюю площадку; на конце — вертикальный SMA снизу платы (фланец на земляной
+# площадке rgp, вырез ra вокруг штыря); последние dv мм дорожка идёт по верху (снизу её закоротил бы фланец)
+CPW_DEF = {"cs": 1.4, "cg": 0.2, "cga": 0.3, "cw": 1.0, "cwi": 0.3, "du1": 0.5, "rv": 0.2, "rvp": 0.45, "rgp": 3.6, "ra": 1.0, "rpp": 0.9, "wt": 2.8,
+           "dv": 3.9, "rsp": 0.635, "rsd": 2.05, "rsh": 3.2, "dmax": 61.4, "msr": 60.0, "pxr": 2.6}
+
+
+def mesh_min(P):
+    """cab=5: минимальная ячейка = max-ячейка / msr (щели линии 0,2 мм должны получить >= 2 ячеек)."""
+    if float(P.get("cab", 0)) != 5:
+        return ""
+    return (f'.Set "UseRatioLimitGeometry", "1"\n.Set "RatioLimitGeometry", "{float(P.get("msr", 60)):g}"\n'
+            f'.Set "EdgeRefinementOn", "1"\n.Set "EdgeRefinementRatio", "6"\n')
+
+
+def cpw_feed(P):
+    """VBA печатного фидера (cab=5). Вызывается после объединения нижнего (bot:armXb) и верхнего (top:armXt) слоёв."""
+    A = "rot+180"
+    U = lambda u: (f"({u})*cos({CA})", f"({u})*sin({CA})")
+    uv = "(dcab-dv)"
+    sp = "(cs/2+cg+cw)"
+    spi = "(cs/2+cg+cwi)"          # внутри кольца земли узкие (cwi), иначе «хребет» накрывает дугу кольца задержки
+    u1 = "(rr+wr/2+du1)"
+    L = [
+        # земля: узкий участок до кольца, «хребет» вдоль лепестка до разъёма и площадка под фланец
+        extrude_vba("spinei", "bot", "PEC", [("0", f"-{spi}"), (u1, f"-{spi}"), (u1, spi), ("0", spi)], A, "-tcu", "tcu"),
+        extrude_vba("spine", "bot", "PEC", [(u1, f"-{sp}"), ("dcab", f"-{sp}"), ("dcab", sp), (u1, sp)], A, "-tcu", "tcu"),
+        _vcyl("gpad", "bot", "PEC", "rgp", *U("dcab"), "-tcu", "0"),
+        'Solid.Add "bot:armXb", "bot:spinei"', 'Solid.Add "bot:armXb", "bot:spine"', 'Solid.Add "bot:armXb", "bot:gpad"',
+        # вырезы: щели линии, вокруг переходных и вокруг штыря разъёма
+        # (щель длиннее полоски на cg с каждого торца — иначе торцы полоски касаются земли)
+        extrude_vba("slot", "cut", "PEC", [("-cg", "-(cs/2+cg)"), (f"{uv}+cg", "-(cs/2+cg)"), (f"{uv}+cg", "(cs/2+cg)"),
+                                           ("-cg", "(cs/2+cg)")],
+                    A, "-tcu", "tcu"),
+        _vcyl("ap0", "cut", "PEC", "rvp+cga", *U("0"), "-tcu", "0"),
+        _vcyl("ap1", "cut", "PEC", "rvp+cga", *U(uv), "-tcu", "0"),
+        _vcyl("ap2", "cut", "PEC", "ra", *U("dcab"), "-tcu", "0"),
+        'Solid.Add "cut:slot", "cut:ap0"', 'Solid.Add "cut:slot", "cut:ap1"', 'Solid.Add "cut:slot", "cut:ap2"',
+        'Solid.Subtract "bot:armXb", "cut:slot"',
+        # сигнальный проводник: полоска снизу, переходные, дорожка сверху до штыря, штырь SMA
+        extrude_vba("strip", "line", "PEC", [("0", "-cs/2"), (uv, "-cs/2"), (uv, "cs/2"), ("0", "cs/2")], A, "-tcu", "tcu"),
+        _vcyl("vp0", "line", "PEC", "rvp", *U("0"), "-tcu", "0"),
+        _vcyl("vp1", "line", "PEC", "rvp", *U(uv), "-tcu", "0"),
+        _vcyl("via0", "line", "PEC", "rv", *U("0"), "0", "tsub"),
+        _vcyl("via1", "line", "PEC", "rv", *U(uv), "0", "tsub"),
+        _vcyl("vt1", "line", "PEC", "rvp", *U(uv), "tsub", "tsub+tcu"),
+        extrude_vba("trace", "line", "PEC", [(uv, "-wt/2"), ("dcab", "-wt/2"), ("dcab", "wt/2"), (uv, "wt/2")], A,
+                    "tsub", "tcu"),
+        _vcyl("ppad", "line", "PEC", "rpp", *U("dcab"), "tsub", "tsub+tcu"),
+        _vcyl("pin", "line", "PEC", "rsp", *U("dcab"), "-Lc", "tsub+tcu"),
+        _vcyl("ptfe", "coax", "PTFE", "rsd", *U("dcab"), "-Lc", "-tcu"),
+        _vcyl("shell", "coax", "PEC", "rsh", *U("dcab"), "-Lc", "0", ri="rsd"),
+        'Solid.Insert "coax:ptfe", "line:pin"',
+        'Solid.Insert "board:fr4", "line:via0"', 'Solid.Insert "board:fr4", "line:via1"', 'Solid.Insert "board:fr4", "line:pin"',
+    ]
+    for s in ("vp0", "vp1", "via0", "via1", "vt1", "trace", "ppad", "pin"):
+        L.append(f'Solid.Add "line:strip", "line:{s}"')
+    L += ['Solid.Add "top:armXt", "line:strip"', 'Solid.Add "bot:armXb", "coax:shell"']
+    if float(P.get("tsym", 0)) > 0:   # зеркальный «хребет» с площадкой на верхнем лепестке X+ — симметрия диполя X
+        UX = lambda u: (f"({u})*cos(rot*pi/180)", f"({u})*sin(rot*pi/180)")
+        L += [extrude_vba("spinet", "top", "PEC", [("0", f"-{sp}"), ("dcab", f"-{sp}"), ("dcab", sp), ("0", sp)], "rot",
+                          "tsub", "tcu"),
+              _vcyl("gpadt", "top", "PEC", "rgp", *UX("dcab"), "tsub", "tsub+tcu"),
+              'Solid.Add "top:armXt", "top:spinet"', 'Solid.Add "top:armXt", "top:gpadt"']
+    return "\n".join(L)
+
+
+# cab=6: вертикальный SMA снизу в центре антенны (фланец 6,35x6,35 на нижней площадке, штырь сквозь плату на верхнюю
+# площадку), ниже — ответная часть и кабель до открытой границы (порт на её срезе). Балун — стакан λ/4 (sl>0):
+# трубка радиуса srad вокруг корпуса, открыта сверху (зазор sgap до платы), снизу замкнута на корпус.
+C6_DEF = {"rsp": 0.635, "rsd": 2.05, "fl": 3.175, "fh": 4.6, "rb": 3.2, "ra": 1.0, "sl": 0.0, "sgap": 2.0,
+          "srad": 6.0, "st": 0.5, "msr": 20.0, "pxr": 2.6}
+
+
+def center_sma(P):
+    zs1, zs2 = "(-sgap-sl)", "(-sgap)"
+    rnd = float(P.get("frnd", 0)) > 0   # малый разъём (MMCX): круглый корпус радиуса frnd вместо квадратного фланца
+    L = [
+        cyl("sqpad", "bot", "PEC", "frnd", "0", "-tcu", "0") if rnd else
+        brick("sqpad", "bot", "PEC", "-fl", "fl", "-fl", "fl", "-tcu", "0"),
+        cyl("hole", "cut", "PEC", "ra", "0", "-tcu", "0"),
+        'Solid.Add "bot:armXb", "bot:sqpad"', 'Solid.Subtract "bot:armXb", "cut:hole"',
+        cyl("pin", "coax", "PEC", "rsp", "0", "-Lc", "tsub+tcu"),
+        cyl("ptfe", "coax", "PTFE", "rsd", "0", "-Lc", "-tcu"),
+        # msq>0: корпус розетки Molex 73415-2061 - квадрат 2*msq (3,45) с угловыми ножками, высота fh (5); площадка frnd под ним
+        brick("flange", "coax", "PEC", "-msq", "msq", "-msq", "msq", "-fh", "-tcu") if float(P.get("msq", 0)) > 0 else
+        cyl("flange", "coax", "PEC", "frnd", "0", "-fh", "-tcu") if rnd else
+        brick("flange", "coax", "PEC", "-fl", "fl", "-fl", "fl", "-fh", "-tcu"),
+        cyl("barrel", "coax", "PEC", "rb", "rsd", "-Lc", "-fh"),
+        'Solid.Insert "coax:flange", "coax:ptfe"', 'Solid.Insert "coax:ptfe", "coax:pin"',
+        'Solid.Insert "board:fr4", "coax:pin"',
+        'Solid.Add "coax:flange", "coax:barrel"', 'Solid.Add "bot:armXb", "coax:flange"',
+        'Solid.Add "top:armXt", "coax:pin"',
+    ]
+    if float(P.get("mleg", 0)) > 0:
+        # mleg>0: Molex 73415-2061 точнее - корпус 2*msq на 4 угловых ножках 0,81 высотой 0,54 над платой, медь только
+        # под ножками (4 площадки 0,94 по рекомендации Molex) + центральный диск rpad; сплошной площадки frnd нет
+        c, hl, hp, zl = "(msq-0.405)", "0.405", "0.47", "(-tcu-0.54)"
+        L = [cyl("hole", "cut", "PEC", "ra", "0", "-tcu", "0"), 'Solid.Subtract "bot:armXb", "cut:hole"',
+             cyl("pin", "coax", "PEC", "rsp", "0", "-Lc", "tsub+tcu"),
+             cyl("ptfe", "coax", "PTFE", "rsd", "0", "-Lc", "-tcu"),
+             brick("flange", "coax", "PEC", "-msq", "msq", "-msq", "msq", "-fh", zl),
+             cyl("barrel", "coax", "PEC", "rb", "rsd", "-Lc", "-fh"),
+             'Solid.Insert "coax:flange", "coax:ptfe"', 'Solid.Insert "coax:ptfe", "coax:pin"',
+             'Solid.Insert "board:fr4", "coax:pin"', 'Solid.Add "coax:flange", "coax:barrel"']
+        for i, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+            X, Y = f"({sx}*{c})", f"({sy}*{c})"
+            L += [brick(f"leg{i}", "coax", "PEC", f"{X}-{hl}", f"{X}+{hl}", f"{Y}-{hl}", f"{Y}+{hl}", zl, "-tcu"),
+                  brick(f"lpad{i}", "bot", "PEC", f"{X}-{hp}", f"{X}+{hp}", f"{Y}-{hp}", f"{Y}+{hp}", "-tcu", "0"),
+                  f'Solid.Add "coax:flange", "coax:leg{i}"', f'Solid.Add "bot:armXb", "bot:lpad{i}"']
+        L += ['Solid.Add "bot:armXb", "coax:flange"', 'Solid.Add "top:armXt", "coax:pin"']
+    if float(P.get("sl", 0)) > 0:
+        L += [cyl("sleeve", "coax", "PEC", "srad+st", "srad", zs1, zs2),
+              cyl("sshort", "coax", "PEC", "srad+st", "rb", f"{zs1}-st", zs1),
+              'Solid.Add "coax:sleeve", "coax:sshort"', 'Solid.Add "bot:armXb", "coax:sleeve"']
+    if float(P.get("xt", 0)) > 0:   # продолжение только наружной оплётки за портом (внутренняя линия той же длины)
+        L += [cyl("extc", "coax", "PEC", "rb", "rsd", "-Lc-0.5", "-Lc"),
+              cyl("ext", "coax", "PEC", "rb", "0", "-Lc-xt", "-Lc-0.5"),
+              'Solid.Add "coax:extc", "coax:ext"', 'Solid.Add "bot:armXb", "coax:extc"']
+    return "\n".join(L)
+
+
 def build(prj, k, P, path, ff=True):
+    if float(P.get("cab", 0)) == 6:
+        for kk, vv in C6_DEF.items():
+            P.setdefault(kk, vv)
+        P["Lc"] = max(float(P.get("Lc", 25)), float(P["sgap"]) + float(P["sl"]) + float(P["st"]) + 12.0)
     fix_dcab(P)
     a = ANT[k]
     m = prj.model3d
@@ -369,13 +501,16 @@ End With''')
     h("top union", '\n'.join(f'Solid.Add "top:armXt", "top:{s}"' for s in ("armYt", "ringt", "feedt", "padt")))
     # нижний слой: лепестки -x (180°) и -y (270°), кольцо 270..540 (пустая четверть 180..270), полоска по 180°, площадка оплётки
     bot = []
-    bot.append(extrude_vba("armXb", "bot", "PEC", leaf_points("Lx", "Wx", "w0"), "rot+180", zb, "tcu"))
-    bot.append(extrude_vba("armYb", "bot", "PEC", leaf_points("Ly", "Wy", "w0"), "rot+270", zb, "tcu"))
-    bot.append(extrude_vba("ringb", "bot", "PEC", arc_points(270.0, 543.0), "rot", zb, "tcu"))
+    # drb > 0: нижнее кольцо (и корни нижних лепестков) на радиусе rr+drb - обходит ножки соединителя, верхнее остаётся rr
+    RB = "(rr+drb)" if float(P.get("drb", 0)) != 0 else "rr"
+    xeb = "((%s)^2-(wf/2)^2)^0.5" % RB
+    bot.append(extrude_vba("armXb", "bot", "PEC", leaf_points("Lx", "Wx", "w0", RB), "rot+180", zb, "tcu"))
+    bot.append(extrude_vba("armYb", "bot", "PEC", leaf_points("Ly", "Wy", "w0", RB), "rot+270", zb, "tcu"))
+    bot.append(extrude_vba("ringb", "bot", "PEC", arc_points(270.0, 543.0, RB), "rot", zb, "tcu"))
     bot.append(extrude_vba("feedb", "bot", "PEC",
-                           [("rd+0.1", "-wf/2"), (xe, "-wf/2"), ("rr+wr/4", "0"), (xe, "wf/2"), ("rd+0.1", "wf/2")],
+                           [("rd+0.1", "-wf/2"), (xeb, "-wf/2"), (RB + "+wr/4", "0"), (xeb, "wf/2"), ("rd+0.1", "wf/2")],
                            "rot+180", zb, "tcu"))
-    bot.append(cyl("padb", "bot", "PEC", "rpad", "rd", "-tcu", "0"))
+    bot.append(cyl("padb", "bot", "PEC", "rpad", {5: "0", 6: "ra"}.get(int(float(P.get("cab", 0))), "rd"), "-tcu", "0"))
     h("bottom layer", "\n".join(bot))
     h("bottom union", '\n'.join(f'Solid.Add "bot:armXb", "bot:{s}"' for s in ("armYb", "ringb", "feedb", "padb")))
     # коаксиал: жила до верхней меди, PTFE до платы, трубка-оплётка до платы; отражатель с пайкой оплётки
@@ -387,7 +522,11 @@ End With''')
                 'Solid.Insert "refl:rsub", "coax:ptfe"', 'Solid.Insert "refl:rsub", "coax:tube"']
     cab = float(P.get("cab", 0)) if noref else 0.0
     CABROT[0] = float(P["rot"]) + 180.0
-    if cab == 3:
+    if cab == 6:
+        h("center sma", center_sma(P))
+    elif cab == 5:
+        h("cpw feed", cpw_feed(P))
+    elif cab == 3:
         h("coax", cable_port(P))
     elif cab >= 2:
         h("coax", cable_rod(P))
@@ -458,11 +597,13 @@ End With''')
         ]))
     if cab == 3:
         h("port", port3_vba(1))
-    elif cab >= 2 or (noref and float(P.get("dport", 0)) > 0):
+    elif (cab >= 2 and cab not in (5, 6)) or (noref and float(P.get("dport", 0)) > 0):
         p1, p2 = ("0.64", "2.1") if float(P.get("sma", 0)) > 0 else ("rpin", "rd")
         q1, q2 = (p1, "0", "-Lc"), (p2, "0", "-Lc")
-        if cab >= 4:
+        if cab == 4:
             q1, q2 = port4_points()
+        elif cab == 6:   # кабель конечной длины обрывается в пространстве; порт на его торце (жила -> оплётка)
+            q1, q2 = ("rsp", "0", "-Lc"), ("rsd", "0", "-Lc")
         elif cab >= 2:
             q1, q2 = ("rpin", "0", "-tcu"), ("rd", "0", "-tcu")
         h("port", f'''With DiscretePort
@@ -485,7 +626,7 @@ End With''')
 .Create
 End With''')
     else:
-      px0, py0 = (CX, CY) if (noref and float(P.get("cab", 0)) > 0) else ("0", "0")
+      px0, py0 = (CX, CY) if (noref and float(P.get("cab", 0)) > 0 and cab != 6) else ("0", "0")
       h("port", f'''With Port
 .Reset
 .PortNumber "1"
@@ -542,7 +683,7 @@ End With''')
 End With''')
     if P.get("msw", 0) > 0:   # Mesh.LinesPerWavelength в CST 2024 сетку не меняет — шаги на волну задаются тут
         h("mesh settings", f'With MeshSettings\n.SetMeshType "Hex"\n.Set "StepsPerWaveNear", "{P["msw"]:g}"\n'
-          f'.Set "StepsPerWaveFar", "{P["msw"]:g}"\nEnd With')
+          f'.Set "StepsPerWaveFar", "{P["msw"]:g}"\n' + mesh_min(P) + 'End With')
     h("solver", '''With Solver
 .Method "Hexahedral"
 .CalculationType "TD-S"
