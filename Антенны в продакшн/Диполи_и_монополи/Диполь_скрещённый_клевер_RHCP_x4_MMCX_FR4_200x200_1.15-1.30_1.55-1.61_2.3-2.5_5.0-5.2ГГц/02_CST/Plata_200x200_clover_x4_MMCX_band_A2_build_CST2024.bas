@@ -1,7 +1,7 @@
 ' MGTU.464656.461: plate 200x200 with 4 RHCP clover antennas, MMCX at centre, band of antenna A2 (1550-1610 MHz)
 ' Usage (CST Studio Suite 2024 or newer): File -> New project (empty, MW & RF & Optical) ->
 '   Home -> Macros -> Run VBA Macro (or open this file in the VBA editor and press Run).
-' Builds the full parametric model in the History List: 245 parameters, 51 history steps
+' Builds the full parametric model in the History List: 253 parameters, 0 history steps
 '   (materials, board, 4 clover antennas on both layers, MMCX connectors, ports, monitors, mesh, solver).
 ' Then start the solver: Simulation -> Start (Time Domain). Units: mm, GHz.
 ' History steps marked hidden in the source project (not executed by CST) are skipped.
@@ -12,15 +12,15 @@ Sub Main()
   StoreParameter "tsf_e", "0.7"
   StoreParameter "X_1", "-70.7107"
   StoreParameter "Y_1", "0.0"
-  StoreParameter "Lx_1", "46.4234"
+  StoreParameter "Lx_1", "46.7281"
   StoreParameter "Wx_1", "21.0361"
-  StoreParameter "Ly_1", "39.0821"
+  StoreParameter "Ly_1", "47.9947"
   StoreParameter "Wy_1", "26.1912"
   StoreParameter "rr_1", "6.6383"
   StoreParameter "wr_1", "0.6876"
   StoreParameter "w0_1", "2.001"
-  StoreParameter "wf_1", "3.1301"
-  StoreParameter "kap_1", "0.9958"
+  StoreParameter "wf_1", "3.1603"
+  StoreParameter "kap_1", "1.3767"
   StoreParameter "rot_1", "0.0"
   StoreParameter "hw_1", "0.0"
   StoreParameter "bal_1", "0.0"
@@ -38,7 +38,7 @@ Sub Main()
   StoreParameter "trs_1", "1.5"
   StoreParameter "lpw_1", "20.0"
   StoreParameter "tsf_1", "0.7"
-  StoreParameter "pxr_1", "1.3"
+  StoreParameter "pxr_1", "1.5"
   StoreParameter "ssl_1", "-35.0"
   StoreParameter "mref_1", "4.0"
   StoreParameter "epsr_1", "4.55"
@@ -59,29 +59,31 @@ Sub Main()
   StoreParameter "cab_1", "6.0"
   StoreParameter "brot_1", "45.0"
   StoreParameter "sl_1", "0.0"
-  StoreParameter "rsp_1", "0.25"
-  StoreParameter "rsd_1", "0.84"
+  StoreParameter "rsp_1", "0.355"
+  StoreParameter "rsd_1", "1.19"
   StoreParameter "fl_1", "3.175"
-  StoreParameter "fh_1", "3.0"
+  StoreParameter "fh_1", "5.0"
   StoreParameter "rb_1", "1.8"
-  StoreParameter "ra_1", "0.84"
+  StoreParameter "ra_1", "1.0"
   StoreParameter "sgap_1", "2.0"
   StoreParameter "srad_1", "6.0"
   StoreParameter "st_1", "0.5"
   StoreParameter "msr_1", "20.0"
   StoreParameter "xt_1", "0.0"
-  StoreParameter "frnd_1", "1.8"
+  StoreParameter "frnd_1", "0.0"
+  StoreParameter "msq_1", "1.725"
+  StoreParameter "mleg_1", "1.0"
   StoreParameter "X_2", "70.7107"
   StoreParameter "Y_2", "0.0"
-  StoreParameter "Lx_2", "40.3705"
-  StoreParameter "Wx_2", "18.4337"
-  StoreParameter "Ly_2", "37.5035"
-  StoreParameter "Wy_2", "29.2956"
-  StoreParameter "rr_2", "6.0724"
-  StoreParameter "wr_2", "0.7752"
+  StoreParameter "Lx_2", "37.8954"
+  StoreParameter "Wx_2", "17.3035"
+  StoreParameter "Ly_2", "41.2603"
+  StoreParameter "Wy_2", "27.4995"
+  StoreParameter "rr_2", "5.7001"
+  StoreParameter "wr_2", "0.7277"
   StoreParameter "w0_2", "1.551"
-  StoreParameter "wf_2", "2.3526"
-  StoreParameter "kap_2", "18.366"
+  StoreParameter "wf_2", "3.5971"
+  StoreParameter "kap_2", "-16.1677"
   StoreParameter "rot_2", "180.0"
   StoreParameter "hw_2", "0.0"
   StoreParameter "bal_2", "0.0"
@@ -99,7 +101,7 @@ Sub Main()
   StoreParameter "trs_2", "1.5"
   StoreParameter "lpw_2", "20.0"
   StoreParameter "tsf_2", "0.7"
-  StoreParameter "pxr_2", "1.3"
+  StoreParameter "pxr_2", "1.5"
   StoreParameter "ssl_2", "-35.0"
   StoreParameter "mref_2", "4.0"
   StoreParameter "epsr_2", "4.55"
@@ -120,26 +122,28 @@ Sub Main()
   StoreParameter "brot_2", "45.0"
   StoreParameter "msw_2", "30.0"
   StoreParameter "sl_2", "0.0"
-  StoreParameter "rsp_2", "0.25"
-  StoreParameter "rsd_2", "0.84"
+  StoreParameter "rsp_2", "0.355"
+  StoreParameter "rsd_2", "1.19"
   StoreParameter "fl_2", "3.175"
-  StoreParameter "fh_2", "3.0"
+  StoreParameter "fh_2", "5.0"
   StoreParameter "rb_2", "1.8"
-  StoreParameter "ra_2", "0.84"
+  StoreParameter "ra_2", "1.0"
   StoreParameter "sgap_2", "2.0"
   StoreParameter "srad_2", "6.0"
   StoreParameter "st_2", "0.5"
   StoreParameter "msr_2", "20.0"
-  StoreParameter "frnd_2", "1.8"
+  StoreParameter "frnd_2", "0.0"
   StoreParameter "xt_2", "0.0"
+  StoreParameter "msq_2", "1.725"
+  StoreParameter "mleg_2", "1.0"
   StoreParameter "X_3", "0.0"
   StoreParameter "Y_3", "70.7107"
-  StoreParameter "Lx_3", "29.5846"
-  StoreParameter "Wx_3", "13.3084"
-  StoreParameter "Ly_3", "22.871"
-  StoreParameter "Wy_3", "19.4941"
-  StoreParameter "rr_3", "4.5708"
-  StoreParameter "wr_3", "0.3557"
+  StoreParameter "Lx_3", "31.0638"
+  StoreParameter "Wx_3", "13.9738"
+  StoreParameter "Ly_3", "24.0145"
+  StoreParameter "Wy_3", "20.4688"
+  StoreParameter "rr_3", "4.7993"
+  StoreParameter "wr_3", "0.3735"
   StoreParameter "w0_3", "1.0208"
   StoreParameter "wf_3", "3.1894"
   StoreParameter "kap_3", "-12.8606"
@@ -160,7 +164,7 @@ Sub Main()
   StoreParameter "trs_3", "1.5"
   StoreParameter "lpw_3", "20.0"
   StoreParameter "tsf_3", "0.7"
-  StoreParameter "pxr_3", "1.3"
+  StoreParameter "pxr_3", "1.5"
   StoreParameter "ssl_3", "-35.0"
   StoreParameter "mref_3", "4.0"
   StoreParameter "epsr_3", "4.5"
@@ -181,29 +185,31 @@ Sub Main()
   StoreParameter "brot_3", "45.0"
   StoreParameter "msw_3", "30.0"
   StoreParameter "sl_3", "0.0"
-  StoreParameter "frnd_3", "1.8"
-  StoreParameter "rsp_3", "0.25"
-  StoreParameter "rsd_3", "0.84"
+  StoreParameter "frnd_3", "0.0"
+  StoreParameter "rsp_3", "0.355"
+  StoreParameter "rsd_3", "1.19"
   StoreParameter "rb_3", "1.8"
-  StoreParameter "ra_3", "0.84"
-  StoreParameter "fh_3", "3.0"
+  StoreParameter "ra_3", "1.0"
+  StoreParameter "fh_3", "5.0"
   StoreParameter "srad_3", "3.4"
   StoreParameter "st_3", "0.4"
   StoreParameter "fl_3", "3.175"
   StoreParameter "sgap_3", "2.0"
   StoreParameter "msr_3", "20.0"
   StoreParameter "xt_3", "0.0"
+  StoreParameter "msq_3", "1.725"
+  StoreParameter "mleg_3", "1.0"
   StoreParameter "X_4", "0.0"
   StoreParameter "Y_4", "-70.7107"
-  StoreParameter "Lx_4", "9.9009"
-  StoreParameter "Wx_4", "4.7335"
-  StoreParameter "Ly_4", "10.509"
-  StoreParameter "Wy_4", "4.7571"
-  StoreParameter "rr_4", "2.5596"
-  StoreParameter "wr_4", "0.5904"
+  StoreParameter "Lx_4", "10.6692"
+  StoreParameter "Wx_4", "4.9392"
+  StoreParameter "Ly_4", "8.4438"
+  StoreParameter "Wy_4", "4.3029"
+  StoreParameter "rr_4", "2.9128"
+  StoreParameter "wr_4", "0.5589"
   StoreParameter "w0_4", "0.8"
-  StoreParameter "wf_4", "1.901"
-  StoreParameter "kap_4", "-11.8987"
+  StoreParameter "wf_4", "3.4138"
+  StoreParameter "kap_4", "4.4571"
   StoreParameter "rot_4", "90.0"
   StoreParameter "hw_4", "0.0"
   StoreParameter "bal_4", "0.0"
@@ -221,7 +227,7 @@ Sub Main()
   StoreParameter "trs_4", "1.5"
   StoreParameter "lpw_4", "20.0"
   StoreParameter "tsf_4", "0.8"
-  StoreParameter "pxr_4", "1.3"
+  StoreParameter "pxr_4", "1.5"
   StoreParameter "ssl_4", "-40.0"
   StoreParameter "mref_4", "2.0"
   StoreParameter "epsr_4", "4.4"
@@ -237,12 +243,12 @@ Sub Main()
   StoreParameter "noref_4", "1.0"
   StoreParameter "cab_4", "6.0"
   StoreParameter "sl_4", "0.0"
-  StoreParameter "frnd_4", "1.8"
-  StoreParameter "rsp_4", "0.25"
-  StoreParameter "rsd_4", "0.84"
+  StoreParameter "frnd_4", "0.0"
+  StoreParameter "rsp_4", "0.355"
+  StoreParameter "rsd_4", "1.19"
   StoreParameter "rb_4", "1.8"
-  StoreParameter "ra_4", "0.84"
-  StoreParameter "fh_4", "3.0"
+  StoreParameter "ra_4", "1.0"
+  StoreParameter "fh_4", "5.0"
   StoreParameter "msw_4", "30.0"
   StoreParameter "brot_4", "45.0"
   StoreParameter "fl_4", "3.175"
@@ -252,6 +258,8 @@ Sub Main()
   StoreParameter "msr_4", "20.0"
   StoreParameter "dport_4", "0.0"
   StoreParameter "xt_4", "0.0"
+  StoreParameter "msq_4", "1.725"
+  StoreParameter "mleg_4", "1.0"
   s = ""
   s = s & "With Units" & vbLf
   s = s & ".Geometry ""mm""" & vbLf
@@ -265,15 +273,15 @@ Sub Main()
   s = s & "MakeSureParameterExists ""tsf_e"", ""0.7""" & vbLf
   s = s & "MakeSureParameterExists ""X_1"", ""-70.7107""" & vbLf
   s = s & "MakeSureParameterExists ""Y_1"", ""0.0""" & vbLf
-  s = s & "MakeSureParameterExists ""Lx_1"", ""46.4234""" & vbLf
+  s = s & "MakeSureParameterExists ""Lx_1"", ""46.7281""" & vbLf
   s = s & "MakeSureParameterExists ""Wx_1"", ""21.0361""" & vbLf
-  s = s & "MakeSureParameterExists ""Ly_1"", ""39.0821""" & vbLf
+  s = s & "MakeSureParameterExists ""Ly_1"", ""47.9947""" & vbLf
   s = s & "MakeSureParameterExists ""Wy_1"", ""26.1912""" & vbLf
   s = s & "MakeSureParameterExists ""rr_1"", ""6.6383""" & vbLf
   s = s & "MakeSureParameterExists ""wr_1"", ""0.6876""" & vbLf
   s = s & "MakeSureParameterExists ""w0_1"", ""2.001""" & vbLf
-  s = s & "MakeSureParameterExists ""wf_1"", ""3.1301""" & vbLf
-  s = s & "MakeSureParameterExists ""kap_1"", ""0.9958""" & vbLf
+  s = s & "MakeSureParameterExists ""wf_1"", ""3.1603""" & vbLf
+  s = s & "MakeSureParameterExists ""kap_1"", ""1.3767""" & vbLf
   s = s & "MakeSureParameterExists ""rot_1"", ""0.0""" & vbLf
   s = s & "MakeSureParameterExists ""hw_1"", ""0.0""" & vbLf
   s = s & "MakeSureParameterExists ""bal_1"", ""0.0""" & vbLf
@@ -291,7 +299,7 @@ Sub Main()
   s = s & "MakeSureParameterExists ""trs_1"", ""1.5""" & vbLf
   s = s & "MakeSureParameterExists ""lpw_1"", ""20.0""" & vbLf
   s = s & "MakeSureParameterExists ""tsf_1"", ""0.7""" & vbLf
-  s = s & "MakeSureParameterExists ""pxr_1"", ""1.3""" & vbLf
+  s = s & "MakeSureParameterExists ""pxr_1"", ""1.5""" & vbLf
   s = s & "MakeSureParameterExists ""ssl_1"", ""-35.0""" & vbLf
   s = s & "MakeSureParameterExists ""mref_1"", ""4.0""" & vbLf
   s = s & "MakeSureParameterExists ""epsr_1"", ""4.55""" & vbLf
@@ -312,29 +320,31 @@ Sub Main()
   s = s & "MakeSureParameterExists ""cab_1"", ""6.0""" & vbLf
   s = s & "MakeSureParameterExists ""brot_1"", ""45.0""" & vbLf
   s = s & "MakeSureParameterExists ""sl_1"", ""0.0""" & vbLf
-  s = s & "MakeSureParameterExists ""rsp_1"", ""0.25""" & vbLf
-  s = s & "MakeSureParameterExists ""rsd_1"", ""0.84""" & vbLf
+  s = s & "MakeSureParameterExists ""rsp_1"", ""0.355""" & vbLf
+  s = s & "MakeSureParameterExists ""rsd_1"", ""1.19""" & vbLf
   s = s & "MakeSureParameterExists ""fl_1"", ""3.175""" & vbLf
-  s = s & "MakeSureParameterExists ""fh_1"", ""3.0""" & vbLf
+  s = s & "MakeSureParameterExists ""fh_1"", ""5.0""" & vbLf
   s = s & "MakeSureParameterExists ""rb_1"", ""1.8""" & vbLf
-  s = s & "MakeSureParameterExists ""ra_1"", ""0.84""" & vbLf
+  s = s & "MakeSureParameterExists ""ra_1"", ""1.0""" & vbLf
   s = s & "MakeSureParameterExists ""sgap_1"", ""2.0""" & vbLf
   s = s & "MakeSureParameterExists ""srad_1"", ""6.0""" & vbLf
   s = s & "MakeSureParameterExists ""st_1"", ""0.5""" & vbLf
   s = s & "MakeSureParameterExists ""msr_1"", ""20.0""" & vbLf
   s = s & "MakeSureParameterExists ""xt_1"", ""0.0""" & vbLf
-  s = s & "MakeSureParameterExists ""frnd_1"", ""1.8""" & vbLf
+  s = s & "MakeSureParameterExists ""frnd_1"", ""0.0""" & vbLf
+  s = s & "MakeSureParameterExists ""msq_1"", ""1.725""" & vbLf
+  s = s & "MakeSureParameterExists ""mleg_1"", ""1.0""" & vbLf
   s = s & "MakeSureParameterExists ""X_2"", ""70.7107""" & vbLf
   s = s & "MakeSureParameterExists ""Y_2"", ""0.0""" & vbLf
-  s = s & "MakeSureParameterExists ""Lx_2"", ""40.3705""" & vbLf
-  s = s & "MakeSureParameterExists ""Wx_2"", ""18.4337""" & vbLf
-  s = s & "MakeSureParameterExists ""Ly_2"", ""37.5035""" & vbLf
-  s = s & "MakeSureParameterExists ""Wy_2"", ""29.2956""" & vbLf
-  s = s & "MakeSureParameterExists ""rr_2"", ""6.0724""" & vbLf
-  s = s & "MakeSureParameterExists ""wr_2"", ""0.7752""" & vbLf
+  s = s & "MakeSureParameterExists ""Lx_2"", ""37.8954""" & vbLf
+  s = s & "MakeSureParameterExists ""Wx_2"", ""17.3035""" & vbLf
+  s = s & "MakeSureParameterExists ""Ly_2"", ""41.2603""" & vbLf
+  s = s & "MakeSureParameterExists ""Wy_2"", ""27.4995""" & vbLf
+  s = s & "MakeSureParameterExists ""rr_2"", ""5.7001""" & vbLf
+  s = s & "MakeSureParameterExists ""wr_2"", ""0.7277""" & vbLf
   s = s & "MakeSureParameterExists ""w0_2"", ""1.551""" & vbLf
-  s = s & "MakeSureParameterExists ""wf_2"", ""2.3526""" & vbLf
-  s = s & "MakeSureParameterExists ""kap_2"", ""18.366""" & vbLf
+  s = s & "MakeSureParameterExists ""wf_2"", ""3.5971""" & vbLf
+  s = s & "MakeSureParameterExists ""kap_2"", ""-16.1677""" & vbLf
   s = s & "MakeSureParameterExists ""rot_2"", ""180.0""" & vbLf
   s = s & "MakeSureParameterExists ""hw_2"", ""0.0""" & vbLf
   s = s & "MakeSureParameterExists ""bal_2"", ""0.0""" & vbLf
@@ -352,7 +362,7 @@ Sub Main()
   s = s & "MakeSureParameterExists ""trs_2"", ""1.5""" & vbLf
   s = s & "MakeSureParameterExists ""lpw_2"", ""20.0""" & vbLf
   s = s & "MakeSureParameterExists ""tsf_2"", ""0.7""" & vbLf
-  s = s & "MakeSureParameterExists ""pxr_2"", ""1.3""" & vbLf
+  s = s & "MakeSureParameterExists ""pxr_2"", ""1.5""" & vbLf
   s = s & "MakeSureParameterExists ""ssl_2"", ""-35.0""" & vbLf
   s = s & "MakeSureParameterExists ""mref_2"", ""4.0""" & vbLf
   s = s & "MakeSureParameterExists ""epsr_2"", ""4.55""" & vbLf
@@ -373,26 +383,28 @@ Sub Main()
   s = s & "MakeSureParameterExists ""brot_2"", ""45.0""" & vbLf
   s = s & "MakeSureParameterExists ""msw_2"", ""30.0""" & vbLf
   s = s & "MakeSureParameterExists ""sl_2"", ""0.0""" & vbLf
-  s = s & "MakeSureParameterExists ""rsp_2"", ""0.25""" & vbLf
-  s = s & "MakeSureParameterExists ""rsd_2"", ""0.84""" & vbLf
+  s = s & "MakeSureParameterExists ""rsp_2"", ""0.355""" & vbLf
+  s = s & "MakeSureParameterExists ""rsd_2"", ""1.19""" & vbLf
   s = s & "MakeSureParameterExists ""fl_2"", ""3.175""" & vbLf
-  s = s & "MakeSureParameterExists ""fh_2"", ""3.0""" & vbLf
+  s = s & "MakeSureParameterExists ""fh_2"", ""5.0""" & vbLf
   s = s & "MakeSureParameterExists ""rb_2"", ""1.8""" & vbLf
-  s = s & "MakeSureParameterExists ""ra_2"", ""0.84""" & vbLf
+  s = s & "MakeSureParameterExists ""ra_2"", ""1.0""" & vbLf
   s = s & "MakeSureParameterExists ""sgap_2"", ""2.0""" & vbLf
   s = s & "MakeSureParameterExists ""srad_2"", ""6.0""" & vbLf
   s = s & "MakeSureParameterExists ""st_2"", ""0.5""" & vbLf
   s = s & "MakeSureParameterExists ""msr_2"", ""20.0""" & vbLf
-  s = s & "MakeSureParameterExists ""frnd_2"", ""1.8""" & vbLf
+  s = s & "MakeSureParameterExists ""frnd_2"", ""0.0""" & vbLf
   s = s & "MakeSureParameterExists ""xt_2"", ""0.0""" & vbLf
+  s = s & "MakeSureParameterExists ""msq_2"", ""1.725""" & vbLf
+  s = s & "MakeSureParameterExists ""mleg_2"", ""1.0""" & vbLf
   s = s & "MakeSureParameterExists ""X_3"", ""0.0""" & vbLf
   s = s & "MakeSureParameterExists ""Y_3"", ""70.7107""" & vbLf
-  s = s & "MakeSureParameterExists ""Lx_3"", ""29.5846""" & vbLf
-  s = s & "MakeSureParameterExists ""Wx_3"", ""13.3084""" & vbLf
-  s = s & "MakeSureParameterExists ""Ly_3"", ""22.871""" & vbLf
-  s = s & "MakeSureParameterExists ""Wy_3"", ""19.4941""" & vbLf
-  s = s & "MakeSureParameterExists ""rr_3"", ""4.5708""" & vbLf
-  s = s & "MakeSureParameterExists ""wr_3"", ""0.3557""" & vbLf
+  s = s & "MakeSureParameterExists ""Lx_3"", ""31.0638""" & vbLf
+  s = s & "MakeSureParameterExists ""Wx_3"", ""13.9738""" & vbLf
+  s = s & "MakeSureParameterExists ""Ly_3"", ""24.0145""" & vbLf
+  s = s & "MakeSureParameterExists ""Wy_3"", ""20.4688""" & vbLf
+  s = s & "MakeSureParameterExists ""rr_3"", ""4.7993""" & vbLf
+  s = s & "MakeSureParameterExists ""wr_3"", ""0.3735""" & vbLf
   s = s & "MakeSureParameterExists ""w0_3"", ""1.0208""" & vbLf
   s = s & "MakeSureParameterExists ""wf_3"", ""3.1894""" & vbLf
   s = s & "MakeSureParameterExists ""kap_3"", ""-12.8606""" & vbLf
@@ -413,7 +425,7 @@ Sub Main()
   s = s & "MakeSureParameterExists ""trs_3"", ""1.5""" & vbLf
   s = s & "MakeSureParameterExists ""lpw_3"", ""20.0""" & vbLf
   s = s & "MakeSureParameterExists ""tsf_3"", ""0.7""" & vbLf
-  s = s & "MakeSureParameterExists ""pxr_3"", ""1.3""" & vbLf
+  s = s & "MakeSureParameterExists ""pxr_3"", ""1.5""" & vbLf
   s = s & "MakeSureParameterExists ""ssl_3"", ""-35.0""" & vbLf
   s = s & "MakeSureParameterExists ""mref_3"", ""4.0""" & vbLf
   s = s & "MakeSureParameterExists ""epsr_3"", ""4.5""" & vbLf
@@ -434,29 +446,31 @@ Sub Main()
   s = s & "MakeSureParameterExists ""brot_3"", ""45.0""" & vbLf
   s = s & "MakeSureParameterExists ""msw_3"", ""30.0""" & vbLf
   s = s & "MakeSureParameterExists ""sl_3"", ""0.0""" & vbLf
-  s = s & "MakeSureParameterExists ""frnd_3"", ""1.8""" & vbLf
-  s = s & "MakeSureParameterExists ""rsp_3"", ""0.25""" & vbLf
-  s = s & "MakeSureParameterExists ""rsd_3"", ""0.84""" & vbLf
+  s = s & "MakeSureParameterExists ""frnd_3"", ""0.0""" & vbLf
+  s = s & "MakeSureParameterExists ""rsp_3"", ""0.355""" & vbLf
+  s = s & "MakeSureParameterExists ""rsd_3"", ""1.19""" & vbLf
   s = s & "MakeSureParameterExists ""rb_3"", ""1.8""" & vbLf
-  s = s & "MakeSureParameterExists ""ra_3"", ""0.84""" & vbLf
-  s = s & "MakeSureParameterExists ""fh_3"", ""3.0""" & vbLf
+  s = s & "MakeSureParameterExists ""ra_3"", ""1.0""" & vbLf
+  s = s & "MakeSureParameterExists ""fh_3"", ""5.0""" & vbLf
   s = s & "MakeSureParameterExists ""srad_3"", ""3.4""" & vbLf
   s = s & "MakeSureParameterExists ""st_3"", ""0.4""" & vbLf
   s = s & "MakeSureParameterExists ""fl_3"", ""3.175""" & vbLf
   s = s & "MakeSureParameterExists ""sgap_3"", ""2.0""" & vbLf
   s = s & "MakeSureParameterExists ""msr_3"", ""20.0""" & vbLf
   s = s & "MakeSureParameterExists ""xt_3"", ""0.0""" & vbLf
+  s = s & "MakeSureParameterExists ""msq_3"", ""1.725""" & vbLf
+  s = s & "MakeSureParameterExists ""mleg_3"", ""1.0""" & vbLf
   s = s & "MakeSureParameterExists ""X_4"", ""0.0""" & vbLf
   s = s & "MakeSureParameterExists ""Y_4"", ""-70.7107""" & vbLf
-  s = s & "MakeSureParameterExists ""Lx_4"", ""9.9009""" & vbLf
-  s = s & "MakeSureParameterExists ""Wx_4"", ""4.7335""" & vbLf
-  s = s & "MakeSureParameterExists ""Ly_4"", ""10.509""" & vbLf
-  s = s & "MakeSureParameterExists ""Wy_4"", ""4.7571""" & vbLf
-  s = s & "MakeSureParameterExists ""rr_4"", ""2.5596""" & vbLf
-  s = s & "MakeSureParameterExists ""wr_4"", ""0.5904""" & vbLf
+  s = s & "MakeSureParameterExists ""Lx_4"", ""10.6692""" & vbLf
+  s = s & "MakeSureParameterExists ""Wx_4"", ""4.9392""" & vbLf
+  s = s & "MakeSureParameterExists ""Ly_4"", ""8.4438""" & vbLf
+  s = s & "MakeSureParameterExists ""Wy_4"", ""4.3029""" & vbLf
+  s = s & "MakeSureParameterExists ""rr_4"", ""2.9128""" & vbLf
+  s = s & "MakeSureParameterExists ""wr_4"", ""0.5589""" & vbLf
   s = s & "MakeSureParameterExists ""w0_4"", ""0.8""" & vbLf
-  s = s & "MakeSureParameterExists ""wf_4"", ""1.901""" & vbLf
-  s = s & "MakeSureParameterExists ""kap_4"", ""-11.8987""" & vbLf
+  s = s & "MakeSureParameterExists ""wf_4"", ""3.4138""" & vbLf
+  s = s & "MakeSureParameterExists ""kap_4"", ""4.4571""" & vbLf
   s = s & "MakeSureParameterExists ""rot_4"", ""90.0""" & vbLf
   s = s & "MakeSureParameterExists ""hw_4"", ""0.0""" & vbLf
   s = s & "MakeSureParameterExists ""bal_4"", ""0.0""" & vbLf
@@ -474,7 +488,7 @@ Sub Main()
   s = s & "MakeSureParameterExists ""trs_4"", ""1.5""" & vbLf
   s = s & "MakeSureParameterExists ""lpw_4"", ""20.0""" & vbLf
   s = s & "MakeSureParameterExists ""tsf_4"", ""0.8""" & vbLf
-  s = s & "MakeSureParameterExists ""pxr_4"", ""1.3""" & vbLf
+  s = s & "MakeSureParameterExists ""pxr_4"", ""1.5""" & vbLf
   s = s & "MakeSureParameterExists ""ssl_4"", ""-40.0""" & vbLf
   s = s & "MakeSureParameterExists ""mref_4"", ""2.0""" & vbLf
   s = s & "MakeSureParameterExists ""epsr_4"", ""4.4""" & vbLf
@@ -490,12 +504,12 @@ Sub Main()
   s = s & "MakeSureParameterExists ""noref_4"", ""1.0""" & vbLf
   s = s & "MakeSureParameterExists ""cab_4"", ""6.0""" & vbLf
   s = s & "MakeSureParameterExists ""sl_4"", ""0.0""" & vbLf
-  s = s & "MakeSureParameterExists ""frnd_4"", ""1.8""" & vbLf
-  s = s & "MakeSureParameterExists ""rsp_4"", ""0.25""" & vbLf
-  s = s & "MakeSureParameterExists ""rsd_4"", ""0.84""" & vbLf
+  s = s & "MakeSureParameterExists ""frnd_4"", ""0.0""" & vbLf
+  s = s & "MakeSureParameterExists ""rsp_4"", ""0.355""" & vbLf
+  s = s & "MakeSureParameterExists ""rsd_4"", ""1.19""" & vbLf
   s = s & "MakeSureParameterExists ""rb_4"", ""1.8""" & vbLf
-  s = s & "MakeSureParameterExists ""ra_4"", ""0.84""" & vbLf
-  s = s & "MakeSureParameterExists ""fh_4"", ""3.0""" & vbLf
+  s = s & "MakeSureParameterExists ""ra_4"", ""1.0""" & vbLf
+  s = s & "MakeSureParameterExists ""fh_4"", ""5.0""" & vbLf
   s = s & "MakeSureParameterExists ""msw_4"", ""30.0""" & vbLf
   s = s & "MakeSureParameterExists ""brot_4"", ""45.0""" & vbLf
   s = s & "MakeSureParameterExists ""fl_4"", ""3.175""" & vbLf
@@ -505,6 +519,8 @@ Sub Main()
   s = s & "MakeSureParameterExists ""msr_4"", ""20.0""" & vbLf
   s = s & "MakeSureParameterExists ""dport_4"", ""0.0""" & vbLf
   s = s & "MakeSureParameterExists ""xt_4"", ""0.0""" & vbLf
+  s = s & "MakeSureParameterExists ""msq_4"", ""1.725""" & vbLf
+  s = s & "MakeSureParameterExists ""mleg_4"", ""1.0""" & vbLf
   AddToHistory "002 params", s
   s = ""
   s = s & "WCS.ActivateWCS ""local""" & vbLf
@@ -1164,20 +1180,6 @@ Sub Main()
   s = ""
   s = s & "With Cylinder" & vbLf
   s = s & ".Reset" & vbLf
-  s = s & ".Name ""sqpad""" & vbLf
-  s = s & ".Component ""bot_1""" & vbLf
-  s = s & ".Material ""PEC""" & vbLf
-  s = s & ".OuterRadius ""frnd_1""" & vbLf
-  s = s & ".InnerRadius ""0""" & vbLf
-  s = s & ".Axis ""z""" & vbLf
-  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
-  s = s & ".Xcenter ""0""" & vbLf
-  s = s & ".Ycenter ""0""" & vbLf
-  s = s & ".Segments ""0""" & vbLf
-  s = s & ".Create" & vbLf
-  s = s & "End With" & vbLf
-  s = s & "With Cylinder" & vbLf
-  s = s & ".Reset" & vbLf
   s = s & ".Name ""hole""" & vbLf
   s = s & ".Component ""cut_1""" & vbLf
   s = s & ".Material ""PEC""" & vbLf
@@ -1190,7 +1192,6 @@ Sub Main()
   s = s & ".Segments ""0""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
-  s = s & "Solid.Add ""bot_1:armXb"", ""bot_1:sqpad""" & vbLf
   s = s & "Solid.Subtract ""bot_1:armXb"", ""cut_1:hole""" & vbLf
   s = s & "With Cylinder" & vbLf
   s = s & ".Reset" & vbLf
@@ -1220,18 +1221,14 @@ Sub Main()
   s = s & ".Segments ""0""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
-  s = s & "With Cylinder" & vbLf
+  s = s & "With Brick" & vbLf
   s = s & ".Reset" & vbLf
   s = s & ".Name ""flange""" & vbLf
   s = s & ".Component ""coax_1""" & vbLf
   s = s & ".Material ""PEC""" & vbLf
-  s = s & ".OuterRadius ""frnd_1""" & vbLf
-  s = s & ".InnerRadius ""0""" & vbLf
-  s = s & ".Axis ""z""" & vbLf
-  s = s & ".Zrange ""-fh_1"", ""-tcu""" & vbLf
-  s = s & ".Xcenter ""0""" & vbLf
-  s = s & ".Ycenter ""0""" & vbLf
-  s = s & ".Segments ""0""" & vbLf
+  s = s & ".Xrange ""-msq_1"", ""msq_1""" & vbLf
+  s = s & ".Yrange ""-msq_1"", ""msq_1""" & vbLf
+  s = s & ".Zrange ""-fh_1"", ""(-tcu-0.54)""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
   s = s & "With Cylinder" & vbLf
@@ -1252,6 +1249,94 @@ Sub Main()
   s = s & "Solid.Insert ""coax_1:ptfe"", ""coax_1:pin""" & vbLf
   s = s & "Solid.Insert ""board_1:fr4"", ""coax_1:pin""" & vbLf
   s = s & "Solid.Add ""coax_1:flange"", ""coax_1:barrel""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg0""" & vbLf
+  s = s & ".Component ""coax_1""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_1-0.405))-0.405"", ""(1*(msq_1-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(1*(msq_1-0.405))-0.405"", ""(1*(msq_1-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad0""" & vbLf
+  s = s & ".Component ""bot_1""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_1-0.405))-0.47"", ""(1*(msq_1-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(1*(msq_1-0.405))-0.47"", ""(1*(msq_1-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_1:flange"", ""coax_1:leg0""" & vbLf
+  s = s & "Solid.Add ""bot_1:armXb"", ""bot_1:lpad0""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg1""" & vbLf
+  s = s & ".Component ""coax_1""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_1-0.405))-0.405"", ""(-1*(msq_1-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(1*(msq_1-0.405))-0.405"", ""(1*(msq_1-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad1""" & vbLf
+  s = s & ".Component ""bot_1""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_1-0.405))-0.47"", ""(-1*(msq_1-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(1*(msq_1-0.405))-0.47"", ""(1*(msq_1-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_1:flange"", ""coax_1:leg1""" & vbLf
+  s = s & "Solid.Add ""bot_1:armXb"", ""bot_1:lpad1""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg2""" & vbLf
+  s = s & ".Component ""coax_1""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_1-0.405))-0.405"", ""(-1*(msq_1-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_1-0.405))-0.405"", ""(-1*(msq_1-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad2""" & vbLf
+  s = s & ".Component ""bot_1""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_1-0.405))-0.47"", ""(-1*(msq_1-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_1-0.405))-0.47"", ""(-1*(msq_1-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_1:flange"", ""coax_1:leg2""" & vbLf
+  s = s & "Solid.Add ""bot_1:armXb"", ""bot_1:lpad2""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg3""" & vbLf
+  s = s & ".Component ""coax_1""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_1-0.405))-0.405"", ""(1*(msq_1-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_1-0.405))-0.405"", ""(-1*(msq_1-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad3""" & vbLf
+  s = s & ".Component ""bot_1""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_1-0.405))-0.47"", ""(1*(msq_1-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_1-0.405))-0.47"", ""(-1*(msq_1-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_1:flange"", ""coax_1:leg3""" & vbLf
+  s = s & "Solid.Add ""bot_1:armXb"", ""bot_1:lpad3""" & vbLf
   s = s & "Solid.Add ""bot_1:armXb"", ""coax_1:flange""" & vbLf
   s = s & "Solid.Add ""top_1:armXt"", ""coax_1:pin""" & vbLf
   AddToHistory "010 A1 center sma", s
@@ -1938,20 +2023,6 @@ Sub Main()
   s = ""
   s = s & "With Cylinder" & vbLf
   s = s & ".Reset" & vbLf
-  s = s & ".Name ""sqpad""" & vbLf
-  s = s & ".Component ""bot_2""" & vbLf
-  s = s & ".Material ""PEC""" & vbLf
-  s = s & ".OuterRadius ""frnd_2""" & vbLf
-  s = s & ".InnerRadius ""0""" & vbLf
-  s = s & ".Axis ""z""" & vbLf
-  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
-  s = s & ".Xcenter ""0""" & vbLf
-  s = s & ".Ycenter ""0""" & vbLf
-  s = s & ".Segments ""0""" & vbLf
-  s = s & ".Create" & vbLf
-  s = s & "End With" & vbLf
-  s = s & "With Cylinder" & vbLf
-  s = s & ".Reset" & vbLf
   s = s & ".Name ""hole""" & vbLf
   s = s & ".Component ""cut_2""" & vbLf
   s = s & ".Material ""PEC""" & vbLf
@@ -1964,7 +2035,6 @@ Sub Main()
   s = s & ".Segments ""0""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
-  s = s & "Solid.Add ""bot_2:armXb"", ""bot_2:sqpad""" & vbLf
   s = s & "Solid.Subtract ""bot_2:armXb"", ""cut_2:hole""" & vbLf
   s = s & "With Cylinder" & vbLf
   s = s & ".Reset" & vbLf
@@ -1994,18 +2064,14 @@ Sub Main()
   s = s & ".Segments ""0""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
-  s = s & "With Cylinder" & vbLf
+  s = s & "With Brick" & vbLf
   s = s & ".Reset" & vbLf
   s = s & ".Name ""flange""" & vbLf
   s = s & ".Component ""coax_2""" & vbLf
   s = s & ".Material ""PEC""" & vbLf
-  s = s & ".OuterRadius ""frnd_2""" & vbLf
-  s = s & ".InnerRadius ""0""" & vbLf
-  s = s & ".Axis ""z""" & vbLf
-  s = s & ".Zrange ""-fh_2"", ""-tcu""" & vbLf
-  s = s & ".Xcenter ""0""" & vbLf
-  s = s & ".Ycenter ""0""" & vbLf
-  s = s & ".Segments ""0""" & vbLf
+  s = s & ".Xrange ""-msq_2"", ""msq_2""" & vbLf
+  s = s & ".Yrange ""-msq_2"", ""msq_2""" & vbLf
+  s = s & ".Zrange ""-fh_2"", ""(-tcu-0.54)""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
   s = s & "With Cylinder" & vbLf
@@ -2026,6 +2092,94 @@ Sub Main()
   s = s & "Solid.Insert ""coax_2:ptfe"", ""coax_2:pin""" & vbLf
   s = s & "Solid.Insert ""board_2:fr4"", ""coax_2:pin""" & vbLf
   s = s & "Solid.Add ""coax_2:flange"", ""coax_2:barrel""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg0""" & vbLf
+  s = s & ".Component ""coax_2""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_2-0.405))-0.405"", ""(1*(msq_2-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(1*(msq_2-0.405))-0.405"", ""(1*(msq_2-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad0""" & vbLf
+  s = s & ".Component ""bot_2""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_2-0.405))-0.47"", ""(1*(msq_2-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(1*(msq_2-0.405))-0.47"", ""(1*(msq_2-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_2:flange"", ""coax_2:leg0""" & vbLf
+  s = s & "Solid.Add ""bot_2:armXb"", ""bot_2:lpad0""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg1""" & vbLf
+  s = s & ".Component ""coax_2""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_2-0.405))-0.405"", ""(-1*(msq_2-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(1*(msq_2-0.405))-0.405"", ""(1*(msq_2-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad1""" & vbLf
+  s = s & ".Component ""bot_2""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_2-0.405))-0.47"", ""(-1*(msq_2-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(1*(msq_2-0.405))-0.47"", ""(1*(msq_2-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_2:flange"", ""coax_2:leg1""" & vbLf
+  s = s & "Solid.Add ""bot_2:armXb"", ""bot_2:lpad1""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg2""" & vbLf
+  s = s & ".Component ""coax_2""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_2-0.405))-0.405"", ""(-1*(msq_2-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_2-0.405))-0.405"", ""(-1*(msq_2-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad2""" & vbLf
+  s = s & ".Component ""bot_2""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_2-0.405))-0.47"", ""(-1*(msq_2-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_2-0.405))-0.47"", ""(-1*(msq_2-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_2:flange"", ""coax_2:leg2""" & vbLf
+  s = s & "Solid.Add ""bot_2:armXb"", ""bot_2:lpad2""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg3""" & vbLf
+  s = s & ".Component ""coax_2""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_2-0.405))-0.405"", ""(1*(msq_2-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_2-0.405))-0.405"", ""(-1*(msq_2-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad3""" & vbLf
+  s = s & ".Component ""bot_2""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_2-0.405))-0.47"", ""(1*(msq_2-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_2-0.405))-0.47"", ""(-1*(msq_2-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_2:flange"", ""coax_2:leg3""" & vbLf
+  s = s & "Solid.Add ""bot_2:armXb"", ""bot_2:lpad3""" & vbLf
   s = s & "Solid.Add ""bot_2:armXb"", ""coax_2:flange""" & vbLf
   s = s & "Solid.Add ""top_2:armXt"", ""coax_2:pin""" & vbLf
   AddToHistory "020 A2 center sma", s
@@ -2712,20 +2866,6 @@ Sub Main()
   s = ""
   s = s & "With Cylinder" & vbLf
   s = s & ".Reset" & vbLf
-  s = s & ".Name ""sqpad""" & vbLf
-  s = s & ".Component ""bot_3""" & vbLf
-  s = s & ".Material ""PEC""" & vbLf
-  s = s & ".OuterRadius ""frnd_3""" & vbLf
-  s = s & ".InnerRadius ""0""" & vbLf
-  s = s & ".Axis ""z""" & vbLf
-  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
-  s = s & ".Xcenter ""0""" & vbLf
-  s = s & ".Ycenter ""0""" & vbLf
-  s = s & ".Segments ""0""" & vbLf
-  s = s & ".Create" & vbLf
-  s = s & "End With" & vbLf
-  s = s & "With Cylinder" & vbLf
-  s = s & ".Reset" & vbLf
   s = s & ".Name ""hole""" & vbLf
   s = s & ".Component ""cut_3""" & vbLf
   s = s & ".Material ""PEC""" & vbLf
@@ -2738,7 +2878,6 @@ Sub Main()
   s = s & ".Segments ""0""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
-  s = s & "Solid.Add ""bot_3:armXb"", ""bot_3:sqpad""" & vbLf
   s = s & "Solid.Subtract ""bot_3:armXb"", ""cut_3:hole""" & vbLf
   s = s & "With Cylinder" & vbLf
   s = s & ".Reset" & vbLf
@@ -2768,18 +2907,14 @@ Sub Main()
   s = s & ".Segments ""0""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
-  s = s & "With Cylinder" & vbLf
+  s = s & "With Brick" & vbLf
   s = s & ".Reset" & vbLf
   s = s & ".Name ""flange""" & vbLf
   s = s & ".Component ""coax_3""" & vbLf
   s = s & ".Material ""PEC""" & vbLf
-  s = s & ".OuterRadius ""frnd_3""" & vbLf
-  s = s & ".InnerRadius ""0""" & vbLf
-  s = s & ".Axis ""z""" & vbLf
-  s = s & ".Zrange ""-fh_3"", ""-tcu""" & vbLf
-  s = s & ".Xcenter ""0""" & vbLf
-  s = s & ".Ycenter ""0""" & vbLf
-  s = s & ".Segments ""0""" & vbLf
+  s = s & ".Xrange ""-msq_3"", ""msq_3""" & vbLf
+  s = s & ".Yrange ""-msq_3"", ""msq_3""" & vbLf
+  s = s & ".Zrange ""-fh_3"", ""(-tcu-0.54)""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
   s = s & "With Cylinder" & vbLf
@@ -2800,6 +2935,94 @@ Sub Main()
   s = s & "Solid.Insert ""coax_3:ptfe"", ""coax_3:pin""" & vbLf
   s = s & "Solid.Insert ""board_3:fr4"", ""coax_3:pin""" & vbLf
   s = s & "Solid.Add ""coax_3:flange"", ""coax_3:barrel""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg0""" & vbLf
+  s = s & ".Component ""coax_3""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_3-0.405))-0.405"", ""(1*(msq_3-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(1*(msq_3-0.405))-0.405"", ""(1*(msq_3-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad0""" & vbLf
+  s = s & ".Component ""bot_3""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_3-0.405))-0.47"", ""(1*(msq_3-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(1*(msq_3-0.405))-0.47"", ""(1*(msq_3-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_3:flange"", ""coax_3:leg0""" & vbLf
+  s = s & "Solid.Add ""bot_3:armXb"", ""bot_3:lpad0""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg1""" & vbLf
+  s = s & ".Component ""coax_3""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_3-0.405))-0.405"", ""(-1*(msq_3-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(1*(msq_3-0.405))-0.405"", ""(1*(msq_3-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad1""" & vbLf
+  s = s & ".Component ""bot_3""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_3-0.405))-0.47"", ""(-1*(msq_3-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(1*(msq_3-0.405))-0.47"", ""(1*(msq_3-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_3:flange"", ""coax_3:leg1""" & vbLf
+  s = s & "Solid.Add ""bot_3:armXb"", ""bot_3:lpad1""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg2""" & vbLf
+  s = s & ".Component ""coax_3""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_3-0.405))-0.405"", ""(-1*(msq_3-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_3-0.405))-0.405"", ""(-1*(msq_3-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad2""" & vbLf
+  s = s & ".Component ""bot_3""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_3-0.405))-0.47"", ""(-1*(msq_3-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_3-0.405))-0.47"", ""(-1*(msq_3-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_3:flange"", ""coax_3:leg2""" & vbLf
+  s = s & "Solid.Add ""bot_3:armXb"", ""bot_3:lpad2""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg3""" & vbLf
+  s = s & ".Component ""coax_3""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_3-0.405))-0.405"", ""(1*(msq_3-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_3-0.405))-0.405"", ""(-1*(msq_3-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad3""" & vbLf
+  s = s & ".Component ""bot_3""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_3-0.405))-0.47"", ""(1*(msq_3-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_3-0.405))-0.47"", ""(-1*(msq_3-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_3:flange"", ""coax_3:leg3""" & vbLf
+  s = s & "Solid.Add ""bot_3:armXb"", ""bot_3:lpad3""" & vbLf
   s = s & "Solid.Add ""bot_3:armXb"", ""coax_3:flange""" & vbLf
   s = s & "Solid.Add ""top_3:armXt"", ""coax_3:pin""" & vbLf
   AddToHistory "030 A3 center sma", s
@@ -3486,20 +3709,6 @@ Sub Main()
   s = ""
   s = s & "With Cylinder" & vbLf
   s = s & ".Reset" & vbLf
-  s = s & ".Name ""sqpad""" & vbLf
-  s = s & ".Component ""bot_4""" & vbLf
-  s = s & ".Material ""PEC""" & vbLf
-  s = s & ".OuterRadius ""frnd_4""" & vbLf
-  s = s & ".InnerRadius ""0""" & vbLf
-  s = s & ".Axis ""z""" & vbLf
-  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
-  s = s & ".Xcenter ""0""" & vbLf
-  s = s & ".Ycenter ""0""" & vbLf
-  s = s & ".Segments ""0""" & vbLf
-  s = s & ".Create" & vbLf
-  s = s & "End With" & vbLf
-  s = s & "With Cylinder" & vbLf
-  s = s & ".Reset" & vbLf
   s = s & ".Name ""hole""" & vbLf
   s = s & ".Component ""cut_4""" & vbLf
   s = s & ".Material ""PEC""" & vbLf
@@ -3512,7 +3721,6 @@ Sub Main()
   s = s & ".Segments ""0""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
-  s = s & "Solid.Add ""bot_4:armXb"", ""bot_4:sqpad""" & vbLf
   s = s & "Solid.Subtract ""bot_4:armXb"", ""cut_4:hole""" & vbLf
   s = s & "With Cylinder" & vbLf
   s = s & ".Reset" & vbLf
@@ -3542,18 +3750,14 @@ Sub Main()
   s = s & ".Segments ""0""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
-  s = s & "With Cylinder" & vbLf
+  s = s & "With Brick" & vbLf
   s = s & ".Reset" & vbLf
   s = s & ".Name ""flange""" & vbLf
   s = s & ".Component ""coax_4""" & vbLf
   s = s & ".Material ""PEC""" & vbLf
-  s = s & ".OuterRadius ""frnd_4""" & vbLf
-  s = s & ".InnerRadius ""0""" & vbLf
-  s = s & ".Axis ""z""" & vbLf
-  s = s & ".Zrange ""-fh_4"", ""-tcu""" & vbLf
-  s = s & ".Xcenter ""0""" & vbLf
-  s = s & ".Ycenter ""0""" & vbLf
-  s = s & ".Segments ""0""" & vbLf
+  s = s & ".Xrange ""-msq_4"", ""msq_4""" & vbLf
+  s = s & ".Yrange ""-msq_4"", ""msq_4""" & vbLf
+  s = s & ".Zrange ""-fh_4"", ""(-tcu-0.54)""" & vbLf
   s = s & ".Create" & vbLf
   s = s & "End With" & vbLf
   s = s & "With Cylinder" & vbLf
@@ -3574,6 +3778,94 @@ Sub Main()
   s = s & "Solid.Insert ""coax_4:ptfe"", ""coax_4:pin""" & vbLf
   s = s & "Solid.Insert ""board_4:fr4"", ""coax_4:pin""" & vbLf
   s = s & "Solid.Add ""coax_4:flange"", ""coax_4:barrel""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg0""" & vbLf
+  s = s & ".Component ""coax_4""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_4-0.405))-0.405"", ""(1*(msq_4-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(1*(msq_4-0.405))-0.405"", ""(1*(msq_4-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad0""" & vbLf
+  s = s & ".Component ""bot_4""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_4-0.405))-0.47"", ""(1*(msq_4-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(1*(msq_4-0.405))-0.47"", ""(1*(msq_4-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_4:flange"", ""coax_4:leg0""" & vbLf
+  s = s & "Solid.Add ""bot_4:armXb"", ""bot_4:lpad0""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg1""" & vbLf
+  s = s & ".Component ""coax_4""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_4-0.405))-0.405"", ""(-1*(msq_4-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(1*(msq_4-0.405))-0.405"", ""(1*(msq_4-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad1""" & vbLf
+  s = s & ".Component ""bot_4""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_4-0.405))-0.47"", ""(-1*(msq_4-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(1*(msq_4-0.405))-0.47"", ""(1*(msq_4-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_4:flange"", ""coax_4:leg1""" & vbLf
+  s = s & "Solid.Add ""bot_4:armXb"", ""bot_4:lpad1""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg2""" & vbLf
+  s = s & ".Component ""coax_4""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_4-0.405))-0.405"", ""(-1*(msq_4-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_4-0.405))-0.405"", ""(-1*(msq_4-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad2""" & vbLf
+  s = s & ".Component ""bot_4""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(-1*(msq_4-0.405))-0.47"", ""(-1*(msq_4-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_4-0.405))-0.47"", ""(-1*(msq_4-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_4:flange"", ""coax_4:leg2""" & vbLf
+  s = s & "Solid.Add ""bot_4:armXb"", ""bot_4:lpad2""" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""leg3""" & vbLf
+  s = s & ".Component ""coax_4""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_4-0.405))-0.405"", ""(1*(msq_4-0.405))+0.405""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_4-0.405))-0.405"", ""(-1*(msq_4-0.405))+0.405""" & vbLf
+  s = s & ".Zrange ""(-tcu-0.54)"", ""-tcu""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "With Brick" & vbLf
+  s = s & ".Reset" & vbLf
+  s = s & ".Name ""lpad3""" & vbLf
+  s = s & ".Component ""bot_4""" & vbLf
+  s = s & ".Material ""PEC""" & vbLf
+  s = s & ".Xrange ""(1*(msq_4-0.405))-0.47"", ""(1*(msq_4-0.405))+0.47""" & vbLf
+  s = s & ".Yrange ""(-1*(msq_4-0.405))-0.47"", ""(-1*(msq_4-0.405))+0.47""" & vbLf
+  s = s & ".Zrange ""-tcu"", ""0""" & vbLf
+  s = s & ".Create" & vbLf
+  s = s & "End With" & vbLf
+  s = s & "Solid.Add ""coax_4:flange"", ""coax_4:leg3""" & vbLf
+  s = s & "Solid.Add ""bot_4:armXb"", ""bot_4:lpad3""" & vbLf
   s = s & "Solid.Add ""bot_4:armXb"", ""coax_4:flange""" & vbLf
   s = s & "Solid.Add ""top_4:armXt"", ""coax_4:pin""" & vbLf
   AddToHistory "040 A4 center sma", s

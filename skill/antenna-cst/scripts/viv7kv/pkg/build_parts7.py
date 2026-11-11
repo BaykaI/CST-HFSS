@@ -37,7 +37,7 @@ ytg, ysl, rsl = P["ytg"], P["ysl"], P["rsl"]
 ro, rd, yj = P["ro"], P["rd"], P["yj"]
 ZP, TS = 5.0, 13.5
 RTI = 3.7                         # трубка 9×0,8: внутр. ⌀7,4
-RHO_PP = 0.905
+RHO_PL = 1.27                     # PETG (ABS 1,05)
 _u, _c, _i = cq.Workplane.union, cq.Workplane.cut, cq.Workplane.intersect
 cq.Workplane.union = lambda self, o=None, clean=False, **k: _u(self, o, clean=clean, **k)
 cq.Workplane.cut = lambda self, o, clean=False, **k: _c(self, o, clean=clean, **k)
@@ -158,7 +158,7 @@ polukh = cyl_y(r2h, yc_hs - Lh / 2, yc_hs + Lh / 2).cut(cyl_y(r1h, yc_hs - Lh, y
 bush = cyl_y(r1h, yc_hs - Lh / 2 - 1, yc_hs + Lh / 2 + 1).cut(cyl_y(ro, yc_hs - Lh, yc_hs + Lh)) \
     .intersect(box(-30, -0.2, yc_hs - 30, yc_hs + 30, -30, 30))
 save("p10_polukhomut", polukh, "Л63 труба 14×1", 8.5)
-save("p13_plenka_hs", bush, "PP, печать 100 %", RHO_PP)
+save("p13_plenka_hs", bush, "PETG, печать 100 %", RHO_PL)
 
 # ---------- 3: трубка-балун 9×0,8 ----------
 tube = cyl_y(ro, yt - Lt, yt).cut(cyl_y(RTI, yt - Lt - 1, yt + 1))
@@ -209,8 +209,8 @@ upR = zone.intersect(box(0, 40, Lb, ytg, 0, 10)).cut(sp).cut(metal)
 upL = zone.intersect(box(-40, 0, Lb, ytg, 0, 10)).cut(sp).cut(metal)
 kantR = kR.intersect(box(-40, 60, ytg, ysl + 5, -10, 10)).cut(metal).union(upR)
 kantL = kL.intersect(box(-60, 40, ytg, ysl + 5, -10, 10)).cut(metal).union(upL)
-save("p7_kant_prav", kantR, "PP, печать 100 %", RHO_PP)
-save("p7_kant_lev", kantL, "PP, печать 100 %", RHO_PP)
+save("p7_kant_prav", kantR, "PETG, печать 100 %", RHO_PL)
+save("p7_kant_lev", kantL, "PETG, печать 100 %", RHO_PL)
 tongue_low = zone.cut(upR).cut(upL).cut(metal)
 
 # ---------- 12-13: винты М4 с гайками ----------
@@ -253,8 +253,8 @@ lid = env.intersect(box(-Wb - 1, Wb + 1, -Lbk - 1, Lb + 1, ZP, TS + 1)) \
     .union(env.intersect(lid_low).intersect(box(-Wb - 1, Wb + 1, -Lbk - 1, Lb + 1, 0, ZP)))
 lid = lid.cut(parts_all).cut(holes).cut(fh).cut(cyl_z(1.55, -0.01, PIN_TOP + 0.1, *pin_xy))
 body, lid = one_solid(body), one_solid(lid)
-save("p5_korpus", body, "PP, печать 100 %", RHO_PP)
-save("p6_kryshka", lid, "PP, печать 100 %", RHO_PP)
+save("p5_korpus", body, "PETG, печать 100 %", RHO_PL)
+save("p6_kryshka", lid, "PETG, печать 100 %", RHO_PL)
 save("x_shchup", box(-P["xe"], P["xe"], 0.3, 18.0, -h - 0.5, h + 0.5))
 
 info["_P"] = dict(tag=tag, ZP=ZP, TS=TS, screws=SCR, Lb=Lb, ytg=ytg, ysl=ysl, Lbk=Lbk, Wb=Wb, Tb=Tb, xe=P["xe"],

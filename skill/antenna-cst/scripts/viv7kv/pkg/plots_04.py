@@ -223,8 +223,11 @@ def pulse_plot(D):
              E10m_kV_m=p["rE_pk_90_90"] / 1e3 / 10)
 
 
+TD = Path(r"C:\WORK\viv7kv\runs\N200P2_E27\td7.json")   # контрольный расчёт eps 2,7 с доп. датчиками у перемычки
+
+
 def hv_classify():
-    j = json.loads((R / "td7.json").read_text(encoding="utf-8"))
+    j = json.loads(TD.read_text(encoding="utf-8"))
     g = json.loads(G.read_text(encoding="utf-8"))
     P = g["P"]
     ys_, xs_ = np.array(g["ys"]), np.array(g["xs"])
@@ -253,13 +256,19 @@ def hv_plot(D):
     for nm, e, k in rows:
         mx[k] = max(mx.get(k, 0), e)
     D["hv_max"] = mx
-    jj = json.loads((R / "td7.json").read_text(encoding="utf-8"))
+    jj = json.loads(TD.read_text(encoding="utf-8"))
+    D["node_typ"], D["node_fig1"] = jj["E"]["узел_ввода_у_перемычки"]["typ"], jj["E"]["узел_ввода_у_перемычки"]["fig1"]
+    D["tabcorner"], D["tabcorner_up"] = jj["E"]["угол_перемычки_пластик"]["typ"], jj["E"]["угол_перемычки_над"]["typ"]
+    D["throat"] = jj["E"]["горло_y5_у_кромки"]["typ"]
     D["bush_typ"], D["bush_fig1"] = jj["E"]["U_плёнка_полухомут"]["typ"], jj["E"]["U_плёнка_полухомут"]["fig1"]
     D["hv_summary_json"] = {k: s[k] for k in ("air", "tri", "pe", "U_bush")}
     order = {"воздух": 0, "тройная": 1, "пластик": 2, "втулка": 3}
     rows.sort(key=lambda r: (order[r[2]], -r[1]))
     col = {"воздух": "#1f77b4", "тройная": "#ff7f0e", "пластик": "#8c6d31", "втулка": "#2ca02c"}
     RENAME = {"тройная_точка_кромка_над_листом": "кромка над листом у выхода из вкладыша (в пластике канта)",
+              "узел_ввода_у_перемычки": "узел ввода у перемычки левой лапы (0,4; 0; 0)",
+              "угол_перемычки_пластик": "угол перемычки, в пластике (-0,3; 0,2; 0)",
+              "угол_перемычки_над": "над углом перемычки (-0,3; 0,2; 1,2)",
               "U_плёнка_полухомут": "полувтулка под полухомутом"}
     nice = lambda n: RENAME.get(n, n.replace("_", " ").replace(" ПЭ", " пластик"))
     fig, ax = plt.subplots(figsize=(11, 7.5))

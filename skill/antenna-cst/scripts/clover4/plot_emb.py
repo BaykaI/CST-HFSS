@@ -41,11 +41,14 @@ for k, ax in zip((1, 2, 3, 4), axs.flat):
     if inl:
         i = min(inl, key=lambda j: v[j]); txt = f"минимум в полосе {cm(v[i])} на {f[i] * 1e3:.0f} МГц"
     else:
-        i = min(near, key=lambda j: abs(f[j] - (f1 + f2) / 2)) if near else int(np.argmin(np.where(inb, v, 99)))
-        txt = f"в полосе минимума нет, ближайший {cm(v[i])} на {f[i] * 1e3:.0f} МГц"
-    ax.plot(f[i] * 1e3, v[i], "o", color="C3", ms=5)
-    summ[k] = {"vswr": float(v[inb].max()), "fmin": float(f[i]), "vmin": float(v[i]), "min_in_band": bool(inl),
-               "vswr_lo": float(v[inb].min())}
+        i = min(loc, key=lambda j: abs(f[j] - (f1 + f2) / 2)) if loc else None   # ближайший настоящий минимум по всей кривой
+        txt = "в полосе минимума нет"
+    if i is not None and sel[i]:
+        ax.plot(f[i] * 1e3, v[i], "o", color="C3", ms=5)
+    ib = np.where(inb)[0]
+    summ[k] = {"vswr": float(v[inb].max()), "fmin": float(f[i]) if i is not None else None,
+               "vmin": float(v[i]) if i is not None else None, "min_in_band": bool(inl),
+               "vswr_lo": float(v[inb].min()), "v_f1": float(v[ib[0]]), "v_f2": float(v[ib[-1]])}
     ax.set_title(f"{NM[k]}: КСВН ≤ {cm(v[inb].max())}, {txt}", fontsize=10)
     ax.set_ylim(1, 2.2); ax.grid(alpha=0.3); ax.set_xlabel("Частота, МГц"); ax.set_ylabel("КСВН")
 fig.suptitle("КСВН антенн в решётке на плате 200×200 (остальные нагружены на 50 Ом)")
@@ -123,5 +126,5 @@ fig.suptitle("ДН антенн в составе решётки: правая (
 fig.tight_layout(); fig.savefig(os.path.join(OUT, f"{tag}_ДН.png"), dpi=120); plt.close(fig)
 json.dump(summ, open(os.path.join(OUT, f"{tag}_итог.json"), "w"), ensure_ascii=False, indent=1)
 for k, v in summ.items():
-    print(f"А{k}: КСВН ≤{v['vswr']:.2f} (мин {v['vmin']:.2f} на {v['fmin']*1e3:.0f} МГц), КЭ ≥{v['ke_min']:.2f}, "
+    print(f"А{k}: КСВН ≤{v['vswr']:.2f} ({('мин %.2f на %.0f МГц' % (v['vmin'], v['fmin']*1e3)) if v['min_in_band'] else 'в полосе минимума нет'}), КЭ ≥{v['ke_min']:.2f}, "
           f"конус 30° КЭ ≥{v.get('ke_cone30_min', float('nan')):.2f} ср {v.get('ke_cone30_mean', float('nan')):.2f}, RHCP зенит {v.get('g_zen', float('nan')):.1f} дБи, развязки " + ", ".join(f"А{j} {x:.1f}" for j, x in v['iso'].items()))

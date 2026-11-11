@@ -32,7 +32,7 @@
       {
          "name": "Lx_1",
          "type": "float",
-         "value": 46.4234
+         "value": 46.7281
       },
       {
          "name": "Wx_1",
@@ -42,7 +42,7 @@
       {
          "name": "Ly_1",
          "type": "float",
-         "value": 39.0821
+         "value": 47.9947
       },
       {
          "name": "Wy_1",
@@ -67,12 +67,12 @@
       {
          "name": "wf_1",
          "type": "float",
-         "value": 3.1301
+         "value": 3.1603
       },
       {
          "name": "kap_1",
          "type": "float",
-         "value": 0.9958
+         "value": 1.3767
       },
       {
          "name": "rot_1",
@@ -162,7 +162,7 @@
       {
          "name": "pxr_1",
          "type": "float",
-         "value": 1.3
+         "value": 1.5
       },
       {
          "name": "ssl_1",
@@ -267,12 +267,12 @@
       {
          "name": "rsp_1",
          "type": "float",
-         "value": 0.25
+         "value": 0.355
       },
       {
          "name": "rsd_1",
          "type": "float",
-         "value": 0.84
+         "value": 1.19
       },
       {
          "name": "fl_1",
@@ -282,7 +282,7 @@
       {
          "name": "fh_1",
          "type": "float",
-         "value": 3.0
+         "value": 5.0
       },
       {
          "name": "rb_1",
@@ -292,7 +292,7 @@
       {
          "name": "ra_1",
          "type": "float",
-         "value": 0.84
+         "value": 1.0
       },
       {
          "name": "sgap_1",
@@ -322,7 +322,17 @@
       {
          "name": "frnd_1",
          "type": "float",
-         "value": 1.8
+         "value": 0.0
+      },
+      {
+         "name": "msq_1",
+         "type": "float",
+         "value": 1.725
+      },
+      {
+         "name": "mleg_1",
+         "type": "float",
+         "value": 1.0
       },
       {
          "name": "X_2",
@@ -337,32 +347,32 @@
       {
          "name": "Lx_2",
          "type": "float",
-         "value": 40.3705
+         "value": 37.8954
       },
       {
          "name": "Wx_2",
          "type": "float",
-         "value": 18.4337
+         "value": 17.3035
       },
       {
          "name": "Ly_2",
          "type": "float",
-         "value": 37.5035
+         "value": 41.2603
       },
       {
          "name": "Wy_2",
          "type": "float",
-         "value": 29.2956
+         "value": 27.4995
       },
       {
          "name": "rr_2",
          "type": "float",
-         "value": 6.0724
+         "value": 5.7001
       },
       {
          "name": "wr_2",
          "type": "float",
-         "value": 0.7752
+         "value": 0.7277
       },
       {
          "name": "w0_2",
@@ -372,12 +382,12 @@
       {
          "name": "wf_2",
          "type": "float",
-         "value": 2.3526
+         "value": 3.5971
       },
       {
          "name": "kap_2",
          "type": "float",
-         "value": 18.366
+         "value": -16.1677
       },
       {
          "name": "rot_2",
@@ -467,7 +477,7 @@
       {
          "name": "pxr_2",
          "type": "float",
-         "value": 1.3
+         "value": 1.5
       },
       {
          "name": "ssl_2",
@@ -572,12 +582,12 @@
       {
          "name": "rsp_2",
          "type": "float",
-         "value": 0.25
+         "value": 0.355
       },
       {
          "name": "rsd_2",
          "type": "float",
-         "value": 0.84
+         "value": 1.19
       },
       {
          "name": "fl_2",
@@ -587,7 +597,7 @@
       {
          "name": "fh_2",
          "type": "float",
-         "value": 3.0
+         "value": 5.0
       },
       {
          "name": "rb_2",
@@ -597,7 +607,7 @@
       {
          "name": "ra_2",
          "type": "float",
-         "value": 0.84
+         "value": 1.0
       },
       {
          "name": "sgap_2",
@@ -622,12 +632,22 @@
       {
          "name": "frnd_2",
          "type": "float",
-         "value": 1.8
+         "value": 0.0
       },
       {
          "name": "xt_2",
          "type": "float",
          "value": 0.0
+      },
+      {
+         "name": "msq_2",
+         "type": "float",
+         "value": 1.725
+      },
+      {
+         "name": "mleg_2",
+         "type": "float",
+         "value": 1.0
       },
       {
          "name": "X_3",
@@ -642,32 +662,32 @@
       {
          "name": "Lx_3",
          "type": "float",
-         "value": 29.5846
+         "value": 31.0638
       },
       {
          "name": "Wx_3",
          "type": "float",
-         "value": 13.3084
+         "value": 13.9738
       },
       {
          "name": "Ly_3",
          "type": "float",
-         "value": 22.871
+         "value": 24.0145
       },
       {
          "name": "Wy_3",
          "type": "float",
-         "value": 19.4941
+         "value": 20.4688
       },
       {
          "name": "rr_3",
          "type": "float",
-         "value": 4.5708
+         "value": 4.7993
       },
       {
          "name": "wr_3",
          "type": "float",
-         "value": 0.3557
+         "value": 0.3735
       },
       {
          "name": "w0_3",
@@ -772,7 +792,7 @@
       {
          "name": "pxr_3",
          "type": "float",
-         "value": 1.3
+         "value": 1.5
       },
       {
          "name": "ssl_3",
@@ -877,17 +897,17 @@
       {
          "name": "frnd_3",
          "type": "float",
-         "value": 1.8
+         "value": 0.0
       },
       {
          "name": "rsp_3",
          "type": "float",
-         "value": 0.25
+         "value": 0.355
       },
       {
          "name": "rsd_3",
          "type": "float",
-         "value": 0.84
+         "value": 1.19
       },
       {
          "name": "rb_3",
@@ -897,12 +917,12 @@
       {
          "name": "ra_3",
          "type": "float",
-         "value": 0.84
+         "value": 1.0
       },
       {
          "name": "fh_3",
          "type": "float",
-         "value": 3.0
+         "value": 5.0
       },
       {
          "name": "srad_3",
@@ -935,6 +955,16 @@
          "value": 0.0
       },
       {
+         "name": "msq_3",
+         "type": "float",
+         "value": 1.725
+      },
+      {
+         "name": "mleg_3",
+         "type": "float",
+         "value": 1.0
+      },
+      {
          "name": "X_4",
          "type": "float",
          "value": 0.0
@@ -947,32 +977,32 @@
       {
          "name": "Lx_4",
          "type": "float",
-         "value": 9.9009
+         "value": 10.6692
       },
       {
          "name": "Wx_4",
          "type": "float",
-         "value": 4.7335
+         "value": 4.9392
       },
       {
          "name": "Ly_4",
          "type": "float",
-         "value": 10.509
+         "value": 8.4438
       },
       {
          "name": "Wy_4",
          "type": "float",
-         "value": 4.7571
+         "value": 4.3029
       },
       {
          "name": "rr_4",
          "type": "float",
-         "value": 2.5596
+         "value": 2.9128
       },
       {
          "name": "wr_4",
          "type": "float",
-         "value": 0.5904
+         "value": 0.5589
       },
       {
          "name": "w0_4",
@@ -982,12 +1012,12 @@
       {
          "name": "wf_4",
          "type": "float",
-         "value": 1.901
+         "value": 3.4138
       },
       {
          "name": "kap_4",
          "type": "float",
-         "value": -11.8987
+         "value": 4.4571
       },
       {
          "name": "rot_4",
@@ -1077,7 +1107,7 @@
       {
          "name": "pxr_4",
          "type": "float",
-         "value": 1.3
+         "value": 1.5
       },
       {
          "name": "ssl_4",
@@ -1157,17 +1187,17 @@
       {
          "name": "frnd_4",
          "type": "float",
-         "value": 1.8
+         "value": 0.0
       },
       {
          "name": "rsp_4",
          "type": "float",
-         "value": 0.25
+         "value": 0.355
       },
       {
          "name": "rsd_4",
          "type": "float",
-         "value": 0.84
+         "value": 1.19
       },
       {
          "name": "rb_4",
@@ -1177,12 +1207,12 @@
       {
          "name": "ra_4",
          "type": "float",
-         "value": 0.84
+         "value": 1.0
       },
       {
          "name": "fh_4",
          "type": "float",
-         "value": 3.0
+         "value": 5.0
       },
       {
          "name": "msw_4",
@@ -1228,6 +1258,16 @@
          "name": "xt_4",
          "type": "float",
          "value": 0.0
+      },
+      {
+         "name": "msq_4",
+         "type": "float",
+         "value": 1.725
+      },
+      {
+         "name": "mleg_4",
+         "type": "float",
+         "value": 1.0
       }
    ],
    "outputVariables": []

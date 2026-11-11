@@ -4,6 +4,7 @@ G04 MGTU.464656.461, outline*
 %TF.FileFunction,Profile,NP*%
 %ADD10C,0.100000*%
 %LPD*%
+G01*
 D10*
 X0Y0D02*
 X200000000Y0D01*
