@@ -262,21 +262,6 @@ def rough_on_ext(sh, x, ytop, ya, s):
     sh.text(x - 2 * h + 0.7, ya + 2 * h * t + w / 2 + 0.5, s, ha="left", va="center", rot=90, size=S35)
 
 
-def gen_rough2(sh, s="Ra 3,2"):
-    """Знак в правом верхнем углу; у знака в скобках добавлена полка (замечание по чертежам)."""
-    gen_rough(sh, s)
-    k = 1.5
-    h = 3.5 * k
-    t = math.tan(math.radians(30))
-    wv = _E.cw(S50) * len(s) + 2
-    total = 2 * h * t + wv + 3 + 12
-    x = sh.W - 5 - 8 - total + h * t
-    y = sh.H - 5 - 8 - 2 * h
-    xe = x + 2 * h * t + wv
-    xs, ys = xe + 7.5, y + h * 0.9 - 1.8
-    sh.line((xs + 7.0 * t, ys + 5.5), (xs + 7.0 * t + 4.5, ys + 5.5), dl.LW_THIN, track=False)
-
-
 def chamfer_dim(sh, xl, yb, c, s1):
     """Размер фаски ГОСТ 2.307: катет c (мм листа) между выносными линиями, стрелки снаружи, текст на полке выноски."""
     yd = yb - 8
@@ -362,7 +347,7 @@ def sheet_sections(k, nsheet, nsheets):
     secs = k["sec"]
     sh = dl.Sheet("A3", "Секция\nволноводная %s" % tag(k), doc(k, "sec"), MAT, stext(k),
                   "см. табл.", str(nsheet), str(nsheets))
-    gen_rough2(sh)
+    gen_rough(sh)
     v, (xl, xr, yb, yt) = front(sh, k, True, ["pos", "Ø0,02(M)", "В", "Г"])
     L = [s for s in secs if s["lab"] == "λ/4"][0]["L"]
     W, b = k["W"], k["b"]
@@ -404,7 +389,7 @@ def sheet_short(k, nsheet, nsheets):
     Ls = k["Lsc"]
     sh = dl.Sheet("A3", "Короткозамыкатель\n%s" % tag(k), doc(k, "kz"), MAT, stext(k),
                   f3(mass(k, Ls, False) / 1000, 3), str(nsheet), str(nsheets))
-    gen_rough2(sh)
+    gen_rough(sh)
     v, (xl, xr, yb, yt) = front(sh, k, False, ["pos", "Ø0,05(M)", "Б"])
     W = k["W"]
     hs = W * scale(k) / 2
