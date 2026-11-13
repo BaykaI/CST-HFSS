@@ -248,8 +248,51 @@ rough, gen_rough, cutmark = _E.rough, _E.gen_rough, _E.cutmark     # общие 
 dl.Sheet.dim, dl.Sheet.leader = _E.Sheet.dim, _E.Sheet.leader         # размеры с отклонениями, выноски
 
 
+def rough_on_ext(sh, x, ytop, ya, s):
+    """Знак шероховатости на продолжении (выносной линии) вертикальной поверхности x: линия от ytop вниз, вершина знака
+    в (x, ya), знак слева от линии (со стороны обработки), повёрнут на 90°, значение под полкой."""
+    h = 3.5
+    t = math.tan(math.radians(30))
+    w = _E.cw(S35) * len(s) + 2
+    sh.line((x, ytop), (x, ya - 2), dl.LW_THIN)
+    sh.line((x, ya), (x - h, ya - h * t), dl.LW_THIN)
+    sh.line((x, ya), (x - 2 * h, ya + 2 * h * t), dl.LW_THIN)
+    sh.line((x - h, ya - h * t), (x - h, ya + h * t), dl.LW_THIN)
+    sh.line((x - 2 * h, ya + 2 * h * t), (x - 2 * h, ya + 2 * h * t + w), dl.LW_THIN)
+    sh.text(x - 2 * h + 0.7, ya + 2 * h * t + w / 2 + 0.5, s, ha="left", va="center", rot=90, size=S35)
+
+
+def gen_rough2(sh, s="Ra 3,2"):
+    """Знак в правом верхнем углу; у знака в скобках добавлена полка (замечание по чертежам)."""
+    gen_rough(sh, s)
+    k = 1.5
+    h = 3.5 * k
+    t = math.tan(math.radians(30))
+    wv = _E.cw(S50) * len(s) + 2
+    total = 2 * h * t + wv + 3 + 12
+    x = sh.W - 5 - 8 - total + h * t
+    y = sh.H - 5 - 8 - 2 * h
+    xe = x + 2 * h * t + wv
+    xs, ys = xe + 7.5, y + h * 0.9 - 1.8
+    sh.line((xs + 7.0 * t, ys + 5.5), (xs + 7.0 * t + 4.5, ys + 5.5), dl.LW_THIN, track=False)
+
+
+def chamfer_dim(sh, xl, yb, c, s1):
+    """Размер фаски ГОСТ 2.307: катет c (мм листа) между выносными линиями, стрелки снаружи, текст на полке выноски."""
+    yd = yb - 8
+    sh.line((xl, yb + c), (xl, yd - 1.5), dl.LW_THIN)
+    sh.line((xl + c, yb), (xl + c, yd - 1.5), dl.LW_THIN)
+    sh.line((xl - 6, yd), (xl + c + 6, yd), dl.LW_THIN)
+    sh.arrow((xl, yd), (1, 0))
+    sh.arrow((xl + c, yd), (-1, 0))
+    pos = (xl + c + 4, yb - 26)
+    sh.leader((xl + c / 2, yd), pos, s1, arrow=False)
+    wsh = _E.cw(1.0) * len(s1) + 2
+    sh.text(pos[0] + wsh / 2, pos[1] - 0.8, "4 фаски", va="top")
+
+
 # ============================================================================================ главный вид фланца
-def front(sh, k, window):
+def front(sh, k, window, posframe):
     kk = scale(k)
     v = V(sh, CX, CY, kk)
     W, ch, a, b, A, A1, d = k["W"], k["ch"], k["a"], k["b"], k["A"], k["A1"], k["d"]
@@ -265,10 +308,10 @@ def front(sh, k, window):
     sh.center((xl - 3, CY), (xr + 3, CY))
     sh.center((CX, yb - 3), (CX, yt + 3))
     yy = W / 2 - ch - 1
-    v.dim((-W / 2, yy), (W / 2, yy), (yt + 24) - v.p(0, yy)[1], g(W), tpos=0.3)
+    v.dim((-W / 2, yy), (W / 2, yy), (yt + 24) - v.p(0, yy)[1], "%s±0,1" % g(W), tpos=0.3)
     v.dim((-A / 2, A1 / 2), (A / 2, A1 / 2), (yt + 12) - v.p(0, A1 / 2)[1], "%s±0,05" % g(A))
     xx = -W / 2 + ch + 1
-    v.dim((xx, -W / 2), (xx, W / 2), (xl - 24) - v.p(xx, 0)[0], g(W), "v")
+    v.dim((xx, -W / 2), (xx, W / 2), (xl - 24) - v.p(xx, 0)[0], "%s±0,1" % g(W), "v")
     v.dim((-A / 2, -A1 / 2), (-A / 2, A1 / 2), (xl - 12) - v.p(-A / 2, 0)[0], "%s±0,05" % g(A1), "v")
     tol = k["wnd_tol"]
     yd, xd = yb - 13, xr + 13
@@ -284,11 +327,12 @@ def front(sh, k, window):
     tip = v.p(hx + d / 2 * 0.707, hy + d / 2 * 0.707)
     pos = (xr + 8, yt + 36)
     sh.leader(tip, pos, "4 отв. Ø%sH9" % g(d))
-    cpos = (xl + 4, yb - 30)
-    s1 = "%s×45°" % g(ch)
-    sh.leader(v.p(-W / 2 + ch / 2, -W / 2 + ch / 2), cpos, s1)
-    wsh = _E.cw(1.0) * len(s1) + 2
-    sh.text(cpos[0] + wsh / 2, cpos[1] - 0.8, "4 фаски", va="top")
+    fcf(sh, pos[0], pos[1] - 6.0, posframe)          # позиционный допуск - рамкой под полкой (ГОСТ 2.308)
+    if window:                                        # базы В и Г - плоскости симметрии окна (на размерных линиях)
+        sgn = 1 if b * kk > 16 else -1              # у короткого размера текст вынесен вверх - базу ставим снизу
+        datum(sh, (xd, v.p(0, sgn * b / 2)[1]), (0, sgn), "В", 9)
+        datum(sh, (v.p(a / 2, 0)[0], yd), (1, 0), "Г", 9)
+    chamfer_dim(sh, xl, yb, ch * kk, "%s×45°" % g(ch))
     cutmark(sh, (CX, yt + 30), (0, 1), "А", (1, 0), inner=True)
     cutmark(sh, (CX, yb - 38), (0, -1), "А", (1, 0), inner=True)
     return v, (xl, xr, yb, yt)
@@ -302,6 +346,8 @@ def section(sh, k, L, window, ylab):
     if window:
         w.rect(0, b / 2, L, W / 2, hatch="////")
         w.rect(0, -W / 2, L, -b / 2, hatch="////")
+        w.line((0, -b / 2), (0, b / 2))               # видимые рёбра стенки окна за секущей плоскостью
+        w.line((L, -b / 2), (L, b / 2))
     else:
         w.rect(0, -W / 2, L, W / 2, hatch="////")
     sh.center(w.p(-2, 0), w.p(L + 2, 0))
@@ -316,19 +362,21 @@ def sheet_sections(k, nsheet, nsheets):
     secs = k["sec"]
     sh = dl.Sheet("A3", "Секция\nволноводная %s" % tag(k), doc(k, "sec"), MAT, stext(k),
                   "см. табл.", str(nsheet), str(nsheets))
-    gen_rough(sh)
-    v, (xl, xr, yb, yt) = front(sh, k, True)
+    gen_rough2(sh)
+    v, (xl, xr, yb, yt) = front(sh, k, True, ["pos", "Ø0,02(M)", "В", "Г"])
     L = [s for s in secs if s["lab"] == "λ/4"][0]["L"]
     W, b = k["W"], k["b"]
     hs = W * scale(k) / 2
     st, sb = SCY + hs, SCY - hs
     w, Lk = section(sh, k, L, True, st + 9)
     w.dim((0, -W / 2), (L, -W / 2), -10, "L±0,005")
-    fcf(sh, SX - 38, st - 6, ["flat", "0,002"], tip=w.p(0, W / 2 - 3), side="right")
+    fcf(sh, SX - 38, st - 11, ["flat", "0,002"], tip=(SX, st - 8), side="right")     # выноски по нормали к торцам
     x2 = SX + Lk
-    fcf(sh, x2 + 14, st - 1, ["flat", "0,002"], tip=w.p(L, W / 2 - 3), side="left")
-    fcf(sh, x2 + 14, st - 7, ["par", "0,002", "Б"])
-    rough(sh, (SX - 30, SCY - 16), "Ra 0,2", tip=w.p(0, -b / 2 - 3))
+    fcf(sh, x2 + 14, st - 8, ["flat", "0,002"])
+    fcf(sh, x2 + 14, st - 14, ["par", "0,002", "Б"])
+    sh.line((x2 + 14, st - 8), (x2, st - 8), dl.LW_THIN)
+    sh.arrow((x2, st - 8), (-1, 0), L=2.5, Wd=0.8)
+    rough_on_ext(sh, SX, sb, sb - 33, "Ra 1,6")
     rough(sh, (x2 + 20, sb + 14), "Ra 0,2", tip=w.p(L, -W / 2 + 8))
     fcf(sh, x2 + 24, SCY + 5, ["perp", "0,005" if k["key"] == "16x8" else "0,003", "Б"], tip=w.p(L * 0.35, b / 2))
     rough(sh, (x2 + 26, SCY - 10), "Ra 0,4", tip=w.p(L * 0.55, -b / 2))
@@ -336,13 +384,12 @@ def sheet_sections(k, nsheet, nsheets):
     rows = []
     for s in secs:
         rows.append([doc(k, "sec") + s["suf"], s["lab"], f3(s["L"]), f3(mass(k, s["L"], True) / 1000, 3), "лист 8"])
-    sh.table(258, 110, ["Обозначение", "Мера", "L, мм", "Масса, кг", "Заготовка"],
+    sh.table(258, 100, ["Обозначение", "Мера", "L, мм", "Масса, кг", "Заготовка"],
              rows, [42, 16, 24, 24, 30])
     notes = [
         "Окно %s×%s и 4 отв. Ø%sH9 обрабатывать электроэрозией за одну установку; радиусы в углах окна не более %s."
         % (g(k["a"]), g(k["b"]), g(k["d"]), g(k["R"])),
-        "Позиционный допуск осей отверстий относительно осей окна Ø0,02, зависимый.",
-        "Кромки окна острые, не притуплять; заусенцы не допускаются.",
+        "Кромки окна не притуплять; заусенцы не допускаются.",
         "Перед чистовой обработкой - отжиг 200…250 °C, 1 ч, вакуум или аргон, охлаждение с печью.",
         "Маркировать лазером на боковой грани: обозначение, мера, порядковый номер.",
         "Наружные кромки притупить 0,2…0,3×45°.",
@@ -357,24 +404,22 @@ def sheet_short(k, nsheet, nsheets):
     Ls = k["Lsc"]
     sh = dl.Sheet("A3", "Короткозамыкатель\n%s" % tag(k), doc(k, "kz"), MAT, stext(k),
                   f3(mass(k, Ls, False) / 1000, 3), str(nsheet), str(nsheets))
-    gen_rough(sh)
-    v, (xl, xr, yb, yt) = front(sh, k, False)
+    gen_rough2(sh)
+    v, (xl, xr, yb, yt) = front(sh, k, False, ["pos", "Ø0,05(M)", "Б"])
     W = k["W"]
     hs = W * scale(k) / 2
     st, sb = SCY + hs, SCY - hs
     w, Lk = section(sh, k, Ls, False, st + 9)
     w.dim((0, -W / 2), (Ls, -W / 2), -10, "%s±0,1" % g(Ls))
-    fcf(sh, SX - 38, st - 6, ["flat", "0,002"], tip=w.p(0, W / 2 - 3), side="right")
+    fcf(sh, SX - 38, st - 11, ["flat", "0,002"], tip=(SX, st - 8), side="right")     # выноски по нормали к торцам
     x2 = SX + Lk
-    fcf(sh, x2 + 14, st - 7, ["par", "0,01", "Б"], tip=w.p(Ls, W / 2 - 3), side="left")
-    rough(sh, (SX - 30, SCY + 2), "Ra 0,2", tip=w.p(0, -3))
+    fcf(sh, x2 + 14, st - 11, ["par", "0,01", "Б"], tip=(x2, st - 8), side="left")
+    rough_on_ext(sh, SX, sb, sb - 33, "Ra 1,6")
     rough(sh, (x2 + 20, sb + 14), "Ra 1,6", tip=w.p(Ls, -W / 2 + 8))
     notes = [
-        "4 отв. Ø%sH9: позиционный допуск Ø0,05, зависимый." % g(k["d"]),
         "Поверхность Б - рабочая: риски, раковины и поры не допускаются; не маркировать.",
         "Перед чистовой обработкой - отжиг 200…250 °C, 1 ч, вакуум или аргон, охлаждение с печью.",
         "Маркировать лазером на боковой грани: обозначение, порядковый номер.",
-        "Наружные кромки притупить 0,2…0,3×45°.",
         "Остальные ТТ по ОСТ 4ГО.070.014.",
     ]
     tnotes2(sh, notes)
