@@ -1242,6 +1242,9 @@ ROUGH = (360.0, 274.0, 415.0, 292.0)                  # «Ra … (√)» в пр
 TXT_PAD = 0.3                                         # поле белой подложки надписей, мм (прерывание штриховки)
 
 
+TOL_OUTLINE = "±0,1"                                  # предельные отклонения контура платы (ТТ платы)
+
+
 def kscales(kmax, kmin=0.05):
     """Масштабы ряда ГОСТ 2.302 от kmax вниз."""
     return [k for k in GOST_K if kmin - 1e-12 <= k <= kmax + 1e-12]
@@ -1337,6 +1340,12 @@ def apply_dims(V, dims):
         if isinstance(it, dict) and "depth" in it:
             _dim_depth(V, it)
             continue
+        if isinstance(it, dict) and "chamfer" in it:
+            _chamfer_dim(V, it)
+            continue
+        if isinstance(it, dict) and "edge" in it:            # видимое ребро за секущей плоскостью (основная линия)
+            V.S.line(V.P(*it["edge"][0]), V.P(*it["edge"][1]), E.LW_MAIN)
+            continue
         if isinstance(it, dict):
             tip = V.P(*it["leader"])
             dx, dy = it.get("dx", 15), it.get("dy", 15)
@@ -1358,7 +1367,8 @@ def apply_dims(V, dims):
             V.S.leader(tip, pos, tx, ha=it.get("ha", "left" if dx >= 0 else "right"),
                        size=it.get("size", _lsize(V.S, tx)), arrow=not dot, dot=dot)
             continue
-        p, q, off, s, o = it
+        p, q, off, s, o = it[:5]
+        tol = it[5] if len(it) > 5 else None                 # предельные отклонения мелким шрифтом (eskd.Sheet.dim tol)
         L = abs(q[0] - p[0]) if o == "h" else abs(q[1] - p[1])
         if s is None:
             s = fm(L)
@@ -1370,7 +1380,54 @@ def apply_dims(V, dims):
             lvl = (V.P(0, off[1])[1] if o == "h" else V.P(off[1], 0)[0]) + off[2]
             a, b = V.P(*p)[i], V.P(*q)[i]
             off = lvl - max(a, b) if lvl > max(a, b) else lvl - min(a, b)
-        V.dim(p, q, off, s, o)
+        if tol is not None and isinstance(tol, (tuple, list)) and tol[0] == "":
+            # нулевое верхнее отклонение не пишут (ГОСТ 2.307): «⌀157,8₋₁» — нижнее на своём месте, верхнее убрать
+            n = len(V.S.texts)
+            V.dim(p, q, off, s, o, tol=("0", tol[1]))
+            for t_ in [t_ for t_ in V.S.texts[n:] if t_.get_text() == "0"]:
+                t_.remove()
+                V.S.texts.remove(t_)
+        elif tol is not None:
+            V.dim(p, q, off, s, o, tol=tol)
+        else:
+            V.dim(p, q, off, s, o)
+
+
+def _chamfer_dim(V, it):
+    """Размер фаски 45° (ГОСТ 2.307; замечание рецензента 13.11.2026 — как eskd.chamfer_dim, но для любого угла):
+    dict(chamfer=(u, v) — точка пересечения продолжений кромок (вершина срезанного угла), e=(eu, ev) — единичный вектор
+    кромки, вдоль которой стоит размер катета, f=(fu, fv) — второй кромки (оба — от вершины вдоль детали), c=катет (мм
+    модели), text='0,8×45°', count='2 фаски' (под полкой, '' — нет), drop=мм листа (вынос размерной линии за вершину
+    против f), pos=(dx, dy) — начало полки от середины размерной линии, мм листа).
+    Выносные линии — от концов фаски (на первой — через вершину), стрелки снаружи, надпись на полке выноски."""
+    S = V.S
+    e, f = np.array(it["e"], float), np.array(it["f"], float)
+    e, f = e / np.linalg.norm(e), f / np.linalg.norm(f)
+    C = np.array(V.P(*it["chamfer"]), float)
+    cs = it["c"] * V.k
+    d = it.get("drop", 8.0)
+    A, B = C + f * cs, C + e * cs
+    a, b = C - f * d, B - f * d
+    n0 = len(S.segs)
+    S.line(tuple(A), tuple(C - f * (d + 1.5)), E.LW_THIN)
+    S.line(tuple(B), tuple(B - f * (d + 1.5)), E.LW_THIN)
+    n1 = len(S.segs)
+    S.line(tuple(a - e * 6), tuple(b + e * 6), E.LW_THIN)
+    S.arrow(tuple(a), e)
+    S.arrow(tuple(b), -e)
+    if hasattr(S, "_extsegs"):
+        S._extsegs += S.segs[n0:n1]
+        S._dimsegs += S.segs[n1:]
+    m = (a + b) / 2
+    dx, dy = it.get("pos", (6.0, -18.0))
+    pos = (m[0] + dx, m[1] + dy)
+    size = getattr(S, "dsize", E.S35)
+    s1 = kd_fix(it["text"])
+    S.leader(tuple(m), pos, s1, ha="left" if dx >= 0 else "right", size=size, arrow=False)
+    cnt = it.get("count", "")
+    if cnt:
+        wsh = E.cw(size) * len(s1) + 2
+        S.text(pos[0] + (wsh / 2 if dx >= 0 else -wsh / 2), pos[1] - 0.8, cnt, va="top", size=size)
 
 
 def _dim_depth(V, it):
@@ -1554,7 +1611,12 @@ def _fit_frame(S):
 
 def draw_check(S, pdf, png, logl, dxf=True):
     """check() листа -> лог; подложка под надписями (штриховку под размерными числами прерывают — ГОСТ 2.307);
-    DXF листа (мм листа) рядом с PNG; лист -> PDF и PNG 110 dpi."""
+    DXF листа (мм листа) рядом с PNG; лист -> PDF и PNG 110 dpi.
+    14.11.2026: на листах ЕСКД без длинного тире (требование пользователя): « — » -> «: »."""
+    for t_ in S.ax.texts:
+        s_ = t_.get_text()
+        if "—" in s_:
+            t_.set_text(s_.replace(" — ", ": ").replace("—", "-"))
     _fit_frame(S)
     bad = check_sheet(S)
     logl.append("%s: %s (размерные числа %s мм)" % (Path(png).name, "наездов нет" if not bad else "НАЕЗДЫ: " +
@@ -1921,13 +1983,17 @@ def _best_sheet(build, variants):
 
 def gen_rough_none(S):
     """Знак ГОСТ 2.309 «поверхности по данному чертежу не обрабатываются» (√ с окружностью) в правом верхнем углу —
-    для деталей из листа (вырубка/лазер), у которых шероховатость не назначается."""
-    x, y = S.W - 30, S.H - 17
-    h = 3.5
+    для деталей из листа (вырубка/лазер), у которых шероховатость не назначается.
+    14.11.2026 (замечания рецензента 13.11, ГОСТ 2.309 п. 2.6): знак в правом верхнем углу — в 1,5 раза крупнее знаков на
+    изображении, 5-10 мм от верхней и правой линий рамки (было: обычный размер, 21 мм от рамки)."""
+    k = 1.5
+    h = 3.5 * k
     t = math.tan(math.radians(30))
+    x = S.W - 5 - 8 - 2 * h * t                 # правый конец знака — 8 мм от правой линии рамки
+    y = S.H - 5 - 8 - 2 * h                     # верх знака — 8 мм от верхней линии рамки
     S.line((x, y), (x - h * t, y + h), E.LW_THIN, track=False)
     S.line((x, y), (x + 2 * h * t, y + 2 * h), E.LW_THIN, track=False)
-    r = 0.9
+    r = 0.9 * k
     S.circle((x, y + 2 * r), r, E.LW_THIN, track=False)
 
 
@@ -2239,15 +2305,16 @@ def drawings_pcb(A, G, P, d, logl, product):
         yc = (yb + yt) / 2
         kd_cutmark(S, (xl - 10, yc), (1, 0), "А", (0, 1))
         kd_cutmark(S, (xr + 10, yc), (-1, 0), "А", (0, 1))
-        S.dim((xl, yb), (xr, yb), -10, fm(Wb), "h", size=S.dsize)
-        S.dim((xl, yb), (xl, yt), -20, fm(Hb), "v", size=S.dsize)
+        # габариты — с предельными отклонениями контура платы (ТТ платы ±0,1; замечание рецензента 13.11.2026)
+        S.dim((xl, yb), (xr, yb), -10, fm(Wb) + TOL_OUTLINE, "h", size=S.dsize)
+        S.dim((xl, yb), (xl, yt), -20, fm(Hb) + TOL_OUTLINE, "v", size=S.dsize)
         th = I["T"] * k
         ys = yt + 17
         if th < 2.0:                     # узкое сечение — зачернить (ГОСТ 2.306, п. 7)
             S.poly([(xl, ys), (xr, ys), (xr, ys + th), (xl, ys + th)], E.LW_THIN, fill="k")
         else:                            # неметалл — сетка (ГОСТ 2.306)
             S.poly([(xl, ys), (xr, ys), (xr, ys + th), (xl, ys + th)], E.LW_MAIN, hatch="xx")
-        S.dim((xr, ys), (xr, ys + th), 8, fm(I["T"], 3), "v", size=S.dsize)
+        S.dim((xr, ys), (xr, ys + th), 8, fm(I["T"], 3) + "*", "v", size=S.dsize)   # толщина — по материалу (справочно)
         E.view_label(S, (xl + xr) / 2, ys + th + 8.5, "А–А")
         if has_bot:                      # направление взгляда для вида Б — на нижнюю сторону платы
             xa = xl + 0.72 * (xr - xl)
@@ -2264,11 +2331,15 @@ def drawings_pcb(A, G, P, d, logl, product):
             _pcb_vias(V, G, tr)
         E.view_label(S, X0 + Wb * k / 2, Y0 + Hb * k + 8, "Б")
 
-    tt0 = ["Материал основания — %s толщиной %s мм; фольга медная %s мкм %s." % (
+    rect = len(ol) == 4 and all(min(abs(a_[0] - b_[0]), abs(a_[1] - b_[1])) < 1e-6 for a_, b_ in zip(ol, np.roll(ol, -1, 0)))
+    tt0 = ["* Размер для справок.",
+           "Материал основания — %s толщиной %s мм; фольга медная %s мкм %s." % (
                I["mat"], fm(I["T"], 3), fm(I["tcu"] * 1000, 0),
                "с двух сторон" if has_bot else "(медь — только на верхней стороне, нижнюю фольгу стравить)"),
            "Класс точности %d по ГОСТ Р 53429-2009." % I["cls"],
-           "Предельные отклонения размеров: проводящего рисунка %s, контура платы ±0,1 мм." % I["tol"],
+           # контур прямоугольный — его размеры (габариты) с отклонениями на поле чертежа, в ТТ не дублируются
+           ("Предельные отклонения размеров проводящего рисунка %s." % I["tol"]) if rect else
+           ("Предельные отклонения размеров: проводящего рисунка %s, контура платы ±0,1 мм." % I["tol"]),
            "Проводящий рисунок показан штриховкой. Размеры рисунка верхнего слоя — см. лист 2 и файлы фотошаблонов "
            "(папка 01_Gerber); начало координат — левый нижний угол платы на главном виде."]
     if I["edge"]:
@@ -2279,6 +2350,11 @@ def drawings_pcb(A, G, P, d, logl, product):
     tt0.append("Паяльную маску и маркировку не наносить.")
     # ТТ — только на первом листе документа (ГОСТ 2.316): указания плагина к рисунку верхнего слоя — сюда же
     tt0 += list(getattr(mod, "notes_pcb", lambda P, G: [])(P, G))
+    # ТТ не дублируют поле чертежа (замечание рецензента 13.11.2026): размер сплошной земли, равный габариту платы,
+    # уже задан габаритными размерами — в пункте ТТ только «на всю плату»
+    wh = r"(?:во всю плату |на всю плату )?(?:%s × %s|%s × %s) мм" % (re.escape(fm(Wb)), re.escape(fm(Hb)),
+                                                                       re.escape(fm(Hb)), re.escape(fm(Wb)))
+    tt0 = [re.sub(r"(сплошная медь \(земля\)) " + wh, r"\1 на всю плату", x) for x in tt0]
     table0 = None
     if I["holes"]:
         grp = {}
@@ -2518,6 +2594,16 @@ def drawings_metal(A, P, d, logl, product):
     cl_u = A.get("center_line", "v") == "u"
     sheets = []
 
+    def edges(S, V):
+        """Видимые рёбра за секущей плоскостью (стенки окон, отверстий, тракта; замечание рецензента 13.11.2026):
+        плагин edges_metal(P) или edges_metal(P, loops) (loops — петли сечения [(тело, (u, v))]) ->
+        [((u1, v1), (u2, v2))] — основная линия поверх разреза."""
+        fn = getattr(mod, "edges_metal", None)
+        if fn is None:
+            return
+        for p_, q_ in (fn(P, loops) if fn.__code__.co_argcount > 1 else fn(P)):
+            S.line(V.P(*p_), V.P(*q_), E.LW_MAIN)
+
     def axis(S, V, k):
         if cl_u:        # ось излучения вдоль v (разрез u = x, v = z): осевая — вертикаль u = 0
             S.center(V.P(0, vmin - 5 / k), V.P(0, vmax + 5 / k))
@@ -2528,6 +2614,7 @@ def drawings_metal(A, P, d, logl, product):
     def main00(S, k, X0, Y0):
         V = View(S, k, X0, Y0, umin, vmin)
         _metal_section(V, loops, hatch, k)
+        edges(S, V)
         axis(S, V, k)
         # габариты (справочные): выносные линии — от точек контура (а не от угла габаритного прямоугольника)
         pa, pb, pc, pd = _extreme_pts(loops)
@@ -2586,6 +2673,7 @@ def drawings_metal(A, P, d, logl, product):
     def main01(S, k, X0, Y0):
         V = View(S, k, X0, Y0, umin, vmin)
         _metal_section(V, loops, hatch, k)
+        edges(S, V)
         axis(S, V, k)
         if hasattr(mod, "dims_metal"):
             apply_dims(V, mod.dims_metal(P))

@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461356.5219560186
+2461359.6146064815
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461356.5219560186
+2461359.6146064815
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{C5F83F56-D16A-4121-B70F-9063F5B620F8}
+{7EC52997-8795-4D4C-A7E6-0C5AA6BD8C2C}
   9
 $VERSIONGUID
   2
-{50B42481-C64A-45AA-8C9C-DDD2420A7460}
+{C25DF450-3172-4637-AB57-CE4EA38ECEBB}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -4611,7 +4611,7 @@ AcDbText
  40
 2.5
   1
-2. Переходное отверстие ⌀0,5 в центре каждой антенны соединяет площадку ⌀0,9 стороны 2 с
+2. Переходное отверстие в центре каждой антенны соединяет площадку ⌀0,9 стороны 2 с центральной
  11
 230.0
  21
@@ -4641,7 +4641,7 @@ AcDbText
  40
 2.5
   1
-    центральной площадкой стороны 1.
+    площадкой стороны 1.
  11
 230.0
  21
@@ -5653,7 +5653,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-11-11T09:31:37.083597+00:00
+1.4.4 @ 2026-11-14T11:45:02.372784+00:00
   0
 DICTIONARYVAR
   5
@@ -5665,7 +5665,7 @@ DictionaryVariables
 280
 0
   1
-1.4.4 @ 2026-11-11T09:31:37.084596+00:00
+1.4.4 @ 2026-11-14T11:45:02.374785+00:00
   0
 ENDSEC
   0

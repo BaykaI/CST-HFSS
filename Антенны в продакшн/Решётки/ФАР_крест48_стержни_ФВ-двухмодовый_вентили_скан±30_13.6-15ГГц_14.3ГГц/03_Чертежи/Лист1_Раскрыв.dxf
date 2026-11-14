@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461327.6585069443
+2461360.0021180557
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461327.6585069443
+2461360.0021180557
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{94CEDF39-F6ED-40DD-B5FE-049EC1A3DF59}
+{0F827DDE-6AD5-4F25-9D56-FDAD97FB7100}
   9
 $VERSIONGUID
   2
-{5792CF86-D8C5-4D37-AAEC-96398A976FC2}
+{40D0F831-3EFC-437C-9950-D9954000F497}
   9
 $EXTNAMES
 290
@@ -17639,7 +17639,7 @@ AcDbText
  40
 2.5
   1
-1. Сетка 12×10 мм; плечи креста по 4 ряда; 48 каналов; поляризация E ∥ y.
+1. Сетка прямоугольная; плечи креста по 4 ряда; 48 каналов; поляризация E ∥ y.
  11
 234.0
  21
@@ -17872,8 +17872,6 @@ A
 0
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -17932,8 +17930,6 @@ B
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -17944,8 +17940,6 @@ C
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -17956,8 +17950,6 @@ D
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -17976,8 +17968,6 @@ E
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -18000,8 +17990,6 @@ F
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -18016,8 +18004,6 @@ DICTIONARY
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -18032,8 +18018,6 @@ DICTIONARY
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -18044,8 +18028,6 @@ ACDBDICTIONARYWDFLT
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -18070,8 +18052,6 @@ DICTIONARY
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -18082,8 +18062,6 @@ DICTIONARY
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -18094,8 +18072,6 @@ DICTIONARY
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -18862,6 +18838,8 @@ DICTIONARY
 A
 100
 AcDbDictionary
+280
+1
 281
 1
   3
@@ -18883,7 +18861,7 @@ DictionaryVariables
 280
 0
   1
-1.4.1 @ 2026-10-13T12:48:15.510339+00:00
+1.4.4 @ 2026-11-14T21:03:03.499547+00:00
   0
 DICTIONARYVAR
   5
@@ -18895,7 +18873,7 @@ DictionaryVariables
 280
 0
   1
-1.4.1 @ 2026-10-13T12:48:15.544481+00:00
+1.4.4 @ 2026-11-14T21:03:03.508057+00:00
   0
 ENDSEC
   0

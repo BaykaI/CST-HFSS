@@ -266,7 +266,7 @@ def detail_patch(sh, ctr, k):
     sh.center(P(-2.5, YF), P(2.5, YF))
     # сторона a (по горизонтали - сверху, по вертикали - справа), срез, паз, выступ, положение отверстия
     sh.dim(P(-h, h), P(h, h - G["c"]), (P(0, h)[1] + 22) - P(-h, h)[1], f2(G["Lp"]))
-    sh.dim(P(h, -h), P(h - G["c"], h), (P(h, 0)[0] + 10) - P(h, -h)[0], f2(G["Lp"]), orient="v")
+    sh.dim(P(h, -h), P(h - G["c"], h), (P(h, 0)[0] + 10) - P(h, -h)[0], f2(G["Lp"]), orient="v", tpos=0.75)
     chamfer_dim_tr(sh, P(h, 0)[0], P(0, h)[1], G["c"] * k, f2(G["c"]) + "×45°", "2 угла")
     s_tip = P(G["ls"] * 0.3 * 0.707 + G["ws"] * 0.25, -G["ls"] * 0.3 * 0.707 + G["ws"] * 0.25)
     sh.leader(s_tip, (P(h, 0)[0] + 16, P(0, 0)[1] - 16), "Паз %s×%s" % (f2(G["ls"]), f2(G["ws"])))
@@ -299,7 +299,7 @@ def sheet_A(pdf, out):
     sh.text(x_left - 3.5, oy - 3.5, "0", size=E.S35)
     # размеры: плата, патч, положение питания
     v.dim((0, 0), (0, S), -12, f2(S) + "±0,2", orient="v")         # габариты с отклонениями (замечание 13.11)
-    v.dim((0, 0), (S, 0), -10, f2(S) + "±0,2")
+    v.dim((0, 0), (S, 0), -10, f2(S) + "±0,2", tpos=0.3)
     # выносной элемент А - патч (4:1)
     dc = v.p(*c(0, -1.2))
     E.detail_circle(sh, dc, 10.0 * k, "А", (x_left + S * k * 0.62, oy + S * k * 0.82))
@@ -376,10 +376,10 @@ def sheet_B(pdf, out):
     hole_numbers(sh, v, holes)
     sh.text(x_left - 3.5, oy - 3.5, "0", size=E.S35)
     v.dim((0, 0), (0, S), -12, f2(S) + "±0,2", orient="v")
-    v.dim((0, 0), (S, 0), -10, f2(S) + "±0,2")
+    v.dim((0, 0), (S, 0), -10, f2(S) + "±0,2", tpos=0.13)
     p, o2, q2 = G["p"], OUTER / 2, INNER / 2
     # шаг (между центрами двух колонок, по вертикальным осям), наружный и внутренний размер кольца, габарит массива
-    x1, x2 = -0.5 * p, 0.5 * p
+    x1, x2 = -0.5 * p, -1.5 * p                       # текст размера с допуском выходит влево, подальше от выносок колец
     ytop_ring = 1.5 * p + o2
     sh.dim(v.p(*c(x1, ytop_ring)), v.p(*c(x2, ytop_ring)), (y_top + 8) - v.p(*c(x1, ytop_ring))[1], f2(p) + "±0,05")
     sh.dim(v.p(*c(-1.5 * p - o2, -1.5 * p - o2)), v.p(*c(1.5 * p + o2, -1.5 * p - o2)),
@@ -443,7 +443,7 @@ def detail_feed(sh, ctr, k):
     sh.center((X(0), Z(-4.5)), (X(0), Z(H + 1.5)))
     sh.dim((X(XR), Z(zA0)), (X(XR), Z(zA1)), 10, f2(T, 1) + "*", orient="v")       # на СБ - справочные
     sh.dim((X(XL), Z(zB0)), (X(XL), Z(zB1)), -10, f2(T, 1) + "*", orient="v")
-    sh.dim((X(-RO), Z(0) - cw), (X(RO), Z(0) - cw), -(3.5 * k + 9), "⌀" + f2(2 * RO) + "*")
+    sh.dim((X(-RO), Z(0) - cw), (X(RO), Z(0) - cw), -(3.5 * k + 14), "⌀" + f2(2 * RO) + "*")
     sh.leader((X(-0.635) - 0.2, Z(zA0 + T * 0.75)), (X(-5.0), Z(H) + 7), "⌀" + f2(PIN_HOLE) + "*", ha="right")
 
 
@@ -489,7 +489,7 @@ def sheet_SB(pdf, out):
     sh.dim((X(S / 2), Z(0)), (X(S / 2), Z(H)), 16, f2(H, 2) + "*", orient="v")
     E.detail_circle(sh, (X(0), Z(0.5)), 9.0, "Б", (X(14), Z(H) + 14))
     detail_feed(sh, (322.0, 150.0), 5.0)
-    sh.dim((X(-S / 2), Z(0)), (X(S / 2), Z(0)), -26, f2(S) + "*")
+    sh.dim((X(-S / 2), Z(0)), (X(S / 2), Z(0)), -26, f2(S) + "*", tpos=0.35)
     # позиции
     L = X(-S / 2) - 16
     R = X(S / 2) + 36
@@ -514,7 +514,7 @@ def sheet_SB(pdf, out):
     sh.circle((Xp(KEY[0]), Yp(KEY[1])), KEY_D / 2 * k)
     cutmark(sh, (Xp(-S / 2) - 12, Yp(YF)), (1, 0), "А", (0, 1))
     cutmark(sh, (Xp(S / 2) + 12, Yp(YF)), (-1, 0), "А", (0, 1))
-    sh.dim((Xp(-S / 2), Yp(-S / 2)), (Xp(S / 2), Yp(-S / 2)), -9, f2(S) + "*")
+    sh.dim((Xp(-S / 2), Yp(-S / 2)), (Xp(S / 2), Yp(-S / 2)), -9, f2(S) + "*", tpos=0.35)
     sh.dim((Xp(0), Yp(0)), (Xp(0), Yp(YF)), -40 - (Xp(0) - Xp(-S / 2)) + 40, f2(-YF) + "*", orient="v") if False else None
     sh.leader((Xp(KEY[0]) - 0.8, Yp(KEY[1]) + 0.8), (Xp(-S / 2) + 4, Yp(S / 2) + 10), "Ключ ⌀%s" % f2(KEY_D), ha="left")
     EP.pos(sh, (Xp(CORNER) + 1.6, Yp(CORNER) + 1.6), (Xp(S / 2) + 14, Yp(S / 2) + 4), 4)

@@ -359,7 +359,7 @@ TOL_C = "±0,2"
 
 def side_view(sh, x_left, ys, k, label_b=False):
     sh.rect(x_left, ys - T * k, S * k, T * k)
-    sh.dim((x_left + S * k, ys - T * k), (x_left + S * k, ys), 8, f2(T, 1) + TOL_C, orient="v")
+    sh.dim((x_left + S * k, ys - T * k), (x_left + S * k, ys), 8, f2(T, 1) + "*", orient="v")      # толщина материала - справочно (допуска толщины в ТТ нет)
 
 
 def sheet_gnd(pdf, out):
@@ -413,6 +413,7 @@ def sheet_gnd(pdf, out):
         "Покрытие открытой меди - иммерсионное золото.",
         "Паяльную маску и маркировку не наносить.",
         "Остальные ТТ по ОСТ 4ГО.070.014."]
+    tt.append("* Размер для справок.")
     sh.tnotes(EP.nb(tt), y=sh.stamp_top + 5)
     return EP.finish(sh, pdf, out, "02_%s_Плата_земли" % CG)
 
@@ -482,6 +483,7 @@ def sheet_patch(pdf, out):
         "Покрытие открытой меди - иммерсионное золото.",
         "Паяльную маску и маркировку не наносить.",
         "Остальные ТТ по ОСТ 4ГО.070.014."]
+    tt.append("* Размер для справок.")
     sh.tnotes(EP.nb(tt), y=sh.stamp_top + 5)
     return EP.finish(sh, pdf, out, "03_%s_Плата_патча" % CP)
 
@@ -505,6 +507,7 @@ def sheet_spacer(pdf, out):
           "Отверстие ⌀%s - разгрузочное, под припой жилы соединителя." % f2(2 * RR),
           "Координаты отверстий - от угла 0; диаметры отверстий - готовые.",
           "Остальные ТТ по ОСТ 4ГО.070.014."]
+    tt.append("* Размер для справок.")
     sh.tnotes(EP.nb(tt), y=sh.stamp_top + 5)
     return EP.finish(sh, pdf, out, "04_%s_Прокладка" % CS)
 
@@ -558,8 +561,8 @@ def sheet_meta(pdf, out):
     Pd = lambda x, y: (ctr[0] + kd * x, ctr[1] + kd * y)
     E.view_label(sh, ctr[0], ctr[1] + kd * SQY / 2 + 12, "А", scale=E.scale_str(kd))
     draw_cell(sh, Pd, kd, hatch=True)
-    sh.center(Pd(-SQ / 2 - 1, 0), Pd(SQ / 2 + 1, 0))          # оси выступают на 5 мм листа (не через «А (5:1)»)
-    sh.center(Pd(0, SQY / 2 + 1), Pd(0, -SQY / 2 - 1))
+    sh.center(Pd(-SQ / 2 - 0.6, 0), Pd(SQ / 2 + 0.6, 0))      # оси выступают на 3 мм листа (не через «А (5:1)» и размеры)
+    sh.center(Pd(0, SQY / 2 + 0.6), Pd(0, -SQY / 2 - 0.6))
     multi = len(VARS) > 1
     sh.dim(Pd(-SQ / 2, -SQY / 2), Pd(SQ / 2, -SQY / 2), -9, "a" if multi else f2(SQ))
     sh.dim(Pd(SQ / 2, -SQY / 2), Pd(SQ / 2, SQY / 2), 9, ("b" if CPOL else "a") if multi else f2(SQY), orient="v")
@@ -584,6 +587,7 @@ def sheet_meta(pdf, out):
         "Покрытие открытой меди - иммерсионное золото.",
         "Паяльную маску и маркировку не наносить.",
         "Остальные ТТ по ОСТ 4ГО.070.014."]
+    tt.append("* Размер для справок.")
     sh.tnotes(EP.nb(tt), y=sh.stamp_top + 5)
     return EP.finish(sh, pdf, out, "05_%s_Плата_метаповерхности" % CM)
 

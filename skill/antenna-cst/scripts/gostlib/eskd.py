@@ -585,7 +585,8 @@ def cutmark(sh, p, d, letter, arrow_dir, inner=False):
     q = p + d * 2.0
     sh.line(tuple(q - a * 9), tuple(q), LW_THIN)              # стрелка указывает на штрих (направление взгляда a)
     sh.arrow(tuple(q), a, L=3.5, Wd=1.3)
-    sh.text(*(q - a * 12.5), letter, size=S50)                 # буква у хвоста стрелки
+    off = 14.5 if abs(a[1]) > abs(a[0]) else 12.5             # у вертикальной стрелки буква выше/ниже хвоста: высота 5 мм
+    sh.text(*(q - a * off), letter, size=S50)                  # буква у хвоста стрелки (с зазором, замечание 14.11)
 
 
 def rough_on_ext(sh, x, ytop, ya, s, size=S35):

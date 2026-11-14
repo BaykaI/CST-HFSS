@@ -11,7 +11,7 @@ sys.path.insert(0, r"C:\WORK\rod143")
 sys.path.insert(0, r"C:\WORK\reshetca7\package")
 import eskd as E  # noqa: E402
 import rod_eskd as RE  # noqa: E402
-from rod_eskd import fm, haxis, ext, dline, vdim, pos, parts_table, mass_kg, r_at, LT, LW, TT_TITLE  # noqa: E402
+from rod_eskd import fm, haxis, ext, dline, vdim, pos, parts_table, mass_kg, r_at, rim, LT, LW, TT_TITLE  # noqa: E402
 from r7_def import RAD, geom, RG, WALL, ZF, TP, PS  # noqa: E402
 
 MAT = "АБС-пластик (εr 2,4; tgδ 0,0055)"
@@ -43,9 +43,16 @@ def sheet_rod(key):
     rod_draw(sh, prof, br, X0, Y0, k)
     sa, sb = g["sc"]
     xm = X(sa + 0.55 * (sb - sa))
-    haxis(sh, X(0) - 4, X(L) + 4, Y0, gaps=[(xm - 6.5, xm + 0.6)])
-    dline(sh, (xm, Yr(-RG)), (xm, Yr(RG)), "Ø" + fm(2 * RG))
-    E.rough(sh, (X(sa + 0.15 * (sb - sa)), Yr(RG)), "Ra 1,6")
+    # габариты - с предельными отклонениями (замечание рецензента 13.11.2026); ±0,2 - общий допуск деталей 3D-печати
+    # (в исходных данных допуска нет; допущение 14.11.2026)
+    s62 = "Ø" + fm(2 * RG) + "±0,2"
+    narrow = 2 * RG * k < E.cw() * len(s62) + 3                # число не помещается внутри контура (масштаб 2,5:1)
+    haxis(sh, X(0) - 4, X(L) + 4, Y0, gaps=([] if narrow else [(xm - 6.5, xm + 0.6)]))
+    dline(sh, (xm, Yr(-RG)), (xm, Yr(RG)), s62, where=("end" if narrow else "mid"))
+    if narrow:                                               # знак - на полке выноски слева, чтобы не мешать числу
+        RE.rough_left(sh, (X(sa + 0.3 * (sb - sa)), Yr(RG)), xm - 7, Yr(RG) + 14)
+    else:
+        E.rough(sh, (X(sa + 0.15 * (sb - sa)), Yr(RG)), "Ra 1,6")
     if prof[0][1] > 0.3:                                     # ступень-трансформатор у нижнего конца
         vdim(sh, X(0), Yr(-prof[0][1]), X(0), Yr(prof[0][1]), X(0) - 12, "Ø" + fm(2 * prof[0][1]), where="end")
     for s in br[1:-1]:                                       # излом образующей с другим диаметром (пологий/концевой конус)
@@ -60,17 +67,16 @@ def sheet_rod(key):
         rr = max(r for sv, r in prof if abs(sv - s) < 1e-6)
         ext(sh, (X(s), Yr(-rr)), (X(s), (y2 if s in (br[0], br[-1]) else y1) - 1.5))
     for a, b in zip(br[:-1], br[1:]):
-        dline(sh, (X(a), y1), (X(b), y1), fm(b - a), where=(("start" if a == br[0] else "end") if (b - a) * k < 12 else "mid"))
-    dline(sh, (X(0), y2), (X(L), y2), fm(L) + "*")
-    tt = ["Материал - АБС-пластик для 3D-печати, εr = 2,4, tgδ не более 0,0055 на частоте 34 ГГц.",
+        dline(sh, (X(a), y1), (X(b), y1), fm(b - a) + ("*" if b == br[-1] else ""), where=(("start" if a == br[0] else "end") if (b - a) * k < 12 else "mid"))
+    dline(sh, (X(0), y2), (X(L), y2), fm(L) + "±0,2")        # габарит с допуском, последнее звено цепи - справочное
+    tt = ["Значения εr и tgδ материала - на частоте 34 ГГц, tgδ не более указанного.",
           "Изготовление - 3D-печать послойным наплавлением: сопло 0,2 мм, заполнение 100 % концентрическое, ось "
           "стержня вертикально; пластик перед печатью просушить. После печати - мелкая шлифовка.",
           "Поверхность ⌀%s шлифовать до посадки в волновод ⌀%s без зазора." % (fm(2 * RG), fm(2 * RG))]
     if prof[0][1] < 0.3:
-        tt.append("Вершина внутреннего конуса острая, притупление не более ⌀0,1.")
+        tt.append("Притупление вершины внутреннего конуса не более ⌀0,1.")
     if head:
-        tt.append("Головка - полуэллипсоид вращения: диаметр основания %s мм, высота %s мм, вершина острая."
-                  % (fm(2 * RG), fm(head[1])))
+        tt.append("Головка - полуэллипсоид вращения.")
     tt += ["* Размеры для справок.", "Остальные ТТ по ОСТ 4ГО.070.014."]
     sh.tnotes(tt, title=TT_TITLE)
     return sh
@@ -92,7 +98,11 @@ def sheet_mount(key):
         sh.poly([Q(z, sg * y) for z, y in [(-TP, RG), (0, RG), (0, hp), (-TP, hp)]], LT, hatch="\\\\\\\\")
     rp = [(zb + s, r) for s, r in prof]
     rod_draw(sh, rp, [zb + s for s in br], X0, Y0, k)
-    xc = X(ZF + 2.2)                                          # ⌀6,2 трубки - в свободной части волновода под стержнем
+    # видимые рёбра канала ⌀6,2 за секущей плоскостью (замечание 13.11.2026): кромка трубки на входе, стык трубки с
+    # пластиной, кромка на наружной плоскости пластины (части, закрытые стержнем, не показываются)
+    for zz in (ZF, -TP, 0.0):
+        rim(sh, Q, zz, RG, rp)
+    xc = X(ZF + 3.5)                                          # ⌀6,2 трубки - в свободной части волновода под стержнем
     haxis(sh, X(ZF) - 4, X(ztop) + 4, Y0, gaps=[(xc - 6.5, xc + 0.6)])
     dline(sh, (xc, Y0 - RG * k), (xc, Y0 + RG * k), "Ø" + fm(2 * RG) + "*")
     vdim(sh, X(ZF), Y0 - (RG + WALL) * k, X(ZF), Y0 + (RG + WALL) * k, X(ZF) - 12, "Ø" + fm(2 * (RG + WALL)) + "*", where="end")
@@ -121,8 +131,8 @@ def sheet_mount(key):
     pos(sh, Q(zr, 0.4 * r_at(rp, zr)), (X(zr) + 10, Y0 - 34), 1)
     parts_table(sh, [["1", rd["d_rod"], "Стержень диэлектрический", "1", "АБС-пластик"]])
     if zc > 0.01:
-        t1 = ("Стержень поз. 1 вставить в волновод ⌀%s %s вперёд. Упора нет - положение выдержать по выступу цилиндра "
-              "⌀%s над пластиной %s мм." % (fm(2 * RG), "ступенью" if prof[0][1] > 0.3 else "внутренним конусом", fm(2 * RG), fm(zc)))
+        t1 = ("Стержень поз. 1 вставить в волновод ⌀%s %s вперёд. Упора нет - положение выдержать по установочному "
+              "размеру выступа цилиндра ⌀%s над пластиной." % (fm(2 * RG), "ступенью" if prof[0][1] > 0.3 else "внутренним конусом", fm(2 * RG)))
     else:
         t1 = ("Стержень поз. 1 вставить в волновод ⌀%s внутренним конусом вперёд. Упора нет - торец цилиндра ⌀%s "
               "(начало наружного конуса) совместить с наружной плоскостью пластины." % (fm(2 * RG), fm(2 * RG)))

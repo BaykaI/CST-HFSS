@@ -11,7 +11,7 @@ sys.path.insert(0, r"C:\WORK\rod143")
 sys.path.insert(0, r"C:\WORK\reshetca62\pkg")
 import eskd as E  # noqa: E402
 import rod_eskd as RE  # noqa: E402
-from rod_eskd import fm, rod_draw, haxis, ext, dline, vdim, pos, parts_table, mass_kg, r_at, LT, TT_TITLE  # noqa: E402
+from rod_eskd import fm, rod_draw, haxis, ext, dline, vdim, pos, parts_table, mass_kg, r_at, rim, LT, TT_TITLE  # noqa: E402
 from ka_def import RAD, geom  # noqa: E402
 
 MAT_ABS = RE.MAT_ABS
@@ -42,16 +42,21 @@ def sheet_rod(key):
     X = lambda s: X0 + s * k
     Yr = lambda r: Y0 + r * k
     rod_draw(sh, prof, X0, Y0, k)
-    haxis(sh, X(0) - 4, X(L) + 4, Y0)
     cyl = _cyl(prof)
-    main = max(cyl, key=lambda c: c[2])                      # посадочный цилиндр (⌀7,2 или ⌀5,8)
+    main = max(cyl, key=lambda c: c[2])                      # посадочный цилиндр - наибольший диаметр (габарит)
     xm = X(main[0] + 0.55 * (main[1] - main[0]))
-    dline(sh, (xm, Yr(-main[2])), (xm, Yr(main[2])), "Ø" + fm(2 * main[2]), tfrac=0.75)
-    E.rough(sh, (X(main[0] + 0.2 * (main[1] - main[0])), Yr(main[2])), "Ra 1,6")
+    haxis(sh, X(0) - 4, X(L) + 4, Y0, gaps=[(xm - 6.5, xm + 0.6)])
+    # габариты - с предельными отклонениями (замечание рецензента 13.11.2026); ±0,2 - общий допуск деталей 3D-печати
+    # (в исходных данных допуска нет; допущение 14.11.2026)
+    dline(sh, (xm, Yr(-main[2])), (xm, Yr(main[2])), "Ø" + fm(2 * main[2]) + "±0,2")
+    xr = X(main[0] + 0.3 * (main[1] - main[0]))
+    xos = []
     for c in cyl:                                            # прочие цилиндры (уступ ⌀5,8 над плитой)
         if abs(c[2] - main[2]) > 1e-3 and c[2] > 1.0:
             xo = X((c[0] + c[1]) / 2)
-            sh.leader((xo, Yr(c[2])), (xo + 14, Yr(rmax) + 22), "Ø" + fm(2 * c[2]))
+            xos.append(xo)
+            dline(sh, (xo, Yr(-c[2])), (xo, Yr(c[2])), "Ø" + fm(2 * c[2]), where="end")
+    RE.rough_left(sh, (xr, Yr(main[2])), (min(xos) - 7 if xos else xr + 16), Yr(rmax) + 14)
     if prof[0][1] > 0.3:                                     # ступенька у нижнего конца
         vdim(sh, X(0), Yr(-prof[0][1]), X(0), Yr(prof[0][1]), X(0) - 12, "Ø" + fm(2 * prof[0][1]), where="end")
     vdim(sh, X(L), Yr(-prof[-1][1]), X(L), Yr(prof[-1][1]), X(L) + 12, "Ø" + fm(2 * prof[-1][1]), where="end")
@@ -62,13 +67,13 @@ def sheet_rod(key):
         rr = max(r for sv, r in prof if abs(sv - s) < 1e-6)
         ext(sh, (X(s), Yr(-rr)), (X(s), (y2 if s in (br[0], br[-1]) else y1) - 1.5))
     for a, b in zip(br[:-1], br[1:]):
-        dline(sh, (X(a), y1), (X(b), y1), fm(b - a), where=(("start" if a == br[0] else "end") if (b - a) * k < 12 else "mid"))
-    dline(sh, (X(0), y2), (X(L), y2), fm(L) + "*")
+        dline(sh, (X(a), y1), (X(b), y1), fm(b - a) + ("*" if b == br[-1] else ""), where=(("start" if a == br[0] else "end") if (b - a) * k < 12 else "mid"))
+    dline(sh, (X(0), y2), (X(L), y2), fm(L) + "±0,2")        # габарит с допуском, последнее звено цепи - справочное
     if g["Rp"]:
         tt2 = "Поверхность ⌀%s шлифовать до посадки в гнездо плиты без зазора." % fm(2 * main[2])
     else:
-        tt2 = ("Поверхность ⌀%s шлифовать до посадки в канал плиты без зазора. Вершина внутреннего конуса острая, "
-               "притупление не более ⌀0,1." % fm(2 * main[2]))
+        tt2 = ("Поверхность ⌀%s шлифовать до посадки в канал плиты без зазора. Притупление вершины внутреннего "
+               "конуса не более ⌀0,1." % fm(2 * main[2]))
     sh.tnotes([
         "Изготовление - 3D-печать послойным наплавлением: сопло 0,2 мм, заполнение 100 % концентрическое, ось "
         "стержня вертикально; пластик перед печатью просушить. После печати - мелкая шлифовка.",
@@ -95,10 +100,14 @@ def sheet_mount(key):
     for sg in (1, -1):                                       # ячейка плиты (место монтажа) - разрез, тонкие линии
         body = ([(-T, Rc), (zp, Rc), (zp, Rp), (0, Rp), (0, hd), (-T, hd)] if Rp else [(-T, Rc), (0, Rc), (0, hd), (-T, hd)])
         sh.poly([Q(z, sg * y) for z, y in body], LT, hatch="////")
-    if Rp:
-        sh.line(Q(zp, -Rp), Q(zp, Rp), LT)                    # ребро уступа гнезда за секущей плоскостью
     rp = [(zb + s, r) for s, r in prof]
     rod_draw(sh, rp, X0, Y0, k)
+    # видимые рёбра канала за секущей плоскостью (замечание 13.11.2026): кромка на нижнем торце плиты, уступ гнезда,
+    # кромка на верхнем торце (части, закрытые стержнем, не показываются)
+    rim(sh, Q, -T, Rc, rp)
+    if Rp:
+        rim(sh, Q, zp, Rc, rp)
+    rim(sh, Q, 0, Rp or Rc, rp)
     gaps = [(xc - 6.5, xc + 0.6)] + ([(xpk - 6.5, xpk + 0.6)] if Rp else [])
     haxis(sh, X(-T) - 4, X(ztop) + 4, Y0, gaps=gaps)
     sh.text(X(-T), Y0 + hd * k + 6, "Вход (волна H11)", ha="left")
@@ -135,14 +144,13 @@ def sheet_mount(key):
     parts_table(sh, [["1", rd["d_rod"], "Стержень диэлектрический", "1", "АБС-пластик"]])
     if Rp:
         t1 = ("Стержень поз. 1 вставить в гнездо ⌀%s плиты ступенькой ⌀%s к каналу. Упора нет - положение выдержать "
-              "по выступу цилиндра ⌀%s над плитой %s мм." % (fm(2 * Rp), fm(2 * prof[0][1]), fm(2 * main[2]), fm(zc)))
+              "по установочному размеру выступа цилиндра ⌀%s над плитой." % (fm(2 * Rp), fm(2 * prof[0][1]), fm(2 * main[2])))
     else:
         t1 = ("Стержень поз. 1 вставить в канал ⌀%s плиты внутренним конусом вперёд до совмещения уступа ⌀%s/⌀%s "
               "с торцом плиты." % (fm(2 * Rc), fm(2 * main[2]), fm(2 * prof[[i for i, p in enumerate(prof) if p[1] < main[2] - 1e-3 and p[0] > main[1] - 1e-6][0]][1])))
     sh.tnotes([
         t1,
-        "Плита с каналами - часть решётки (место монтажа), показана сплошными тонкими линиями; изображена одна ячейка "
-        "при шаге решётки %s мм." % fm(d),
+        "Плита с каналами - часть решётки (место монтажа), показана сплошными тонкими линиями.",
         "* Размеры для справок.",
     ], title=TT_TITLE)
     return sh

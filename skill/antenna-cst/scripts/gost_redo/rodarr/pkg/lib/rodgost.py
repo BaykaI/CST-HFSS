@@ -466,3 +466,41 @@ def clear_hatch(sh, x0, y0, x1, y1):
     from matplotlib.patches import Rectangle
     sh.ax.add_patch(Rectangle((min(x0, x1), min(y0, y1)), abs(x1 - x0), abs(y1 - y0), fc="white", ec="none", lw=0,
                               zorder=1))
+
+
+# ============================================================================================ замечания рецензента 13.11.2026
+# (локальные помощники семейства rodarr; общая C:\WORK\gostlib\eskd.py не меняется)
+def rough_on_hext(sh, x_surf, y, x_sign, s, size=E.S35):
+    """Шероховатость на ГОРИЗОНТАЛЬНОЙ выносной линии (ГОСТ 2.309 п. 2.1, черт. 7): продолжение линии поверхности y
+    от её конца x_surf до знака, вершина знака в (x_sign, y), знак над линией, значение под полкой.
+    Для поверхностей, к которым наклонная выноска шла бы через штриховку (замечание 13.11, п. 6; eskd.rough_on_ext - то
+    же для вертикальных)."""
+    sgn = 1.0 if x_sign > x_surf else -1.0
+    sh.line((x_surf, y), (x_sign + sgn * 2.0, y), E.LW_THIN)
+    E.rough(sh, (x_sign, y), s, size=size)
+
+
+def fcf_width(cells):
+    """Ширина рамки допуска eskd.fcf / fcf_x, мм листа."""
+    w = 0.0
+    for c in cells:
+        if c in ("flat", "par", "perp", "pos", "round", "conc", "sym", "runout"):
+            w += 7.0
+        else:
+            m = c.endswith("(M)")
+            s = c[:-3] if m else c
+            w += E.cw(E.S25) * len(s) + 3 + (4 if m else 0)
+    return w
+
+
+def fcf_normal(sh, tip, nrm, L, cells):
+    """Рамка допуска с выноской ПО НОРМАЛИ к поверхности (замечание 13.11, п. 5): tip - точка поверхности (мм листа),
+    nrm - внешняя нормаль, L - длина выноски. Рамка - горизонтальная, выноска входит в середину её ближнего торца."""
+    n = np.asarray(nrm, float) / np.linalg.norm(nrm)
+    e = np.asarray(tip, float) + n * L
+    w = fcf_width(cells)
+    if n[0] <= 0:
+        x, side = e[0] - w, "right"
+    else:
+        x, side = e[0], "left"
+    return fcf_x(sh, x, e[1] - 3.0, cells, tip=tuple(tip), side=side)

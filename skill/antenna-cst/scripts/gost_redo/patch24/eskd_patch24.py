@@ -498,7 +498,7 @@ def sb_sheet(pdf, out_dir, stem, P):
         sh.circle((Xp(0), Yp(0)), 1.0 / 2 * k)
     E.cutmark(sh, (Xp(-S / 2) - 12, Yp(0)), (1, 0), "А", (0, 1))
     E.cutmark(sh, (Xp(S / 2) + 12, Yp(0)), (-1, 0), "А", (0, 1))
-    sh.dim((Xp(-S / 2), Yp(-S / 2)), (Xp(S / 2), Yp(-S / 2)), -9, f2(S) + "*")          # габариты СБ - справочные
+    sh.dim((Xp(-S / 2), Yp(-S / 2)), (Xp(S / 2), Yp(-S / 2)), -9, f2(S) + "*", tpos=0.35)   # габариты СБ - справочные; число не на осевой
     sh.dim((Xp(S / 2), Yp(-S / 2)), (Xp(S / 2), Yp(S / 2)), 24, f2(S) + "*", orient="v")
     sh.leader((Xp(0) - 0.8, Yp(P["key"]) + 0.8), (Xp(-S / 2) + 4, Yp(S / 2) + 10), "Ключ ⌀1,6", ha="left")
     for (tip, shelf, n, left) in P["pos_plan"](Xp, Yp):

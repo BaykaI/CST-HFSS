@@ -468,6 +468,25 @@ def sheet_out(name, sh, pdf, results):
     results.append((name, len(bad)))
 
 
+def cutmark_far(sh, p, d, letter, arrow_dir, dist=14.5):
+    """Как eskd.cutmark (штрих 8 мм, стрелка в 2 мм от внешнего конца), буква на 2 мм дальше от хвоста стрелки:
+    у вертикальной стрелки рамка буквы иначе касается её хвоста (check)."""
+    p, d = np.array(p, float), np.array(d, float)
+    sh.line(tuple(p), tuple(p + d * 8), 1.0)
+    a = np.array(arrow_dir, float)
+    q = p + d * 2.0
+    sh.line(tuple(q - a * 9), tuple(q), E.LW_THIN)
+    sh.arrow(tuple(q), a, L=3.5, Wd=1.3)
+    sh.text(*(q - a * dist), letter, size=E.S50)
+
+
+def holes_pos(sh, tip, pos, label, cells):
+    """Замечание рецензента 13.11.2026 (п. 3): группа отверстий - выноска с полкой «N отв. ...», под полкой
+    рамка позиционного допуска ГОСТ 2.308 (eskd.fcf)."""
+    sh.leader(tip, pos, label, ha="left")
+    E.fcf(sh, pos[0], pos[1] - 6.0, cells)
+
+
 def slot_hole(v, x, y, L, d=D_HOLE, w=E.LW_MAIN):
     """Паз (овальное отверстие) длиной L вдоль y (L = 0 - круглое отверстие) в виде v."""
     r = d / 2
@@ -590,22 +609,24 @@ def sheet_arm(nsheet="", nsheets="1"):
     tip = out[np.argmax(out[:, 0])]
     top = out[np.argmax(out[:, 1])]
     v.dim((0, top[1]), (tip[0], top[1]), 16, fm1(tip[0]) + "*", tpos=0.55)
-    v.dim((tip[0], 0), (tip[0], top[1]), 18, fm1(top[1]) + "*", "v")
-    v.dim((0, -YJ), (P["xa"], -YJ), -10, X.fm(P["xa"], 2))
+    v.dim((tip[0], 0), (tip[0], top[1]), 18, fm1(top[1]) + "±0,2", "v")      # габарит от плоскости Б
+    v.dim((0, -YJ), (P["xa"], -YJ), -17, X.fm(P["xa"], 2))
     for k, (hx, hy, L) in enumerate(HOLES_ARM):
         sh.text(v.p(hx + 3.6, hy + 5.6)[0], v.p(hx + 3.6, hy + 5.6)[1], str(k + 1), size=E.S35)
+    hx1, hy1, _ = HOLES_ARM[0]
+    holes_pos(sh, v.p(hx1 + 1.6, hy1 - 1.6), v.p(70.0, 38.0), "4 отв. (табл. 4)", ["pos", "Ø0,3", "Б"])
     # плоскость Б - нижний торец лапы (база на продолжении торца)
     sh.line(v.p(P["xa"], 0), v.p(P["xa"] + 13, 0), E.LW_THIN)
     E.datum(sh, v.p(P["xa"] + 10, 0), (0, -1), "Б", 9)
     # сечения кромки (разомкнутые линии на виде)
-    secs = [("А", 70.0), ("В", 165.0), ("Г", 320.0)]
+    secs = [("А", 70.0), ("В", 170.0), ("Г", 320.0)]
     for let, ys in secs:                          # секущая плоскость - по нормали к кромке щели (у Г кромка под 26°)
         sl_ = float(dxs(ys))
         nn = np.array([1.0, -sl_]) / math.hypot(1.0, sl_)     # нормаль в лапу
         tt_ = np.array([sl_, 1.0]) / math.hypot(1.0, sl_)     # касательная (направление взгляда)
         e0 = np.array([float(xs(ys)), ys])
-        E.cutmark(sh, v.p(*(e0 - nn * 12)), tuple(nn), let, tuple(tt_))
-        E.cutmark(sh, v.p(*(e0 + nn * 24)), tuple(-nn), let, tuple(tt_))
+        cutmark_far(sh, v.p(*(e0 - nn * 12)), tuple(nn), let, tuple(tt_))
+        cutmark_far(sh, v.p(*(e0 + nn * 24)), tuple(-nn), let, tuple(tt_))
     # выносной элемент корня: Д (исп. 00), Е (исп. -01)
     c0 = v.p(5.0, -0.5)
     sh.circle(c0, 9.0, E.LW_THIN, track=False)
@@ -656,7 +677,7 @@ def sheet_arm(nsheet="", nsheets="1"):
         draw_section_loop(sh, w, loop, X.HM(1.6), brk_edges=(len(loop) - 1,))
         sh.center(w.p(-1.5, 0), w.p(Ls + 1.5, 0))
         E.view_label(sh, w.p(Ls / 2, 0)[0], sy + 3.0 * k4 + 9, "%s–%s" % (let, let), E.scale_str(k4))
-        w.dim((Ls * 0.6, -T / 2), (Ls * 0.6, T / 2), (Ls * 0.4 + 3) * k4, X.fm(T), "v")
+        w.dim((Ls * 0.6, -T / 2), (Ls * 0.6, T / 2), (Ls * 0.4 + 3) * k4, X.fm(T) + "±0,1", "v")
         if r > R0 + 0.01:
             w.dim((r, -r), (r, r), -(r * k4 + 7), "Ø" + X.fm(2 * r, 2), "v")
         else:
@@ -715,7 +736,7 @@ def sheet_arm(nsheet="", nsheets="1"):
         X.wavy(sh, w.p(xbr, -R0), w.p(xbr, R0))
         if var == "00":
             fill_front(sh, w, [(XF0, -R0), (XF1, -R0), (XF1, R0), (XF0, R0)])
-            w.dim((XF1, -R0), (XF1, R0), (xbr - XF1) * k5 + 6, X.fm(T), "v")
+            w.dim((XF1, -R0), (XF1, R0), (xbr - XF1) * k5 + 10, X.fm(T), "v")
             w.dim((XF0, R0), (XF1, R0), (RB - R0) * k5 + 5, X.fm(XF1 - XF0, 2))
         else:
             stad = list(X.arc_pts((XT1 - 1.0, 0), 1.0, -90, 90, 16)) + list(X.arc_pts((XT0 + 1.0, 0), 1.0, 90, 270, 16))
@@ -724,16 +745,16 @@ def sheet_arm(nsheet="", nsheets="1"):
             sh.leader(w.p(XT1 - 1 + 0.707, 0.707), (gx + 44, gy + 21), "R1", ha="left")
         sh.center(w.p(-0.8, 0), w.p(xbr + 1.0, 0))
         sh.center(w.p(c[0], -RB - 1.5), w.p(c[0], RB + 1.5))
-        w.dim((c[0] - RB, 0), (c[0] + RB, 0), -(RB * k5 + 6), "Ø6")
+        w.dim((c[0] - RB, 0), (c[0] + RB, 0), -(RB * k5 + 10), "Ø6")
         E.view_label(sh, w.p(6, 0)[0], gy + RB * k5 + 19, letb, E.scale_str(k5))
     # ------------------------------------------------------------------ технические требования
     tt = [
-        "* Размеры для справок.",
+        "* Размер для справок (от оси антенны).",
         "Контур - по табл. 1: координаты X, Y от точки О (пересечение оси антенны с плоскостью Б), между точками - плавная "
         "кривая, участок %d-%d - прямая. Контур в DXF 1:1: DXF_1-1\\%s_Лапа_исп00.dxf (исп. -01 - "
         "%s_Лапа_исп01.dxf). Предельные отклонения контура ±0,2, кромки щели (т. %d-%d) ±0,1."
         % (i_line, i_line + 1, code, code, i_b2, len(pts)),
-        "Заготовка - лист АМг3М 6. Полотно фрезеровать с двух сторон до 3±0,1 симметрично средней плоскости, "
+        "Заготовка - лист АМг3М 6. Полотно фрезеровать с двух сторон симметрично средней плоскости, "
         "оставляя шину по кромке щели (табл. 2, сеч. А-А, В-В); плоскостность полотна - 1 мм на всей длине.",
         "Шина: ось - эквидистанта кромки щели на расстоянии R (табл. 2), сечение - окружность R симметрично средней "
         "плоскости (±0,1), переход в полотно R0,5...1. От Y = 200 до т. %d - полное скругление кромки листа R1,5 "
@@ -743,7 +764,7 @@ def sheet_arm(nsheet="", nsheets="1"):
         "Корень: исп. 00 - выступ под трубку балуна (виды Д, Ж), исп. -01 - перемычка жилы толщиной 2 с полным "
         "скруглением R1 (виды Е, И). Кромки выступа и перемычки, кроме граней пайки (Y = -3), притупить R0,5.",
         "Покрытие: корень (Y не более 12) - Хим.Н6.О-Ви(99)9 (под пайку), остальное - Хим.Окс.э.",
-        "Отверстия - по табл. 4 (позиционный допуск 0,3); отв. 1 - точка фиксации блока изолятора, пазы 2-4 - "
+        "Отверстия - по табл. 4; отв. 1 - точка фиксации блока изолятора, пазы 2-4 - "
         "компенсация температурного расширения ПЭ.",
         "Маркировать обозначение и исполнение краской на полотне у тыльной кромки (вне блока изолятора).",
     ]
@@ -819,14 +840,13 @@ def sheet_body(nsheet="", nsheets="1"):
         sh.line(vm.p(*p), vm.p(*q), E.LW_MAIN)
     sh.text(vm.p(-LBK, 0)[0] - 4, oz - 1.5, "А", size=E.S35)
     # базы и размеры главного вида
-    vm.dim((-LBK, ZJ), (LB, ZJ), 13, X.fm(LB + LBK))
-    vm.dim((-LBK, ZJ), (0, ZJ), 6, X.fm(LBK))
-    vm.dim((LB, -TB), (LB, ZJ), 8, X.fm(TB + ZJ), "v")
+    vm.dim((-LBK, ZJ), (LB, ZJ), 6, X.fm(LB + LBK) + "±0,2")       # ближе к виду: правее и выше - знак шероховатости
+    vm.dim((-LBK, ZJ), (0, ZJ), 13, X.fm(LBK))
+    # высота блока 13±0,2 - на сечении А-А (на главном виде у правого торца текст не помещается)
     vm.dim((0, -TB), (Y_BX, -TB), -6, fm1(Y_BX) + "*")          # проём гнезда на боковой грани - от О
     vm.dim((0, -TB), (Y_KX, -TB), -13, fm1(Y_KX) + "*")
     sh.center(vm.p(0, -TB - 3), vm.p(0, ZJ + 3))
-    sh.text(vm.p(0, 0)[0] + 3.5, oz + ZJ + 4.5, "О", size=E.S35)
-    E.datum(sh, vm.p(LB - 60, ZJ), (0, 1), "Б", 8)
+    sh.text(vm.p(0, 0)[0] + 3.5, oz + ZJ + 16.5, "О", size=E.S35)        # база Б - на сечении А-А
     # ---------------------------------------------------------- вид сверху (план): y вправо, x вниз
     oyp = 308.0
     vp = X.RV(sh, ox, oyp, k, M=((0, 1), (-1, 0)))
@@ -842,14 +862,15 @@ def sheet_body(nsheet="", nsheets="1"):
         for s in (1, -1):
             vp.circle(s * x, y, D_HOLE / 2)
             sh.cross(vp.p(s * x, y), D_HOLE / 2, 1.5)
-    sh.dim(vp.p(WB, LB), vp.p(-WB, LB), 9, "40", "v")
+    sh.dim(vp.p(WB, LB), vp.p(-WB, LB), 9, "40±0,2", "v")
+    E.datum(sh, (vp.p(WB, LB)[0] + 9, vp.p(WB, LB)[1]), (0, -1), "В", 9)     # плоскость симметрии
     # камера и паз - размеры по плану
     # цепочка от торца А: паз Ø10,5 (25), паз Ø8 (77), камера (13) -> камера Y = -8...5 от О (О - 110 от А)
     sh.dim(vp.p(-RG8, YJK), vp.p(-XCH, YCH0), 30, X.fm(YCH0 - YJK), "h")
     sh.dim(vp.p(-XCH, YCH0), vp.p(-XCH, YCH1), (WB - XCH) + 20, X.fm(YCH1 - YCH0), "h")
     sh.dim(vp.p(-RG10, -LBK), vp.p(-RG10, YJK), (WB - RG10) + 20, "25", "h")
-    sh.leader(vp.p(HOLES_CAB[2][0] + 1.2, HOLES_CAB[2][1] - 1.2), (vp.p(0, -103)[0], oyp - WB - 22),
-              "16 отв. Ø4,5 сквозн. (табл. 1)", ha="left")
+    holes_pos(sh, vp.p(HOLES_CAB[2][0] + 1.2, HOLES_CAB[2][1] - 1.2), (vp.p(0, -103)[0], oyp - WB - 30),
+              "16 отв. Ø4,5 сквозн. (табл. 1)", ["pos", "Ø0,3", "Б", "В"])
     for let, ys in SEC_BODY:
         sx = vp.p(0, ys)[0]
         for (y0, dz) in ((oyp - WB - 2, -1), (oyp + WB + 2, 1)):
@@ -865,16 +886,17 @@ def sheet_body(nsheet="", nsheets="1"):
         lp = body_section(ys)
         w = section_view(sh, cx, cy, k2, [lp], X.HN(1.8), "%s–%s" % (let, let))
         if let == "А":
-            w.dim((-WB, -TB), (-WB, ZJ), -6, X.fm(TB + ZJ), "v")
-            w.dim((-WB, -TB), (WB, -TB), -7, "40")
-            sh.leader(w.p(RG10 * 0.7, -RG10 * 0.714), (cx + 22, cy - 22), "R5,25", ha="left")
+            w.dim((-WB, -TB), (-WB, ZJ), -6, X.fm(TB + ZJ) + "±0,2", "v")
+            w.dim((-WB, -TB), (WB, -TB), -7, "40±0,2")
+            sh.leader(w.p(RG10 * 0.7, -RG10 * 0.714), (cx + 48, cy - 24), "R5,25", ha="left")
             w.dim((-RG10, ZJ), (RG10, ZJ), 5, "10,5")
+            E.datum(sh, w.p(WB - 6, ZJ), (0, 1), "Б", 8)
         if let == "Б":
-            sh.leader(w.p(RG8 * 0.7, -RG8 * 0.714), (cx + 22, cy - 22), "R4", ha="left")
+            sh.leader(w.p(RG8 * 0.7, -RG8 * 0.714), (cx + 48, cy - 24), "R4", ha="left")
             w.dim((-RG8, ZJ), (RG8, ZJ), 5, "8")
         if let == "В":
             w.dim((-XCH, ZJ), (XCH, ZJ), 5, "20")
-            w.dim((XCH, ZCH), (XCH, ZJ), (WB - XCH) * k2 + 6, X.fm(ZJ - ZCH), "v")
+            w.dim((XCH, ZCH), (XCH, ZJ), (WB - XCH) * k2 + 9, X.fm(ZJ - ZCH), "v")
         if let in ("Г", "Д", "Е"):
             xc, R = _metal_feature(ys)
             w.dim((WB, -(R0 + CL)), (WB, ZJ), 6, X.fm(ZJ + R0 + CL), "v")
@@ -963,12 +985,12 @@ def sheet_lid(nsheet="", nsheets="1"):
         sh.line(vm.p(*p), vm.p(*q), E.LW_MAIN)
     sh.center(vm.p(0, -2.5), vm.p(0, TB + 3))
     sh.text(vm.p(0, 0)[0] + 3.5, oz + TB + 4.5, "О", size=E.S35)
-    vm.dim((-LBK, TB), (LB, TB), 12, X.fm(LB + LBK))
+    vm.dim((-LBK, TB), (LB, TB), 12, X.fm(LB + LBK) + "±0,2")
     vm.dim((-LBK, TB), (0, TB), 5, X.fm(LBK))
-    vm.dim((LB, ZJ), (LB, TB), 8, X.fm(TB - ZJ), "v")
+    vm.dim((LB, ZJ), (LB, TB), 8, X.fm(TB - ZJ) + "±0,2", "v")
     vm.dim((Y_KX, R0 + CL), (Y_KX, ZJ), 6, X.fm(ZJ - R0 - CL, 2), "v")
-    vm.dim((-LBK, zr_), (YJK, zr_), -6, X.fm(YJK + LBK))
-    vm.dim((YJK, zr_), (YCH0, zr_), -6, X.fm(YCH0 - YJK))
+    vm.dim((-LBK, zr_), (YJK, zr_), -8, X.fm(YJK + LBK))
+    vm.dim((YJK, zr_), (YCH0, zr_), -8, X.fm(YCH0 - YJK))
     E.datum(sh, vm.p(LB - 60, ZJ), (0, -1), "Б", 8)
     sh.text(vm.p(-LBK, 0)[0] - 4, oz + 6.5, "А", size=E.S35)
     # стрелка вида снизу
@@ -1006,11 +1028,12 @@ def sheet_lid(nsheet="", nsheets="1"):
     for (x, y) in FILL_HOLES:
         vp.circle(x, y, D_FILL / 2)
         sh.cross(vp.p(x, y), D_FILL / 2, 1.2)
-    sh.dim(vp.p(-WB, LB), vp.p(WB, LB), 9, "40", "v")
+    sh.dim(vp.p(-WB, LB), vp.p(WB, LB), 9, "40±0,2", "v")
+    E.datum(sh, (vp.p(WB, LB)[0] + 9, vp.p(WB, LB)[1]), (0, 1), "В", 9)      # плоскость симметрии
     sh.dim(vp.p(RG8 - G_LID, YJK), vp.p(-(RG8 - G_LID), YJK), -(vp.p(RG8, YJK)[0] - vp.p(0, -LBK)[0]) - 8,
            X.fm(2 * (RG8 - G_LID)), "v")
-    sh.leader(vp.p(HOLES_CAB[2][0] - 1.2, HOLES_CAB[2][1] - 1.2), (vp.p(0, -103)[0], oyp + WB + 24),
-              "16 отв. Ø4,5 сквозн. (табл. 1 МГТУ.731146.103)", ha="left")
+    holes_pos(sh, vp.p(HOLES_CAB[2][0] - 1.2, HOLES_CAB[2][1] - 1.2), (vp.p(0, -80)[0], oyp + WB + 30),
+              "16 отв. Ø4,5 сквозн. (табл. 1 МГТУ.731146.103)", ["pos", "Ø0,3", "Б", "В"])
     fx, fy = FILL_HOLES[1]
     sh.leader(vp.p(-fx + 1.1, fy + 1.1), (vp.p(0, 80)[0], oyp - WB - 16), "2 отв. Ø3 (заливка камеры)", ha="left")
     for let, ys in SEC_LID:
@@ -1033,8 +1056,8 @@ def sheet_lid(nsheet="", nsheets="1"):
         sh.center(w.p(0, -1.5), w.p(0, TB + 2.5))
         E.view_label(sh, cx, cy + (TB + 1) * k2 + 9, "%s–%s" % (let, let), E.scale_str(k2))
         if let == "А":
-            w.dim((-WB, ZJ), (-WB, TB), -6, X.fm(TB - ZJ), "v")
-            w.dim((-WB, ZJ), (WB, ZJ), -10, "40")
+            w.dim((-WB, ZJ), (-WB, TB), -6, X.fm(TB - ZJ) + "±0,2", "v")
+            w.dim((-WB, ZJ), (WB, ZJ), -10, "40±0,2")
             sh.leader(w.p(-0.6, RG10 - 0.02), (cx - 30, cy + 26), "R5,25", ha="right")
         if let == "Б":
             sh.leader(w.p(RG8 * 0.7, RG8 * 0.714), (cx + 22, cy + 26), "R4", ha="left")
@@ -1045,7 +1068,7 @@ def sheet_lid(nsheet="", nsheets="1"):
             w.dim((WB, 0), (WB, ZJ), 6, X.fm(ZJ), "v")
         if let in ("В", "Г", "Д"):
             xc, R = _metal_feature(ys)
-            w.dim((WB, R0 + CL), (WB, ZJ), 6, X.fm(ZJ - R0 - CL, 2), "v")
+            w.dim((WB, R0 + CL), (WB, ZJ), 9, X.fm(ZJ - R0 - CL, 2), "v")
             xw = xc - R
             w.dim((-(xw + G_LID), ZJ), (xw + G_LID, ZJ), -(ZJ * k2) - 8, X.fm(2 * (xw + G_LID), 2) + "*")
             tip = w.p(-(xc + R * math.cos(math.radians(60))), R * math.sin(math.radians(60)))
@@ -1061,7 +1084,7 @@ def sheet_lid(nsheet="", nsheets="1"):
         "Острые кромки выступов и ребра у пазов (касательные выходы на стенку) притупить до толщины 0,3; зазор "
         "заполняется компаундом при сборке.",
         "Плоскость Б - плоскостность 0,1, Ra 1,6; поверхности выступов и пазов - Ra 1,6.",
-        "Отверстия Ø4,5 - по табл. 1 МГТУ.731146.103 (позиционный допуск 0,3), сверлить совместно с корпусом "
+        "Отверстия Ø4,5 - по табл. 1 МГТУ.731146.103, сверлить совместно с корпусом "
         "допускается; отв. Ø3 - над камерой узла ввода, Y = -1,5, X = ±7.",
         "Наружные рёбра скруглить R2. Неуказанные предельные отклонения: выступов ±0,05, остальных ±0,2; "
         "размеры - при 20±2 °C.",
@@ -1127,7 +1150,7 @@ def sheet_tube(nsheet="", nsheets="1"):
     v.hidden((0, -ri_), (s(float(np.interp(-ri_, xcut(yy), yy))), -ri_))
     sh.center(v.p(-3, 0), v.p(TB_L + 3, 0))
     v.line((8.0, -ro), (8.0, ro), E.LW_THIN)
-    v.dim((0, -ro), (TB_L, -ro), -33, X.fm(TB_L))
+    v.dim((0, -ro), (TB_L, -ro), -33, X.fm(TB_L) + "±0,1")
     v.dim((0, ro), (8.0, ro), 5, "8")
     v.dim((0, -ro), (s(y0c), -ro), -24, X.fm(s(y0c), 1) + "*")
     v.dim((s(y0c), -ro), (TB_L, -ro), -24, X.fm(TB_L - s(y0c), 1) + "*")
@@ -1199,7 +1222,7 @@ def sheet_tube(nsheet="", nsheets="1"):
     sh.text(v.p(TB_L, 0)[0] + 4.5, oy - ro * k - 4.5, "В", size=E.S35)
     tt = [
         "* Размеры для справок. X - от оси трубки в сторону полосы (к лапе исп. 00).",
-        "Ø7,8h9 и Ø7,3H9 - точение и развёртывание, разностенность не более 0,03.",
+        "Наружную поверхность точить, внутреннюю развернуть; разностенность не более 0,03.",
         "Вырез - плоскостью, перпендикулярной плоскости главного вида (след - прямая на главном виде), по табл. 1: "
         "электроэрозионная проволочная резка в оправке или лазер на трубном станке по развёртке "
         "DXF_1-1\\%s_Трубка_развертка.dxf." % code,
@@ -1245,7 +1268,7 @@ def sheet_kant(nsheet="", nsheets="1"):
     v.line((0, -KANT_SL / 2), (Lr, -KANT_SL / 2))
     v.line((0, KANT_SL / 2), (Lr, KANT_SL / 2))
     sh.center(v.p(-4, 0), v.p(Lr + 4, 0))
-    v.dim((0, RSL), (Lr, RSL), 10, X.fm(Lr) + " (подрезать по месту)")
+    v.dim((0, RSL), (Lr, RSL), 10, X.fm(Lr) + "*")
     E.cutmark(sh, v.p(40, RSL + 3), (0, 1), "А", (1, 0), inner=True)
     E.cutmark(sh, v.p(40, -RSL - 3), (0, -1), "А", (1, 0), inner=True)
     # ------------------------------------------------ сечение А-А 10:1
@@ -1258,7 +1281,7 @@ def sheet_kant(nsheet="", nsheets="1"):
     sh.center(w.p(-RSL - 0.6, 0), w.p(RSL + 0.6, 0))
     sh.center(w.p(0, -RSL - 0.6), w.p(0, RSL + 0.6))
     E.view_label(sh, cx, cy + RSL * k10 + 24, "А–А", E.scale_str(k10))
-    sh.diam((cx, cy), RSL * k10, 135, "Ø" + X.fm(2 * RSL))
+    sh.diam((cx, cy), RSL * k10, 135, "Ø" + X.fm(2 * RSL) + "±0,2")
     p1, p2 = w.p(RSL, -KANT_SL / 2), w.p(RSL, KANT_SL / 2)
     sh.dim(p2, p1, -(cy - p1[1]) - RSL * k10 - 8 + (cy - p1[1]), X.fm(KANT_SL, 1), "h")
     yb_ = w.p(RSL, 0)[1]
@@ -1267,8 +1290,9 @@ def sheet_kant(nsheet="", nsheets="1"):
     tip = w.p(-KANT_CH * 0.707, KANT_CH * 0.707)
     sh.leader(tip, (tip[0], cy + RSL * k10 + 12), "R" + X.fm(KANT_CH, 1), ha="right")
     tt = [
-        "Материал - ПЭ-500 натуральный, первичный, без наполнителей; пруток Ø8 проточить до Ø7.",
-        "Паз 3,2 с полукруглым дном R1,6 глубиной 5,1 - шаровой фрезой Ø3,2 за один проход по всей длине; "
+        "* Размер для справок.",
+        "Материал - ПЭ-500 натуральный, первичный, без наполнителей; пруток Ø8 проточить.",
+        "Паз - шаровой фрезой Ø3,2 за один проход по всей длине; "
         "кромки паза притупить 0,2, заусенцы не допускаются.",
         "Длина %s - развёрнутая длина по оси канта на кромке щели лапы от Y = %s до Y = %s (~%s мм); "
         "подрезать по месту при сборке, торцы скруглить R2." % (X.fm(Lr), X.fm(YK0), X.fm(YSL), X.fm(Lk, 1)),
@@ -1336,13 +1360,13 @@ def sheet_bracket(nsheet="", nsheets="1"):
             v.poly(pv(rect_pts(s_ * sx_ - 1.0, sy_ - 2.5, s_ * sx_ + 1.0, sy_ + 2.5)))
             sh.cross(v.p(s_ * sx_, sy_), 1.0, 1.5)
     # размеры (параллельные размерные линии - не ближе 7 мм друг к другу, ГОСТ 2.307)
-    sh.dim(v.p(-BR_X, BR_Y0), v.p(-BR_X, BR_Y1), -18, X.fm(BR_Y1 - BR_Y0), "h")
+    sh.dim(v.p(-BR_X, BR_Y0), v.p(-BR_X, BR_Y1), -18, X.fm(BR_Y1 - BR_Y0) + "±0,3", "h")
     # пазы под стяжки: от нижнего торца и между собой, по X - между осями
     (sxa, sya), (sxb, syb) = BR_SLOTS[1], BR_SLOTS[0]
     sh.dim(v.p(BR_X, BR_Y0), v.p(sxa, sya), 9, X.fm(sya - BR_Y0), "h")
     sh.dim(v.p(sxa, sya), v.p(sxb, syb), (BR_X - sxa) + 9, X.fm(syb - sya), "h")
     sh.dim(v.p(sxa, sya), v.p(-sxa, sya), -10, X.fm(2 * sxa), "v")
-    sh.dim(v.p(-BR_X, BR_Y1), v.p(BR_X, BR_Y1), 14, X.fm(2 * BR_X), "v")
+    sh.dim(v.p(-BR_X, BR_Y1), v.p(BR_X, BR_Y1), 14, X.fm(2 * BR_X) + "±0,3", "v")
     sh.dim(v.p(BR_WIN[0], BR_WIN[1]), v.p(-BR_WIN[0], BR_WIN[1]), -10, X.fm(2 * BR_WIN[0]), "v")
     sh.dim(v.p(BR_WIN[0], BR_WIN[1]), v.p(BR_WIN[0], BR_WIN[2]), 9 + (BR_X - BR_WIN[0]), X.fm(BR_WIN[2] - BR_WIN[1]), "h")
     sh.dim(v.p(BR_WIN[0], BR_WIN[2]), v.p(BR_WIN[0], BR_Y1), 9 + (BR_X - BR_WIN[0]), X.fm(BR_Y1 - BR_WIN[2]), "h")
@@ -1361,11 +1385,12 @@ def sheet_bracket(nsheet="", nsheets="1"):
     sy = 128.0
     w = X.RV(sh, ox, sy, 1.0)
     w.rect(BR_Y0, -BR_T, BR_Y1, 0)
-    sh.dim(w.p(BR_Y1, -BR_T), w.p(BR_Y1, 0), 8, X.fm(BR_T), "v")
+    sh.dim(w.p(BR_Y1, -BR_T), w.p(BR_Y1, 0), 8, X.fm(BR_T) + "*", "v")      # толщина листа (графа 3)
     E.datum(sh, w.p(-285, 0), (0, 1), "Б", 8)
     tt = [
+        "* Размер для справок (толщина листа).",
         "Плоскость Б - к корпусу изолятора МГТУ.731146.103; отв. Ø4,5 - точка фиксации, пазы 4,5×7 - компенсация "
-        "расширения ПЭ. Окно 26×91 - под ферритовые сердечники на кабеле.",
+        "расширения ПЭ. Окно - под ферритовые сердечники на кабеле.",
         "4 отв. Ø6,6 - крепление к мачте/штативу (схему и крепёж уточнить по месту установки); металл крепления - "
         "не ближе 140 мм от лап антенны.",
         "Кромки притупить 0,5; торцы и отверстия покрыть лаком (влагозащита). Неуказанные предельные отклонения "
@@ -1413,13 +1438,13 @@ def sheet_radome(nsheet="", nsheets="1"):
     v = X.RV(sh, ox, oy, k)
     v.rect(-W / 2, RY0, W / 2, RY1 + RT)
     sh.center(v.p(0, RY0 - 15), v.p(0, RY1 + 15))
-    v.dim((-W / 2, RY1 + RT), (W / 2, RY1 + RT), 8, X.fm(W))
-    v.dim((W / 2, RY0), (W / 2, RY1 + RT), 8, X.fm(H), "v")
+    v.dim((-W / 2, RY1 + RT), (W / 2, RY1 + RT), 8, X.fm(W) + "±2")
+    v.dim((W / 2, RY0), (W / 2, RY1 + RT), 8, X.fm(H) + "±2", "v")
     # вид слева (боковая стенка): z вправо, y вверх
     w = X.RV(sh, ox + W / 2 * k + 30, oy, k)
     w.rect(-D / 2, RY0, D / 2, RY1 + RT)
     sh.center(w.p(0, RY0 - 15), w.p(0, RY1 + 15))
-    w.dim((-D / 2, RY1 + RT), (D / 2, RY1 + RT), 8, X.fm(D))
+    w.dim((-D / 2, RY1 + RT), (D / 2, RY1 + RT), 8, X.fm(D) + "±2")
     # вид снизу (открытый край, отгибы, вырез под кронштейн нет - дно открыто)
     uy = oy + RY0 * k - 22
     u = X.RV(sh, ox, uy, k, M=((1, 0), (0, -1)))
@@ -1453,7 +1478,7 @@ def sheet_radome(nsheet="", nsheets="1"):
         "накладкой изнутри." % code,
         "Дно открыто: антенна вводится снизу; нижний край с отгибами 15 мм внутрь - под уплотнение и крепление к "
         "кронштейну МГТУ.741124.107 (конструкцию уточнить по условиям эксплуатации).",
-        "Неуказанные предельные отклонения ±2 мм; перекос стенок не более 2 мм.",
+        "Перекос стенок не более 2 мм.",
     ]
     sh.tnotes(tt, x=25, y=10, width=200)
     return sh

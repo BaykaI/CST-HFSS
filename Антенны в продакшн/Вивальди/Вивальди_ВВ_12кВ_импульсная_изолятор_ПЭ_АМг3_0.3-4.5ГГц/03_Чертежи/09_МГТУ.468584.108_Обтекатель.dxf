@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461327.6593865743
+2461359.996712963
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461327.6593865743
+2461359.996712963
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{22C3799D-6C72-4147-9E1E-D9CA4F80817F}
+{3D85B67B-2464-4FE1-B0D5-A68F1B64162F}
   9
 $VERSIONGUID
   2
-{976FD01A-9D60-425B-BBE6-9D1FDFBBA63F}
+{F9D44E02-F0C7-4EA3-ABC0-3614F5434BEB}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -5871,7 +5871,7 @@ AcDbText
  40
 3.4999999999999996
   1
-726
+726±2
  11
 100.00000000000001
  21
@@ -5901,7 +5901,7 @@ AcDbText
  40
 3.4999999999999996
   1
-637
+637±2
  50
 90.0
  11
@@ -5933,7 +5933,7 @@ AcDbText
  40
 3.4999999999999996
   1
-100
+100±2
  11
 202.60000000000002
  21
@@ -6357,7 +6357,7 @@ AcDbText
  40
 2.5
   1
-5. Неуказанные предельные отклонения ±2 мм; перекос стенок не более 2 мм.
+5. Перекос стенок не более 2 мм.
  11
 25.0
  21
@@ -6380,8 +6380,6 @@ A
 0
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -6440,8 +6438,6 @@ B
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -6452,8 +6448,6 @@ C
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -6464,8 +6458,6 @@ D
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -6484,8 +6476,6 @@ E
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -6508,8 +6498,6 @@ F
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -6524,8 +6512,6 @@ DICTIONARY
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -6540,8 +6526,6 @@ DICTIONARY
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -6552,8 +6536,6 @@ ACDBDICTIONARYWDFLT
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   3
@@ -6578,8 +6560,6 @@ DICTIONARY
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -6590,8 +6570,6 @@ DICTIONARY
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -6602,8 +6580,6 @@ DICTIONARY
 A
 100
 AcDbDictionary
-280
-0
 281
 1
   0
@@ -7370,6 +7346,8 @@ DICTIONARY
 A
 100
 AcDbDictionary
+280
+1
 281
 1
   3
@@ -7391,7 +7369,7 @@ DictionaryVariables
 280
 0
   1
-1.4.1 @ 2026-10-13T12:49:31.905575+00:00
+1.4.4 @ 2026-11-14T20:55:16.561629+00:00
   0
 DICTIONARYVAR
   5
@@ -7403,7 +7381,7 @@ DictionaryVariables
 280
 0
   1
-1.4.1 @ 2026-10-13T12:49:31.916117+00:00
+1.4.4 @ 2026-11-14T20:55:16.564736+00:00
   0
 ENDSEC
   0

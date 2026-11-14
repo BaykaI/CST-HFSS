@@ -22,3 +22,13 @@ Git Credential Manager). Рабочая копия: C:\WORK\claude_skill\antenna
 Связано: [[feedback-production-package]].
 
 13.10.2026: библиотека разложена по группам (Патчи, Решётки, Диэлектрические, Вивальди, Диполи_и_монополи, Рупоры, Щелевые, !Элементы волноводного тракта; !На обработку - пользователя). Перенос/переименование/удаление - ТОЛЬКО через library_moves.json в корне репозитория (update_repo.apply_moves применяет к репозиторию и к библиотеке каждого устройства, вытесненное -> «Антенны в продакшн_резерв»); update_repo перезапускает себя, если pull принёс новую версию. Генераторы берут путь пакета через C:\WORK\gostlib\libpath.pkg_dir(имя) (группы + старые имена). Латинские имена переведены на русские (GSM -> Диполь_печатный_B8-B3_..., Patch_Uslot -> Патч_две_U-щели_..., Rod_ABS -> Стержень_ABS_..., Vivaldi_2.4 -> Вивальди_антиподная_..., package_rezonit/td12 -> Патч_КП_правая_..._пакет...), package_air(_LHCP) - в резерв как устаревшие дубли.
+
+14.11.2026 «всё, что не выгружено, выгрузить»: update_repo.py копировал только верхний уровень 19 проектов, многое не попадало.
+Добавлен список EXTRA (подпапки reshetca2/62/7, prod, diel, valknut, tees_pkg, gost_redo/*, eeg, meteo, boat, esp-rs (wbmp,
+bluepill), watch_lh710, shirma, pres и др.; шаблоны SRC: py/ps1/sh/md/rs/toml/c/h/bas/patch) и NOSYNC (.local., wifi_local,
+channel_key, secrets, .env): в C:\WORK\esp-rs\wbmp\wifi.local.ps1 лежит НАСТОЯЩИЙ пароль Wi-Fi - не выгружать никогда.
+Прочие git-репозитории ПК: C:\Git\DPAA (BaykaI, ветка claude/upbeat-maxwell-q3vm2p, ведомость xlsx выгружена 14.11),
+C:\Git\au3 (Meruprogramm/IU3.2, отстаёт на 11 коммитов, локально только .vscode - не выгружал), PM-CC/PM-alarmer чистые,
+WioE5-Meshtastic чистый; БЕЗ удалённого адреса: esp-rs/wbmp (своя история коммитов), diel/stand_ctrl/stand_fw, esp-rs/hello -
+их исходники идут в skill-репозиторий через EXTRA; DAPLink (ARMmbed, чужой) - правки сохранены патчем
+C:\WORK\daplink_build\daplink_v2_stm32f103.patch. Новую папку в EXTRA добавлять только после поиска password/ssid/key/token.

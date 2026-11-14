@@ -56,10 +56,10 @@ class View:
     def center(self, a, b):
         self.sh.center(self.p(*a), self.p(*b))
 
-    def dim(self, a, b, off, s, orient="h", tpos=0.5, size=E.S35):
-        self.sh.dim(self.p(*a), self.p(*b), off, s, orient, tpos, size)
+    def dim(self, a, b, off, s, orient="h", tpos=0.5, size=E.S35, tol=None):
+        self.sh.dim(self.p(*a), self.p(*b), off, s, orient, tpos, size, tol)
 
-    def DH(self, P, Q, at, s, tpos=0.5, size=E.S35):
+    def DH(self, P, Q, at, s, tpos=0.5, size=E.S35, tol=None):
         """Горизонтальный (по листу) размер между точками модели P, Q; размерная линия - на v = at модели."""
         sp, sq = self.p(*P), self.p(*Q)
         yl = self.p(0, at)[1]
@@ -67,9 +67,9 @@ class View:
         off = max(yl - hi, 1e-6) if yl >= hi - 1e-9 else min(yl - lo, -1e-6)
         if lo + 1e-9 < yl < hi - 1e-9:
             raise ValueError("размерная линия между точками: %s" % s)
-        self.sh.dim(sp, sq, off, s, "h", tpos, size)
+        self.sh.dim(sp, sq, off, s, "h", tpos, size, tol)
 
-    def DV(self, P, Q, at, s, tpos=0.5, size=E.S35):
+    def DV(self, P, Q, at, s, tpos=0.5, size=E.S35, tol=None):
         """Вертикальный (по листу) размер между точками модели P, Q; размерная линия - на u = at модели."""
         sp, sq = self.p(*P), self.p(*Q)
         xl = self.p(at, 0)[0]
@@ -77,7 +77,7 @@ class View:
         off = max(xl - hi, 1e-6) if xl >= hi - 1e-9 else min(xl - lo, -1e-6)
         if lo + 1e-9 < xl < hi - 1e-9:
             raise ValueError("размерная линия между точками: %s" % s)
-        self.sh.dim(sp, sq, off, s, "v", tpos, size)
+        self.sh.dim(sp, sq, off, s, "v", tpos, size, tol)
 
     # ------------------------------------------------------------------------------------------ сечение
     def section(self, air, metal=(), circles=()):
@@ -141,6 +141,136 @@ class View:
             ax.add_patch(Circle(c, r * self.k, fc="none", ec="k", hatch=HATCH, lw=0, zorder=1.6))
             self.sh.circle(c, r * self.k)
         return edges
+
+
+# ============================================================================================ разрез: видимые рёбра
+_AX = {"x": 0, "y": 1, "z": 2}
+
+
+def edges_behind(cav, metal, posts, C, axis, value, look, ua, va):
+    """Видимые рёбра полости ЗА секущей плоскостью (разрез ГОСТ 2.305; замечание рецензента 13.11.2026, п. 7).
+    cav / metal - коробки ((x0, x1), (y0, y1), (z0, z1)) в мм модели (полость = объединение cav минус metal, металл
+    вне полости и внутри куба C×C×C); posts - штыри с осью Y: dict(xc, zc, r, ybot, ytop). Плоскость coord[axis] =
+    value, взгляд look = ±1 вдоль оси (остаётся часть по направлению взгляда). Карта глубины на сетке границ коробок:
+    для каждой ячейки плоскости, лежащей в полости, луч по направлению взгляда до первого металла (или выход из куба -
+    «насквозь»). Ребро - общая граница двух ячеек полости с разной встреченной поверхностью. Возвращает отрезки
+    ((u0, v0), (u1, v1)) в мм модели (оси ua, va плоскости)."""
+    i, iu, iv = _AX[axis], _AX[ua], _AX[va]
+    eps = 1e-9
+
+    def in_box(p, b):
+        return all(b[k][0] < p[k] < b[k][1] for k in range(3))
+
+    def post_at(p):
+        for n, po in enumerate(posts):
+            if po["ybot"] < p[1] < po["ytop"] and (p[0] - po["xc"]) ** 2 + (p[2] - po["zc"]) ** 2 < po["r"] ** 2:
+                return n
+        return None
+
+    def air(p):
+        if not all(0 < p[k] < C for k in range(3)):
+            return True
+        return any(in_box(p, b) for b in cav) and not any(in_box(p, b) for b in metal) and post_at(p) is None
+
+    if axis == "y":                                   # штыри вдоль взгляда: допускаются только рассечённые
+        for po in posts:
+            behind = po["ytop"] <= value if look < 0 else po["ybot"] >= value
+            if behind:
+                raise ValueError("edges_behind: штырь целиком за плоскостью вида вдоль Y - не поддержано")
+
+    def bounds(k):
+        s = {0.0, C}
+        for b in list(cav) + list(metal):
+            s |= {b[k][0], b[k][1]}
+        for po in posts:
+            if k == 1:
+                s |= {po["ybot"], po["ytop"]}
+            elif axis != "y":
+                c = po["xc"] if k == 0 else po["zc"]
+                s |= {c - po["r"], c + po["r"]}
+                if i != 1:                            # ширина следа рассечённого штыря
+                    oc = po["zc"] if i == 2 else po["xc"]
+                    if abs(value - oc) < po["r"]:
+                        hw = (po["r"] ** 2 - (value - oc) ** 2) ** 0.5
+                        s |= {c - hw, c + hw}
+        return sorted(x for x in s if -eps <= x <= C + eps)
+
+    us, vs, ws = bounds(iu), bounds(iv), bounds(i)
+
+    def hit(u, v):
+        """None - металл в плоскости; иначе метка первой встреченной поверхности."""
+        p = [0.0, 0.0, 0.0]
+        p[iu], p[iv], p[i] = u, v, value
+        if not air(p):
+            return None
+        bk = [w for w in ws if (w - value) * look > eps]
+        for po in posts:                              # пересечения луча с цилиндром штыря
+            if axis == "y":
+                continue
+            o = po["zc"] if i == 2 else po["xc"]
+            c = po["xc"] if i == 2 else po["zc"]
+            uu = p[0] if i == 2 else p[2]
+            if po["ybot"] < p[1] < po["ytop"] and abs(uu - c) < po["r"]:
+                h = (po["r"] ** 2 - (uu - c) ** 2) ** 0.5
+                bk += [w for w in (o - h, o + h) if (w - value) * look > eps]
+        bk = sorted(set(bk), key=lambda w: (w - value) * look)
+        prev = value
+        for w in bk + [value + look * (C + 1.0)]:
+            q = list(p)
+            q[i] = (prev + w) / 2
+            if not (0 < q[i] < C):
+                return "насквозь"
+            if not air(q):
+                n = post_at(q)
+                return ("штырь", n) if n is not None else round(prev, 6)
+            prev = w
+        return "насквозь"
+
+    nu, nv = len(us) - 1, len(vs) - 1
+    H = [[hit((us[a] + us[a + 1]) / 2, (vs[b] + vs[b + 1]) / 2) for b in range(nv)] for a in range(nu)]
+    hor, ver = [], []
+    for a in range(nu):
+        for b in range(nv - 1):
+            h1, h2 = H[a][b], H[a][b + 1]
+            if h1 is not None and h2 is not None and h1 != h2:
+                hor.append((vs[b + 1], us[a], us[a + 1]))
+    for a in range(nu - 1):
+        for b in range(nv):
+            h1, h2 = H[a][b], H[a + 1][b]
+            if h1 is not None and h2 is not None and h1 != h2:
+                ver.append((us[a + 1], vs[b], vs[b + 1]))
+
+    def merge(lst):
+        out = []
+        for c, a, b in sorted(lst):
+            if out and abs(out[-1][0] - c) < 1e-9 and abs(out[-1][2] - a) < 1e-9:
+                out[-1] = (c, out[-1][1], b)
+            else:
+                out.append((c, a, b))
+        return out
+    return [((a, c), (b, c)) for c, a, b in merge(hor)] + [((c, a), (c, b)) for c, a, b in merge(ver)]
+
+
+def draw_edges(view, edges):
+    """Видимые рёбра за секущей плоскостью - сплошная основная (ГОСТ 2.303)."""
+    for a, b in edges:
+        view.line(a, b)
+
+
+def flat_frame(sh, edge_pt, normal, dist=8.0, tol="0,02"):
+    """Рамка плоскостности ГОСТ 2.308 с выноской ПО НОРМАЛИ к грани (замечание рецензента 13.11.2026, п. 5):
+    edge_pt - точка на контуре грани или на её выносной линии (мм листа), normal - наружная нормаль (±1, 0) / (0, ±1);
+    dist - длина выноски от грани до рамки."""
+    nx, ny = normal
+    w = 7.0 + E.cw(E.S25) * len(tol) + 3
+    if nx:                                            # грань вертикальная - выноска горизонтальная
+        x = edge_pt[0] + nx * dist - (w if nx < 0 else 0)
+        y = edge_pt[1] - 3.0
+        E.fcf(sh, x, y, ["flat", tol], tip=tuple(edge_pt), side="left" if nx > 0 else "right")
+    else:                                             # грань горизонтальная - выноска вертикальная
+        x = edge_pt[0] - 3.5
+        y = edge_pt[1] + ny * dist - (6.0 if ny < 0 else 0)
+        E.fcf(sh, x, y, ["flat", tol], tip=tuple(edge_pt), side="bottom" if ny > 0 else "top")
 
 
 # ============================================================================================ обозначения
@@ -237,6 +367,7 @@ def wavy(sh, p, q, amp=0.8, wl=6.0):
 def finish(sh, pdf, out_dir, name, log):
     """Проверка наездов + сохранение: страница PDF, PNG 110 dpi, DXF листа."""
     import os
+    sh.texts = [t for t in sh.texts if t.get_text().strip()]     # пустое верхнее отклонение (35-0,62) - не текст
     bad = sh.check()
     log.append("%s: %s" % (name, "наездов нет" if not bad else "НАЕЗДЫ %d" % len(bad)))
     log += ["   " + b for b in bad]

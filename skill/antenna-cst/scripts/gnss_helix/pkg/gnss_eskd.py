@@ -37,6 +37,36 @@ MASS = dict(plate=C["vol"]["plate"] * 2.66e-3 / 1000, former=C["vol"]["former"] 
 kg = lambda m: ("%.3f" % m).replace(".", ",")
 
 
+def cutmark(sh, p, d, letter, arrow_dir):
+    """eskd.cutmark (штрих 8 мм, стрелка в 2 мм от внешнего конца), буква чуть дальше от хвоста стрелки - иначе
+    касается его (наезд по check()). Общая eskd.py не меняется."""
+    p, d, a = np.array(p, float), np.array(d, float), np.array(arrow_dir, float)
+    sh.line(tuple(p), tuple(p + d * 8), 1.0)
+    q = p + d * 2.0
+    sh.line(tuple(q - a * 9), tuple(q), LT)
+    sh.arrow(tuple(q), a, L=3.5, Wd=1.3)
+    sh.text(*(q - a * 14.0), letter, size=E.S50)
+
+
+def wall_poly(Q, sg, notches=()):
+    """Стенка с дном каркаса в разрезе (сторона sg = ±1). notches - высоты осей паза на наружной поверхности:
+    паз показан полукруглым вырезом R = RG основной линией (вместо тонких окружностей поверх штриховки)."""
+    pts = [Q(sg * RO, 0)]
+    for zc in sorted(notches):
+        for a in np.linspace(-90, 90, 13):
+            pts.append(Q(sg * (RO - C["RG"] * math.cos(math.radians(a))), zc + C["RG"] * math.sin(math.radians(a))))
+    pts += [Q(sg * RO, HF), Q(sg * (RO - TW), HF), Q(sg * (RO - TW), TFL), Q(sg * RH, TFL), Q(sg * RH, 0)]
+    return pts
+
+
+def former_edges(sh, Q, lw=LW):
+    """Видимые рёбра каркаса за секущей плоскостью (замечание 13.11, п. 7): верхняя кромка стенки, кромка дна у стенки
+    и центрального отверстия, нижняя кромка центрального отверстия."""
+    sh.line(Q(-(RO - TW), HF), Q(RO - TW, HF), lw)
+    sh.line(Q(-(RO - TW), TFL), Q(RO - TW, TFL), lw)
+    sh.line(Q(-RH, 0), Q(RH, 0), lw)
+
+
 def wire_z_at(ang):
     """Высоты оси провода, где он проходит угол ang (град, по модулю 360): участок ввода, первый виток, витки 2..4."""
     out = []
@@ -58,6 +88,9 @@ def sheet_asm():
     # экран (разрез), отверстие ввода слева (x = -rf)
     sh.poly([Q(-GR, -TP), Q(-rf - 3.5, -TP), Q(-rf - 3.5, 0), Q(-GR, 0)], LW, hatch=HATCH_M)
     sh.poly([Q(-rf + 3.5, -TP), Q(GR, -TP), Q(GR, 0), Q(-rf + 3.5, 0)], LW, hatch=HATCH_M)
+    for zz in (0.0, -TP):        # видимые рёбра отверстия ⌀7 за секущей плоскостью (провод - перед ними)
+        sh.line(Q(-rf - 3.5, zz), Q(-rf - rw, zz), LW)
+        sh.line(Q(-rf + rw, zz), Q(-rf + 3.5, zz), LW)
     # розетка N (покупная) - упрощённо: фланец 25,4 и корпус ⌀16 под экраном, тонкими линиями контура
     sh.rect(X0 - rf - 12.7, Y0 - TP - 2.5, 25.4, 2.5, LT)
     sh.rect(X0 - rf - 8, Y0 - TP - 22, 16, 19.5, LT)
@@ -65,22 +98,23 @@ def sheet_asm():
     sh.center(Q(-rf, -TP - 26), Q(-rf, HA + 4))
     # каркас (разрез): стенки и дно
     for sg in (1, -1):
-        sh.poly([Q(sg * RO, 0), Q(sg * RO, HF), Q(sg * (RO - TW), HF), Q(sg * (RO - TW), TFL), Q(sg * RH, TFL),
-                 Q(sg * RH, 0)], LW, hatch=HATCH_N)
+        sh.poly(wall_poly(Q, sg), LW, hatch=HATCH_N)
+    former_edges(sh, Q)
     # провод - сечения в плоскости разреза (слева - угол 180°, справа - 0°) и вертикальный вывод от жилы
     for ang, sx in ((180.0, -1), (0.0, 1)):
         for z in wire_z_at(ang):
             sh.circle(Q(sx * R, z), rw, LW)
-    sh.line(Q(-rf - rw, 0), Q(-rf - rw, HA), LW)
-    sh.line(Q(-rf + rw, 0), Q(-rf + rw, HA), LW)
+    sh.line(Q(-rf - rw, -TP), Q(-rf - rw, HA), LW)      # провод от жилы розетки через отверстие экрана
+    sh.line(Q(-rf + rw, -TP), Q(-rf + rw, HA), LW)
     sh.line(Q(-rf, HA + rw), Q(-R, HA + rw), LW)
-    # обтекатель (разрез)
+    # обтекатель (разрез): оболочка с фланцем - одна деталь, общий контур без линии стыка
     pts = glib.radome_profile(P)
-    outer = [(a, b) for a, b in pts if True]
+    tfr = P["tfr"]
+    r_t = P["Rb"] * (1 - (tfr / P["Hr"]) ** P["kr"])                 # наружный радиус оболочки на высоте фланца
+    nout = len(pts) // 2                                              # первые nout точек - наружная кривая
+    prof = [(GR, 0.0), (GR, tfr), (r_t, tfr)] + [q for i, q in enumerate(pts) if i >= nout or q[1] > tfr]
     for sg in (1, -1):
-        sh.poly([Q(sg * a, b) for a, b in outer], LW, hatch=HATCH_N)
-        sh.poly([Q(sg * (P["Rb"] - 0.5 * P["tr"]), 0), Q(sg * GR, 0), Q(sg * GR, P["tfr"]),
-                 Q(sg * (P["Rb"] - 0.5 * P["tr"]), P["tfr"])], LW, hatch=HATCH_N)
+        sh.poly([Q(sg * a, b) for a, b in prof], LW, hatch=HATCH_N)
     sh.center(Q(0, -TP - 6), Q(0, P["Hr"] + 5))
     # размеры
     RE.vdim(sh, X0 + GR, Y0 - TP, X0 + GR, Y0, X0 + GR + 8, fm(TP))
@@ -137,8 +171,8 @@ def sheet_asm():
         "Провод поз. 3 уложить в паз каркаса поз. 2 с натягом. Навивка левая: при подъёме провод идёт по часовой "
         "стрелке при виде сверху; 4 витка от нижнего винта до верхнего.",
         "Начало провода припаять к жиле розетки поз. 5, вывести вверх на %s мм, отвести к каркасу и проложить вдоль "
-        "его основания на высоте %s±0,2 мм над экраном (по оси провода) по дуге %s° до нижнего винта (вид А)."
-        % (f1(HA), f1(HL), fa(P["dlow"])),
+        "его основания на высоте %s±0,2 мм над экраном (по оси провода) по дуге до нижнего винта (вид А)."
+        % (f1(HA), f1(HL)),
         "Участок ввода от жилы до нижнего винта покрыть герметиком поз. 6 валиком шириной 5 мм, провод утопить "
         "в герметик полностью.",
         "Концы провода закрепить винтами поз. 8 на каркасе.",
@@ -158,20 +192,22 @@ def sheet_former():
     E.gen_rough(sh, "Ra 12,5")
     X0, Y0 = 120, 172
     Q = lambda x, z: (X0 + x * k, Y0 + z * k)
-    for sg in (1, -1):
-        sh.poly([Q(sg * RO, 0), Q(sg * RO, HF), Q(sg * (RO - TW), HF), Q(sg * (RO - TW), TFL), Q(sg * RH, TFL),
-                 Q(sg * RH, 0)], LW, hatch=HATCH_N)
-    # паз - полукруглые вырезы на наружной стенке в плоскости разреза
+    # паз - полукруглые вырезы на наружной стенке в плоскости разреза (180° слева, 0° справа)
     for ang, sx in ((180.0, -1), (0.0, 1)):
-        for z in wire_z_at(ang):
-            if z > TFL * 0 + 0.7:
-                cx, cy = Q(sx * R, z)
-                sh.circle((cx, cy), C["RG"] * k, LT)
+        sh.poly(wall_poly(Q, sx, [z for z in wire_z_at(ang) if z > 0.7]), LW, hatch=HATCH_N)
+    former_edges(sh, Q)
+    # радиальные отверстия под винты провода - на дальней стенке (φ между 0 и 180°), видны через полость
+    ca, sa = math.cos(math.radians(PHS)), abs(math.sin(math.radians(PHS)))
+    for zc, dh in ((C["Z_SCREW_B"], 1.8), (C["Z_SCREW_T"], 2.2)):
+        t = np.linspace(0, 2 * math.pi, 49)
+        xe, ze = (RO - TW) * ca + dh / 2 * sa * np.cos(t), zc + dh / 2 * np.sin(t)
+        ok = ze >= TFL - 1e-9                    # ниже верха дна отверстие закрыто дном - видна только дуга над ним
+        sh.poly([Q(x, z) for x, z, o in zip(xe, ze, ok) if o], LW, closed=bool(ok.all()))
     sh.center(Q(0, -5), Q(0, HF + 5))
-    sh.dim(Q(-RO, HF), Q(RO, HF), 14, "⌀" + fm(2 * RO))
+    sh.dim(Q(-RO, HF), Q(RO, HF), 14, "⌀" + fm(2 * RO) + "±0,2")
     sh.dim(Q(-(RO - TW), HF), Q(RO - TW, HF), 7, "⌀" + fm(2 * (RO - TW)))
     sh.dim(Q(-RH, 0), Q(RH, 0), -10, "⌀" + fm(2 * RH))
-    RE.vdim(sh, X0 + RO * k, Y0, X0 + RO * k, Y0 + HF * k, X0 + RO * k + 22, fm(HF))
+    RE.vdim(sh, X0 + RO * k, Y0, X0 + RO * k, Y0 + HF * k, X0 + RO * k + 22, fm(HF) + "±0,2")
     RE.vdim(sh, X0 + RH * k, Y0, X0 + RH * k, Y0 + TFL * k, X0 + RH * k + 10, fm(TFL), where="start")
     sh.leader(Q(-R, wire_z_at(180.0)[1]), (X0 - RO * k - 28, Y0 + 62), "Паз R%s" % fm(C["RG"]), ha="left")
     # вид сверху: отверстия в дне и радиальные отверстия под винты провода
@@ -204,12 +240,10 @@ def sheet_former():
     sh.table(sh.W - 5 - 185, sh.H - 34, ["Ось паза", "Угол φ", "Высота z"], rows, [95, 45, 45], h=8,
              title=None)
     sh.tnotes([
-        "Паз винтовой левый (при подъёме - по часовой стрелке, вид сверху), сечение - полуокружность R%s, ось паза "
-        "на ⌀%s. Высота оси паза изменяется равномерно по углу: виток 1 - от %s до %s мм, витки 2-4 - шаг %s мм."
-        % (fm(C["RG"]), fm(2 * R), f1(HL), f1(Z1), fm(PITCH)),
+        "Паз винтовой левый (при подъёме - по часовой стрелке, вид сверху), сечение - полуокружность, ось паза - "
+        "на наружной поверхности. Высота оси паза изменяется равномерно по углу между точками таблицы.",
         "Угол φ - от оси X против часовой стрелки при виде сверху; ось отверстия под жилу ввода в экране - на "
-        "φ = 180° (сборочный чертёж, вид А), нижний винт - на %s° от неё; витки идут в сторону убывания φ."
-        % fa(180 - PHS),
+        "φ = 180° (сборочный чертёж, вид А); витки идут в сторону убывания φ.",
         "Изготовление - 3D-печать послойным наплавлением, заполнение 100 %, ось вертикально.",
         "Отверстия ⌀1,8 (z = %s) и ⌀2,2 (z = %s) радиальные, под винты крепления провода, на угле φ = %s°."
         % (f1(C["Z_SCREW_B"]), f1(C["Z_SCREW_T"]), fa(PHS)),
@@ -237,12 +271,17 @@ def sheet_plate():
     sh.circle((Xa, Ya), C["R_FSCREW"], LT, ls=(0, (6, 2, 1, 2)))
     sh.center((Xa - GR - 5, Ya), (Xa + GR + 5, Ya))
     sh.center((Xa, Ya - GR - 5), (Xa, Ya + GR + 5))
-    sh.dim((Xa - GR, Ya), (Xa + GR, Ya), 62, "⌀" + fm(2 * GR))
     sh.dim((xf, yf), (Xa, Ya), -62, fm(rf))
+    # 18,3 - номинальное расположение отверстий с позиционным допуском: в рамке, без отклонений (ГОСТ 2.308)
     sh.dim((xf - 9.15, yf - 9.15), (xf + 9.15, yf - 9.15), -14, fm(18.3))
-    sh.leader((xf + 2.5, yf + 2.5), (Xa - GR - 18, Ya + GR + 2), "⌀7", ha="left")
-    sh.leader((xf - 9.15 - 1, yf - 9.15 - 1), (Xa - GR - 18, Ya - GR - 26), "4 отв. М3-7Н ↧4 со стороны розетки",
-              ha="left")
+    yd, wd = yf - 9.15 - 14, E.cw(E.S35) * 4 + 1.6
+    sh.poly([(xf - wd / 2, yd + 0.4), (xf + wd / 2, yd + 0.4), (xf + wd / 2, yd + 4.9), (xf - wd / 2, yd + 4.9)], LT,
+            track=False)
+    # 4 отв. М3 - позиционный допуск рамкой под полкой выноски (вместо пункта ТТ о соосности), база А - ось ⌀7 (Б–Б)
+    p4 = (xf - 9.5, yf + 40)
+    sh.leader((xf - 9.15 - 0.3, yf + 9.15 + 1.5), p4, "4 отв. М3-7Н ↧4", ha="right")
+    w4 = E.cw(E.S35) * len("4 отв. М3-7Н ↧4") + 2
+    E.fcf(sh, p4[0] - w4, p4[1] - 7.0, ["pos", "⌀0,2", "А"])
     sh.leader(A(C["R_FSCREW"] + 1.2, C["A_FSCREW"][1] + 4), (Xa + 22, Ya - GR - 12), "3 отв. М3-7Н ↧3 на ⌀%s"
               % fm(2 * C["R_FSCREW"]), ha="left")
     # разрез Б-Б: толщина
@@ -253,12 +292,17 @@ def sheet_plate():
     sh.poly([(Xa - GR, yb), (xs - 3.5, yb), (xs - 3.5, yb + TP), (Xa - GR, yb + TP)], LW, hatch=HATCH_M)
     sh.poly([(xs + 3.5, yb), (Xa + GR, yb), (Xa + GR, yb + TP), (xs + 3.5, yb + TP)], LW, hatch=HATCH_M)
     sh.center((xs, yb - 4), (xs, yb + TP + 4))
-    RE.vdim(sh, Xa + GR, yb, Xa + GR, yb + TP, Xa + GR + 10, fm(TP))
+    for yy in (yb, yb + TP):        # видимые рёбра отверстия ⌀7 за секущей плоскостью (замечание 13.11, п. 7)
+        sh.line((xs - 3.5, yy), (xs + 3.5, yy), LW)
+    sh.dim((xs - 3.5, yb + TP), (xs + 3.5, yb + TP), 9, "⌀7")                  # отверстие под розетку - база А
+    E.datum(sh, (xs - 3.5, yb + TP + 9), (-1, 0), "А", 9)
+    RE.vdim(sh, Xa + GR, yb, Xa + GR, yb + TP, Xa + GR + 10, fm(TP) + "±0,1", where="end")
+    sh.dim((Xa - GR, yb), (Xa + GR, yb), -12, "⌀" + fm(2 * GR) + "±0,1")
     Xa = 105
-    E.cutmark(sh, (Xa - GR - 6, Ya), (1, 0), "Б", (0, -1))
-    E.cutmark(sh, (Xa + GR + 6, Ya), (-1, 0), "Б", (0, -1))
+    cutmark(sh, (Xa - GR - 6, Ya), (1, 0), "Б", (0, -1))
+    cutmark(sh, (Xa + GR + 6, Ya), (-1, 0), "Б", (0, -1))
     sh.tnotes([
-        "Отверстие ⌀7 - под тыльную часть розетки N (по розетке); соосность с крепёжными отверстиями фланца 0,2 мм.",
+        "Отверстие ⌀7 - под тыльную часть розетки N (по розетке); 4 отв. М3-7Н - под её фланец, со стороны розетки.",
         "Отверстия крепления обтекателя и кронштейна - по образцу (ответные детали заказчика).",
         "Покрытие - Ан.Окс.нхр.",
         "Остальные ТТ по ОСТ 4ГО.070.014.",

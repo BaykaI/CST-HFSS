@@ -87,6 +87,7 @@ def board_bot(sh, tr):
 
 def tt_pcb():
     return [
+        "*Размер для справок.",
         "Материал основания - стеклотекстолит фольгированный FR4 (Tg 135) толщиной 1,0 мм, фольга медная 35 мкм "
         "с двух сторон.",
         "Класс точности 3 по ГОСТ Р 53429-2009.",
@@ -125,7 +126,7 @@ def sheet_pcb1(pk):
     # вид слева (проекционная связь): плата с ребра; стрелка Б - взгляд на нижнюю сторону платы
     xl = ox + Lb * k + 22
     sh.rect(xl, oy, TH * k, Wb * k)
-    K.hd(sh, (xl, oy + Wb * k), (xl + TH * k, oy + Wb * k), oy + Wb * k + 7, fm(TH, 1))
+    K.hd(sh, (xl, oy + Wb * k), (xl + TH * k, oy + Wb * k), oy + Wb * k + 7, fm(TH, 1) + "*")
     ya = oy + Wb * k * 0.5
     sh.line((xl - 11, ya), (xl - 1.2, ya), E.LW_THIN, track=False)
     sh.arrow((xl - 0.7, ya), (1, 0), L=3.5, Wd=1.3)

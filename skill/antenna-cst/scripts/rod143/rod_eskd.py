@@ -178,6 +178,14 @@ def rim(sh, Q, z, Rb, prof=None):
         sh.line(Q(z, -Rb), Q(z, -rr), LT)
 
 
+def rough_left(sh, tip, x_end, y, s="Ra 1,6"):
+    """Шероховатость на полке линии-выноски (ГОСТ 2.309): полка заканчивается в x_end (левее размерного числа,
+    вынесенного над контуром), выноска со стрелкой к поверхности tip."""
+    h, t = 3.5, math.tan(math.radians(30))
+    L = 3 * h * t + E.cw() * len(s) + 2 + 1
+    E.rough(sh, (x_end - L, y), s, tip=tip)
+
+
 def pos(sh, tip, shelf, n):
     """Номер позиции ГОСТ 2.109: линия-выноска с точкой на детали, номер на полке шрифтом 5."""
     sh.leader(tip, shelf, str(n), ha="left", size=E.S50, arrow=False, dot=True)
@@ -310,9 +318,9 @@ def sheet_rod_34(P=P34):
     X = lambda s: X0 + s * k
     Yr = lambda r: Y0 + r * k
     rod_draw(sh, prof, X0, Y0, k)
-    haxis(sh, X(0) - 4, X(L5) + 4, Y0)
     x72 = X(Ltr + 6)
-    dline(sh, (x72, Yr(-R1)), (x72, Yr(R1)), "Ø" + fm(2 * R1) + "±0,05", tfrac=0.75)
+    haxis(sh, X(0) - 4, X(L5) + 4, Y0, gaps=[(x72 - 6.5, x72 + 0.6)])   # ось прервана под размерным числом
+    dline(sh, (x72, Yr(-R1)), (x72, Yr(R1)), "Ø" + fm(2 * R1) + "±0,05")
     vdim(sh, X(0), Yr(-R0), X(0), Yr(R0), X(0) - 12, "Ø" + fm(2 * R0), where="end")
     vdim(sh, X(L5), Yr(-Rt), X(L5), Yr(Rt), X(L5) + 12, "Ø" + fm(2 * Rt), where="end")
     y1 = Yr(-R1) - 14

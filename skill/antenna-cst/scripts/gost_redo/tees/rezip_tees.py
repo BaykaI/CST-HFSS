@@ -18,7 +18,8 @@ def main():
         pk, z = ROOT / name, OUT / (name + ".zip")
         if z.exists() and not (BK / z.name).exists():
             shutil.copy2(z, BK / z.name)
-        files = [p for p in sorted(pk.rglob("*")) if p.is_file() and p.name.lower() != "thumbs.db"]
+        files = [p for p in sorted(pk.rglob("*")) if p.is_file() and p.name.lower() != "thumbs.db"
+                 and p.suffix.lower() != ".rar"]                  # архивы пользователя в корне пакета не вкладываем
         tmp = z.with_suffix(".tmp")
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
             for p in files:
