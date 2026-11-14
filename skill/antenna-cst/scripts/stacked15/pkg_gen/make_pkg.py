@@ -223,10 +223,37 @@ def hole_numbers(sh, v, holes, skip_near=None):
         EP.white(t, 0.3)
 
 
+def cutmark(sh, p, d, letter, arrow_dir):
+    """Как E.cutmark (штрих 8 мм, стрелка в 2 мм от внешнего конца штриха), но буква на 2 мм дальше от хвоста стрелки:
+    при вертикальной стрелке буква библиотеки касается хвоста (check)."""
+    p, d, a = np.array(p, float), np.array(d, float), np.array(arrow_dir, float)
+    sh.line(tuple(p), tuple(p + d * 8), 1.0)
+    q = p + d * 2.0
+    sh.line(tuple(q - a * 9), tuple(q), E.LW_THIN)
+    sh.arrow(tuple(q), a, L=3.5, Wd=1.3)
+    sh.text(*(q - a * 14.5), letter, size=E.S50)
+
+
+def chamfer_dim_tr(sh, xr, yt, c, s1, count, rise=8.0, shelf=(6.0, 12.0)):
+    """Размер среза 45° у правого верхнего угла (xr, yt) - мм листа, c - катет на листе: выносные линии вверх, стрелки
+    снаружи, надпись на полке выноски от продолжения размерной линии, под полкой - количество (как eskd.chamfer_dim,
+    замечание рецензента 13.11.2026, п. 4)."""
+    yd = yt + rise
+    sh.line((xr - c, yt), (xr - c, yd + 1.5), E.LW_THIN)
+    sh.line((xr, yt - c), (xr, yd + 1.5), E.LW_THIN)
+    sh.line((xr - c - 6, yd), (xr + 6, yd), E.LW_THIN)
+    sh.arrow((xr - c, yd), (1, 0))
+    sh.arrow((xr, yd), (-1, 0))
+    pos = (xr + 6 + shelf[0], yd + shelf[1])
+    sh.leader((xr + 6, yd), pos, s1, arrow=False)
+    wsh = E.cw(E.S35) * len(s1) + 2
+    sh.text(pos[0] + wsh / 2, pos[1] - 0.8, count, va="top")
+
+
 def detail_patch(sh, ctr, k):
     """Выносной элемент А: патч с пазом и выступом, центр патча в ctr (мм листа), масштаб k."""
     P = lambda x, y: (ctr[0] + k * x, ctr[1] + k * y)
-    E.view_label(sh, ctr[0], ctr[1] + k * h + 21, "А", scale=E.scale_str(k))
+    E.view_label(sh, ctr[0], ctr[1] + k * h + 33, "А", scale=E.scale_str(k))
     pts = [P(x, y) for x, y in patch_union()]
     sl = [P(x, y) for x, y in slot_poly()]
     EP.hatch_path(sh, [pts, sl], [(P(0, YF), PIN_HOLE / 2 * k)], EP.HATCH_CU)
@@ -238,10 +265,9 @@ def detail_patch(sh, ctr, k):
     sh.center(P(0, h + 3), P(0, YF - 3.5))
     sh.center(P(-2.5, YF), P(2.5, YF))
     # сторона a (по горизонтали - сверху, по вертикали - справа), срез, паз, выступ, положение отверстия
-    sh.dim(P(-h, h), P(h, h - G["c"]), (P(0, h)[1] + 10) - P(-h, h)[1], f2(G["Lp"]))
+    sh.dim(P(-h, h), P(h, h - G["c"]), (P(0, h)[1] + 22) - P(-h, h)[1], f2(G["Lp"]))
     sh.dim(P(h, -h), P(h - G["c"], h), (P(h, 0)[0] + 10) - P(h, -h)[0], f2(G["Lp"]), orient="v")
-    tip = P(h - G["c"] / 2, h - G["c"] / 2)
-    sh.leader(tip, (P(h, 0)[0] + 4, tip[1] + 17), f2(G["c"]) + "×45°, 2 угла")
+    chamfer_dim_tr(sh, P(h, 0)[0], P(0, h)[1], G["c"] * k, f2(G["c"]) + "×45°", "2 угла")
     s_tip = P(G["ls"] * 0.3 * 0.707 + G["ws"] * 0.25, -G["ls"] * 0.3 * 0.707 + G["ws"] * 0.25)
     sh.leader(s_tip, (P(h, 0)[0] + 16, P(0, 0)[1] - 16), "Паз %s×%s" % (f2(G["ls"]), f2(G["ws"])))
     sh.text(P(h, 0)[0] + 16, P(0, 0)[1] - 21.5, "по центру, вдоль диагонали,", size=E.S25, ha="left")
@@ -272,8 +298,8 @@ def sheet_A(pdf, out):
     hole_numbers(sh, v, holes)
     sh.text(x_left - 3.5, oy - 3.5, "0", size=E.S35)
     # размеры: плата, патч, положение питания
-    v.dim((0, 0), (0, S), -12, f2(S), orient="v")
-    v.dim((0, 0), (S, 0), -10, f2(S))
+    v.dim((0, 0), (0, S), -12, f2(S) + "±0,2", orient="v")         # габариты с отклонениями (замечание 13.11)
+    v.dim((0, 0), (S, 0), -10, f2(S) + "±0,2")
     # выносной элемент А - патч (4:1)
     dc = v.p(*c(0, -1.2))
     E.detail_circle(sh, dc, 10.0 * k, "А", (x_left + S * k * 0.62, oy + S * k * 0.82))
@@ -281,7 +307,7 @@ def sheet_A(pdf, out):
     # вид сбоку
     ys = oy - 24
     sh.rect(x_left, ys - T * k, S * k, T * k)
-    sh.dim((x_left + S * k, ys - T * k), (x_left + S * k, ys), 8, f2(T, 1), orient="v")
+    sh.dim((x_left + S * k, ys - T * k), (x_left + S * k, ys), 8, f2(T, 1) + "*", orient="v")
     ax_ = x_left + S * k * 0.8
     yb0 = ys - T * k
     sh.line((ax_, yb0 - 13), (ax_, yb0 - 2.5), E.LW_THIN)
@@ -320,10 +346,11 @@ def sheet_A(pdf, out):
     tt = ["Фольга медная 35 мкм; проводящий рисунок - на стороне 1 (патч) и стороне 2 (земля, вид Б)."] + TT_COMMON[:2] + [
         "Проводящий рисунок выполнять по файлам фотошаблонов из папки 01_Gerber_Rezonit\\A_PATCH; размеры на чертеже - "
         "для контроля.",
-        TT_COMMON[2] + " Отверстие 6 - металлизированное, соединяется только с выступом патча.",
+        TT_COMMON[2] + " Отверстие 6 соединяется только с выступом патча.",
         "Отступ меди стороны 2 от контура платы 0,3 мм; вырезы концентричны отверстиям.",
         "Покрытие открытой меди - иммерсионное золото или горячее лужение.",
         "Паяльную маску и маркировку не наносить.",
+        "* Размер для справок.",
         "Остальные ТТ по ОСТ 4ГО.070.014."]
     sh.tnotes(EP.nb(tt), y=sh.stamp_top + 5)
     return EP.finish(sh, pdf, out, "02_%s_Плата_патча" % CA)
@@ -348,17 +375,17 @@ def sheet_B(pdf, out):
         sh.poly(pq, E.LW_MAIN)
     hole_numbers(sh, v, holes)
     sh.text(x_left - 3.5, oy - 3.5, "0", size=E.S35)
-    v.dim((0, 0), (0, S), -12, f2(S), orient="v")
-    v.dim((0, 0), (S, 0), -10, f2(S))
+    v.dim((0, 0), (0, S), -12, f2(S) + "±0,2", orient="v")
+    v.dim((0, 0), (S, 0), -10, f2(S) + "±0,2")
     p, o2, q2 = G["p"], OUTER / 2, INNER / 2
     # шаг (между центрами двух колонок, по вертикальным осям), наружный и внутренний размер кольца, габарит массива
     x1, x2 = -0.5 * p, 0.5 * p
     ytop_ring = 1.5 * p + o2
-    sh.dim(v.p(*c(x1, ytop_ring)), v.p(*c(x2, ytop_ring)), (y_top + 8) - v.p(*c(x1, ytop_ring))[1], f2(p))
+    sh.dim(v.p(*c(x1, ytop_ring)), v.p(*c(x2, ytop_ring)), (y_top + 8) - v.p(*c(x1, ytop_ring))[1], f2(p) + "±0,05")
     sh.dim(v.p(*c(-1.5 * p - o2, -1.5 * p - o2)), v.p(*c(1.5 * p + o2, -1.5 * p - o2)),
            (oy - 18) - v.p(*c(0, -1.5 * p - o2))[1], f2(4 * p - G["g"]))
     xr = 1.5 * p + o2
-    sh.dim(v.p(*c(xr, -1.5 * p)), v.p(*c(xr, -0.5 * p)), (x_left + S * k + 10) - v.p(*c(xr, 0))[0], f2(p), orient="v")
+    sh.dim(v.p(*c(xr, -1.5 * p)), v.p(*c(xr, -0.5 * p)), (x_left + S * k + 10) - v.p(*c(xr, 0))[0], f2(p) + "±0,05", orient="v")
     sh.dim(v.p(*c(xr, -1.5 * p - o2)), v.p(*c(xr, 1.5 * p + o2)), (x_left + S * k + 22) - v.p(*c(xr, 0))[0],
            f2(4 * p - G["g"]), orient="v")
     # кольцо: наружный и внутренний квадрат - выносками со знаком квадрата (ГОСТ 2.307)
@@ -369,16 +396,17 @@ def sheet_B(pdf, out):
     # вид сбоку
     ys = oy - 30
     sh.rect(x_left, ys - T * k, S * k, T * k)
-    sh.dim((x_left + S * k, ys - T * k), (x_left + S * k, ys), 8, f2(T, 1), orient="v")
+    sh.dim((x_left + S * k, ys - T * k), (x_left + S * k, ys), 8, f2(T, 1) + "*", orient="v")
     sh.table(25, 102, ["№ отв.", "⌀ отв., мм", "X, мм", "Y, мм", "Металлизация"], hole_rows(holes), [14, 19, 17, 17, 24],
              h=6.5, title="Таблица отверстий")
     tt = ["Фольга медная 35 мкм; проводящий рисунок - на стороне 1, сторона 2 без меди."] + TT_COMMON[:2] + [
         "Проводящий рисунок выполнять по файлам фотошаблонов из папки 01_Gerber_Rezonit\\B_META; размеры на чертеже - "
         "для контроля.",
         TT_COMMON[2],
-        "Кольца расположить симметрично относительно центра платы; отклонение шага колец не более ±0,05 мм.",
+        "Кольца расположить симметрично относительно центра платы.",
         "Покрытие открытой меди - иммерсионное золото или горячее лужение.",
         "Паяльную маску и маркировку не наносить.",
+        "* Размер для справок.",
         "Остальные ТТ по ОСТ 4ГО.070.014."]
     sh.tnotes(EP.nb(tt), y=sh.stamp_top + 5)
     return EP.finish(sh, pdf, out, "03_%s_Плата_метаповерхности" % CB)
@@ -413,10 +441,10 @@ def detail_feed(sh, ctr, k):
     for xx in (XL, XR):                                   # линии обрыва
         sh.line((X(xx), Z(-0.6)), (X(xx), Z(H + 0.6)), E.LW_THIN)
     sh.center((X(0), Z(-4.5)), (X(0), Z(H + 1.5)))
-    sh.dim((X(XR), Z(zA0)), (X(XR), Z(zA1)), 10, f2(T, 1), orient="v")
-    sh.dim((X(XL), Z(zB0)), (X(XL), Z(zB1)), -10, f2(T, 1), orient="v")
-    sh.dim((X(-RO), Z(0) - cw), (X(RO), Z(0) - cw), -(3.5 * k + 9), "⌀" + f2(2 * RO))
-    sh.leader((X(-0.635) - 0.2, Z(zA0 + T * 0.75)), (X(-5.0), Z(H) + 7), "⌀" + f2(PIN_HOLE), ha="right")
+    sh.dim((X(XR), Z(zA0)), (X(XR), Z(zA1)), 10, f2(T, 1) + "*", orient="v")       # на СБ - справочные
+    sh.dim((X(XL), Z(zB0)), (X(XL), Z(zB1)), -10, f2(T, 1) + "*", orient="v")
+    sh.dim((X(-RO), Z(0) - cw), (X(RO), Z(0) - cw), -(3.5 * k + 9), "⌀" + f2(2 * RO) + "*")
+    sh.leader((X(-0.635) - 0.2, Z(zA0 + T * 0.75)), (X(-5.0), Z(H) + 7), "⌀" + f2(PIN_HOLE) + "*", ha="right")
 
 
 def sheet_SB(pdf, out):
@@ -461,7 +489,7 @@ def sheet_SB(pdf, out):
     sh.dim((X(S / 2), Z(0)), (X(S / 2), Z(H)), 16, f2(H, 2) + "*", orient="v")
     E.detail_circle(sh, (X(0), Z(0.5)), 9.0, "Б", (X(14), Z(H) + 14))
     detail_feed(sh, (322.0, 150.0), 5.0)
-    sh.dim((X(-S / 2), Z(0)), (X(S / 2), Z(0)), -26, f2(S))
+    sh.dim((X(-S / 2), Z(0)), (X(S / 2), Z(0)), -26, f2(S) + "*")
     # позиции
     L = X(-S / 2) - 16
     R = X(S / 2) + 36
@@ -484,9 +512,9 @@ def sheet_SB(pdf, out):
         for sy in (-1, 1):
             sh.circle((Xp(sx * CORNER), Yp(sy * CORNER)), 4.5 / 2 * k)
     sh.circle((Xp(KEY[0]), Yp(KEY[1])), KEY_D / 2 * k)
-    E.cutmark(sh, (Xp(-S / 2) - 12, Yp(YF)), (1, 0), "А", (0, 1))
-    E.cutmark(sh, (Xp(S / 2) + 12, Yp(YF)), (-1, 0), "А", (0, 1))
-    sh.dim((Xp(-S / 2), Yp(-S / 2)), (Xp(S / 2), Yp(-S / 2)), -9, f2(S))
+    cutmark(sh, (Xp(-S / 2) - 12, Yp(YF)), (1, 0), "А", (0, 1))
+    cutmark(sh, (Xp(S / 2) + 12, Yp(YF)), (-1, 0), "А", (0, 1))
+    sh.dim((Xp(-S / 2), Yp(-S / 2)), (Xp(S / 2), Yp(-S / 2)), -9, f2(S) + "*")
     sh.dim((Xp(0), Yp(0)), (Xp(0), Yp(YF)), -40 - (Xp(0) - Xp(-S / 2)) + 40, f2(-YF) + "*", orient="v") if False else None
     sh.leader((Xp(KEY[0]) - 0.8, Yp(KEY[1]) + 0.8), (Xp(-S / 2) + 4, Yp(S / 2) + 10), "Ключ ⌀%s" % f2(KEY_D), ha="left")
     EP.pos(sh, (Xp(CORNER) + 1.6, Yp(CORNER) + 1.6), (Xp(S / 2) + 14, Yp(S / 2) + 4), 4)

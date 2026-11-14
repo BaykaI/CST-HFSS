@@ -588,6 +588,37 @@ def cutmark(sh, p, d, letter, arrow_dir, inner=False):
     sh.text(*(q - a * 12.5), letter, size=S50)                 # буква у хвоста стрелки
 
 
+def rough_on_ext(sh, x, ytop, ya, s, size=S35):
+    """Шероховатость на выносной линии вертикальной поверхности x (ГОСТ 2.309 п. 2.1, черт. 7, 14): выносная линия от ytop
+    вниз до знака, вершина знака в (x, ya), знак со стороны обработки (слева), повёрнут на 90°, значение под полкой.
+    Для торцов в разрезе, когда наклонная выноска пересекала бы штриховку. Замечание рецензента 13.11.2026."""
+    h = 3.5
+    t = math.tan(math.radians(30))
+    w = cw(size) * len(s) + 2
+    sh.line((x, ytop), (x, ya - 2), LW_THIN)
+    sh.line((x, ya), (x - h, ya - h * t), LW_THIN)
+    sh.line((x, ya), (x - 2 * h, ya + 2 * h * t), LW_THIN)
+    sh.line((x - h, ya - h * t), (x - h, ya + h * t), LW_THIN)
+    sh.line((x - 2 * h, ya + 2 * h * t), (x - 2 * h, ya + 2 * h * t + w), LW_THIN)
+    sh.text(x - 2 * h + 0.7, ya + 2 * h * t + w / 2 + 0.5, s, ha="left", va="center", rot=90, size=size)
+
+
+def chamfer_dim(sh, xl, yb, c, s1, count="4 фаски", drop=8.0, shelf=26.0):
+    """Размер фаски 45° (ГОСТ 2.307 п. 7.6): катет c (мм листа) у левого нижнего угла (xl, yb) между выносными линиями,
+    стрелки снаружи, надпись «c×45°» на полке выноски, под полкой - количество. Вместо выноски от кромки (замечание 13.11)."""
+    yd = yb - drop
+    sh.line((xl, yb + c), (xl, yd - 1.5), LW_THIN)
+    sh.line((xl + c, yb), (xl + c, yd - 1.5), LW_THIN)
+    sh.line((xl - 6, yd), (xl + c + 6, yd), LW_THIN)
+    sh.arrow((xl, yd), (1, 0))
+    sh.arrow((xl + c, yd), (-1, 0))
+    pos = (xl + c + 4, yb - shelf)
+    sh.leader((xl + c / 2, yd), pos, s1, arrow=False)
+    if count:
+        wsh = cw(S35) * len(s1) + 2
+        sh.text(pos[0] + wsh / 2, pos[1] - 0.8, count, va="top")
+
+
 def view_label(sh, x, y, s, scale=None):
     """Обозначение изображения: «А–А», «Б», «А (5:1)» (масштаб в скобках, если отличается от основного)."""
     sh.text(x, y, s + ("" if scale is None else " (%s)" % scale), size=S50)

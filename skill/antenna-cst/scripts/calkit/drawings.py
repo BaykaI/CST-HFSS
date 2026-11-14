@@ -248,32 +248,8 @@ rough, gen_rough, cutmark = _E.rough, _E.gen_rough, _E.cutmark     # общие 
 dl.Sheet.dim, dl.Sheet.leader = _E.Sheet.dim, _E.Sheet.leader         # размеры с отклонениями, выноски
 
 
-def rough_on_ext(sh, x, ytop, ya, s):
-    """Знак шероховатости на продолжении (выносной линии) вертикальной поверхности x: линия от ytop вниз, вершина знака
-    в (x, ya), знак слева от линии (со стороны обработки), повёрнут на 90°, значение под полкой."""
-    h = 3.5
-    t = math.tan(math.radians(30))
-    w = _E.cw(S35) * len(s) + 2
-    sh.line((x, ytop), (x, ya - 2), dl.LW_THIN)
-    sh.line((x, ya), (x - h, ya - h * t), dl.LW_THIN)
-    sh.line((x, ya), (x - 2 * h, ya + 2 * h * t), dl.LW_THIN)
-    sh.line((x - h, ya - h * t), (x - h, ya + h * t), dl.LW_THIN)
-    sh.line((x - 2 * h, ya + 2 * h * t), (x - 2 * h, ya + 2 * h * t + w), dl.LW_THIN)
-    sh.text(x - 2 * h + 0.7, ya + 2 * h * t + w / 2 + 0.5, s, ha="left", va="center", rot=90, size=S35)
-
-
-def chamfer_dim(sh, xl, yb, c, s1):
-    """Размер фаски ГОСТ 2.307: катет c (мм листа) между выносными линиями, стрелки снаружи, текст на полке выноски."""
-    yd = yb - 8
-    sh.line((xl, yb + c), (xl, yd - 1.5), dl.LW_THIN)
-    sh.line((xl + c, yb), (xl + c, yd - 1.5), dl.LW_THIN)
-    sh.line((xl - 6, yd), (xl + c + 6, yd), dl.LW_THIN)
-    sh.arrow((xl, yd), (1, 0))
-    sh.arrow((xl + c, yd), (-1, 0))
-    pos = (xl + c + 4, yb - 26)
-    sh.leader((xl + c / 2, yd), pos, s1, arrow=False)
-    wsh = _E.cw(1.0) * len(s1) + 2
-    sh.text(pos[0] + wsh / 2, pos[1] - 0.8, "4 фаски", va="top")
+rough_on_ext = _E.rough_on_ext
+chamfer_dim = _E.chamfer_dim
 
 
 # ============================================================================================ главный вид фланца

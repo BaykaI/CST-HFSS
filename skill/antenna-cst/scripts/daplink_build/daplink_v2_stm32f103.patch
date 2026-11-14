@@ -1,0 +1,151 @@
+diff --git a/projects.yaml b/projects.yaml
+index 4a465ee..6cb4480 100644
+--- a/projects.yaml
++++ b/projects.yaml
+@@ -204,6 +204,7 @@ projects:
+         - *module_hic_stm32f103xb
+         - records/family/all_family.yaml
+         - records/usb/usb-bulk.yaml
++        - records/tools/gcc_arm_lto.yaml
+ 
+     # Other projects
+     k20dx_ep_agora_if:
+diff --git a/records/tools/gcc_arm.yaml b/records/tools/gcc_arm.yaml
+index 3ca532e..a38093a 100644
+--- a/records/tools/gcc_arm.yaml
++++ b/records/tools/gcc_arm.yaml
+@@ -27,7 +27,8 @@ tool_specific:
+                 - --specs=nano.specs
+                 - --specs=nosys.specs
+                 - -Wl,-check-sections
+-                - -Wl,-fatal-warnings
++                - -Wl,--no-fatal-warnings
++                - -Wl,--no-warn-rwx-segments
+                 - -Wl,--gc-sections
+                 - -Wl,--no-wchar-size-warning
+                 - -Wl,--print-memory-usage
+diff --git a/source/hic_hal/stm32/stm32f103xb/DAP_config.h b/source/hic_hal/stm32/stm32f103xb/DAP_config.h
+index 34013e7..acbd8bd 100644
+--- a/source/hic_hal/stm32/stm32f103xb/DAP_config.h
++++ b/source/hic_hal/stm32/stm32f103xb/DAP_config.h
+@@ -57,11 +57,11 @@ This information includes:
+ 
+ /// Indicate that JTAG communication mode is available at the Debug Port.
+ /// This information is returned by the command \ref DAP_Info as part of <b>Capabilities</b>.
+-#define DAP_JTAG                0               ///< JTAG Mode: 1 = available, 0 = not available.
++#define DAP_JTAG                1               ///< JTAG Mode: 1 = available, 0 = not available.
+ 
+ /// Configure maximum number of JTAG devices on the scan chain connected to the Debug Access Port.
+ /// This setting impacts the RAM requirements of the Debug Unit. Valid range is 1 .. 255.
+-#define DAP_JTAG_DEV_CNT        0               ///< Maximum number of JTAG devices on scan chain
++#define DAP_JTAG_DEV_CNT        8               ///< Maximum number of JTAG devices on scan chain
+ 
+ /// Default communication mode on the Debug Access Port.
+ /// Used for the command \ref DAP_Connect when Port Default mode is selected.
+@@ -240,7 +240,18 @@ Configures the DAP Hardware I/O pins for JTAG mode:
+ __STATIC_INLINE void PORT_JTAG_SETUP(void)
+ {
+ #if (DAP_JTAG != 0)
+-
++    // TCK, TMS, TDI outputs set HIGH; TDO input with pull-up
++    pin_out_init(SWCLK_TCK_PIN_PORT, SWCLK_TCK_PIN_Bit);
++    SWCLK_TCK_PIN_PORT->BSRR = SWCLK_TCK_PIN;
++    pin_out_init(SWDIO_OUT_PIN_PORT, SWDIO_OUT_PIN_Bit);
++    SWDIO_OUT_PIN_PORT->BSRR = SWDIO_OUT_PIN;
++    pin_in_init(SWDIO_IN_PIN_PORT, SWDIO_IN_PIN_Bit, 1);
++    pin_out_init(TDI_PIN_PORT, TDI_PIN_Bit);
++    TDI_PIN_PORT->BSRR = TDI_PIN;
++    pin_in_init(TDO_PIN_PORT, TDO_PIN_Bit, 1);
++    // nRESET open-drain HIGH
++    pin_out_od_init(nRESET_PIN_PORT, nRESET_PIN_Bit);
++    nRESET_PIN_PORT->BSRR = nRESET_PIN;
+ #endif
+ }
+ 
+@@ -273,6 +284,8 @@ __STATIC_INLINE void PORT_OFF(void)
+     pin_in_init(SWCLK_TCK_PIN_PORT, SWCLK_TCK_PIN_Bit, 0);
+     pin_in_init(SWDIO_OUT_PIN_PORT, SWDIO_OUT_PIN_Bit, 0);
+     pin_in_init(SWDIO_IN_PIN_PORT, SWDIO_IN_PIN_Bit, 0);
++    pin_in_init(TDI_PIN_PORT, TDI_PIN_Bit, 0);
++    pin_in_init(TDO_PIN_PORT, TDO_PIN_Bit, 0);
+ }
+ 
+ // SWCLK/TCK I/O pin -------------------------------------
+@@ -374,7 +387,7 @@ __STATIC_FORCEINLINE void PIN_SWDIO_OUT_DISABLE(void)
+ */
+ __STATIC_FORCEINLINE uint32_t PIN_TDI_IN(void)
+ {
+-    return (0);   // Not available
++    return ((TDI_PIN_PORT->ODR & TDI_PIN) ? 1 : 0);
+ }
+ 
+ /** TDI I/O pin: Set Output.
+@@ -382,7 +395,10 @@ __STATIC_FORCEINLINE uint32_t PIN_TDI_IN(void)
+ */
+ __STATIC_FORCEINLINE void PIN_TDI_OUT(uint32_t bit)
+ {
+-    ;             // Not available
++    if (bit & 1)
++        TDI_PIN_PORT->BSRR = TDI_PIN;
++    else
++        TDI_PIN_PORT->BRR = TDI_PIN;
+ }
+ 
+ 
+@@ -393,7 +409,7 @@ __STATIC_FORCEINLINE void PIN_TDI_OUT(uint32_t bit)
+ */
+ __STATIC_FORCEINLINE uint32_t PIN_TDO_IN(void)
+ {
+-    return (0);   // Not available
++    return ((TDO_PIN_PORT->IDR & TDO_PIN) ? 1 : 0);
+ }
+ 
+ 
+diff --git a/source/hic_hal/stm32/stm32f103xb/IO_Config.h b/source/hic_hal/stm32/stm32f103xb/IO_Config.h
+index de9a466..f5b9e9c 100644
+--- a/source/hic_hal/stm32/stm32f103xb/IO_Config.h
++++ b/source/hic_hal/stm32/stm32f103xb/IO_Config.h
+@@ -29,9 +29,10 @@
+ COMPILER_ASSERT(DAPLINK_HIC_ID == DAPLINK_HIC_ID_STM32F103XB);
+ 
+ //USB control pin
+-#define USB_CONNECT_PORT_ENABLE()    __HAL_RCC_GPIOA_CLK_ENABLE()
+-#define USB_CONNECT_PORT_DISABLE()   __HAL_RCC_GPIOA_CLK_DISABLE()
+-#define USB_CONNECT_PORT             GPIOA
++// Colorlight i5/i9 ext board: D+ 1.5k pull-up is switched by PB15 (USB_ENUM)
++#define USB_CONNECT_PORT_ENABLE()    __HAL_RCC_GPIOB_CLK_ENABLE()
++#define USB_CONNECT_PORT_DISABLE()   __HAL_RCC_GPIOB_CLK_DISABLE()
++#define USB_CONNECT_PORT             GPIOB
+ #define USB_CONNECT_PIN              GPIO_PIN_15
+ #define USB_CONNECT_ON()             (USB_CONNECT_PORT->BSRR = USB_CONNECT_PIN)
+ #define USB_CONNECT_OFF()            (USB_CONNECT_PORT->BRR  = USB_CONNECT_PIN)
+@@ -42,9 +43,10 @@ COMPILER_ASSERT(DAPLINK_HIC_ID == DAPLINK_HIC_ID_STM32F103XB);
+ #define CONNECTED_LED_PIN_Bit        6
+ 
+ //When bootloader, disable the target port(not used)
+-#define POWER_EN_PIN_PORT            GPIOB
+-#define POWER_EN_PIN                 GPIO_PIN_15
+-#define POWER_EN_Bit                 15
++// PB15 is taken by USB_ENUM on this board; park POWER_EN on unconnected PC13
++#define POWER_EN_PIN_PORT            GPIOC
++#define POWER_EN_PIN                 GPIO_PIN_13
++#define POWER_EN_Bit                 13
+ 
+ // nRESET OUT Pin
+ #define nRESET_PIN_PORT              GPIOB
+@@ -64,6 +66,15 @@ COMPILER_ASSERT(DAPLINK_HIC_ID == DAPLINK_HIC_ID_STM32F103XB);
+ #define SWDIO_IN_PIN                 GPIO_PIN_12
+ #define SWDIO_IN_PIN_Bit             12
+ 
++//JTAG (Colorlight i5/i9 ext board)
++#define TDI_PIN_PORT                 GPIOB
++#define TDI_PIN                      GPIO_PIN_8
++#define TDI_PIN_Bit                  8
++
++#define TDO_PIN_PORT                 GPIOB
++#define TDO_PIN                      GPIO_PIN_9
++#define TDO_PIN_Bit                  9
++
+ //LEDs
+ //USB status LED
+ #define RUNNING_LED_PORT             GPIOA

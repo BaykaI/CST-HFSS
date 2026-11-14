@@ -1,0 +1,62 @@
+# -*- coding: utf-8 -*-
+"""Своя таблица фаз на каждое направление широкого луча: набор включённых элементов фиксирован, фазы подбираются
+отдельно для угла θ0 и плоскости (поправки к линейному набегу), критерий — строгий УБЛ (полусфера) на 33/34/35 ГГц
+при ширине ≥ W0. Амплитуды 0/1.
+  python sub_perangle.py <pp> <набор> <W0> <θ0,...>  -> итог/perang_<pp>_<набор>_<W0>.json"""
+import json
+import sys
+import time
+import numpy as np
+from scipy.optimize import differential_evolution
+from synth import Array, steer, FR
+from wide_lib import pattern
+from strict_lib import sll_strict
+from scan_study import wide_metrics, PLANES
+from synth import TH, PH
+PT = 0.5                                                                        # допустимый спад на θ0 от максимума, дБ
+
+pp, NAME, W0 = sys.argv[1], sys.argv[2], float(sys.argv[3])
+ANG = [float(t) for t in sys.argv[4].split(",")]
+A = Array(pp)
+x, y = A.pos.T
+r = np.hypot(x, y)
+SETS = {"c7": r < 7.5, "c13": r < 13, "c19": r < 15,
+        "c9x": (r < 7.5) | ((abs(y) < 1) & (r < 15)), "c9y": (r < 7.5) | ((abs(x) < 1) & (r < 13))}
+on = np.where(SETS[NAME])[0]
+ref = on[np.argmin(r[on])]
+oth = [i for i in on if i != ref]
+n = len(oth)
+
+
+def amp(vv):
+    a = np.zeros(A.N, complex)
+    a[ref] = 1
+    a[oth] = np.exp(1j * vv)
+    return a
+
+
+def ev(vv, t, ph0, ip):
+    aa = steer(A.pos, amp(vv), t, ph0)
+    sl, wm, pt = -99.0, 99.0, 0.0
+    it, jp = np.argmin(abs(TH - t)), np.argmin(abs(PH - ph0))
+    for f in FR:
+        D = pattern(A, aa, f)
+        w, *_ = wide_metrics(D, t, ph0, ip)
+        sl, wm, pt = max(sl, sll_strict(D, t, ph0)), min(wm, w if w > 0 else 0), max(pt, D[TH <= 90].max() - D[it, jp])
+    return sl, wm, pt
+
+
+out = {}
+fn = r"итог\perang2_%s_%s_%g.json" % (pp, NAME, W0)
+for t in ANG:
+    for pl, (ph0, ip) in ([("E", PLANES["E"])] if t == 0 else PLANES.items()):
+        t0 = time.time()
+        s0, w0, p0 = ev(np.zeros(n), t, ph0, ip)
+        J = lambda vv: (lambda s, w, p: s + 3.0 * max(0.0, W0 - w) + 10.0 * max(0.0, p - PT))(*ev(vv, t, ph0, ip))
+        dd = differential_evolution(J, [(-np.pi, np.pi)] * n, popsize=max(8, 90 // n), maxiter=50, tol=0, seed=3,
+                                    polish=False, x0=np.zeros(n), updating="immediate")
+        s1, w1, p1 = ev(dd.x, t, ph0, ip)
+        out["%s%g" % (pl, t)] = {"sll0": s0, "W00": w0, "sll": s1, "W": w1, "point0": p0, "point": p1, "ph": np.degrees(dd.x).round(1).tolist()}
+        print("%s %s W0=%g %s%g: линейная фаза УБЛ %.1f дБ (ширина %.0f°, спад на θ0 %.1f) -> своя таблица УБЛ %.1f дБ (ширина %.0f°, спад на θ0 %.1f) [%.0f с]"
+              % (pp, NAME, W0, pl, t, s0, w0, p0, s1, w1, p1, time.time() - t0), flush=True)
+        json.dump({"pp": pp, "set": NAME, "W0": W0, "res": out}, open(fn, "w", encoding="utf-8"), ensure_ascii=False)

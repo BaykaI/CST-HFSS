@@ -126,6 +126,34 @@ copy_new(WORK / "stacked15" / "pkg_gen", ["*.py"], SKILL / "scripts" / "stacked1
 copy_new(WORK / "stacked15", ["*.py"], SKILL / "scripts" / "stacked15")
 copy_new(WORK / "viv7kv" / "parts", ["*.py"], SKILL / "scripts" / "viv7kv" / "parts")
 copy_new(WORK / "viv7kv" / "pkg", ["*.py", "*.json", "*.txt"], SKILL / "scripts" / "viv7kv" / "pkg")
+# 14.11.2026: всё, что раньше не попадало в репозиторий (только исходники; результаты расчётов, проекты CST, бинарники - нет)
+SRC = ["*.py", "*.ps1", "*.sh", "*.md", "*.rs", "*.toml", "*.c", "*.h", "*.bas", "*.patch"]
+EXTRA = ["reshetca7", "reshetca7/package", "reshetca7/paper", "reshetca7/отчёт_правка/v2",
+         "reshetca62", "reshetca62/pkg", "reshetca62/paper", "reshetca2", "reshetca2/pkg", "reshetca2/paper",
+         "prod", "prod/patch22", "prod/patch50", "prod/viv24",
+         "diel", "diel/cst", "diel/stand_ctrl", "diel/stand_ctrl/stand_fw", "diel/stand_ctrl/stand_fw/src",
+         "diel/stand_ctrl/stand_fw/.cargo",
+         "valknut", "valknut/pkg", "tees_pkg", "tees_pkg/t143", "tees_pkg/v5", "clover4/pkg",
+         "patch24/capfeed", "patch24/slotted", "patch24/stacked", "patch24/suspended", "stacked15/opt",
+         "gost_redo/calkit", "gost_redo/gh_ant", "gost_redo/patch24", "gost_redo/prod", "gost_redo/rodarr",
+         "gost_redo/rodarr/pkg", "gost_redo/rodarr/pkg/lib", "gost_redo/tees",
+         "eeg/hw_170x120/gen", "eeg/hw/gen", "eeg/accessories", "meteo_stm32/gen",
+         "boat/kd", "boat/carrier", "boat/v4", "boat/boat-alarm", "boat/boat-alarm/src", "boat/boat-alarm/.cargo",
+         "boat/lis-spi", "boat/lis-spi/src", "boat/lis-test", "boat/lis-test/src",
+         "esp-rs/wbmp", "esp-rs/wbmp/src", "esp-rs/wbmp/src/bin", "esp-rs/wbmp/host", "esp-rs/wbmp/hw/gen", "esp-rs/wbmp/.cargo",
+         "esp-rs/bluepill-blink", "esp-rs/bluepill-blink/src", "esp-rs/bluepill-console", "esp-rs/bluepill-console/src",
+         "esp-rs/hello", "esp-rs/hello/src", "esp-rs/hello/src/bin", "daplink_build",
+         "watch_lh710/hw/gen", "watch_lh710/tools", "shirma", "pres_claude_cst", "practice_report",
+         "au3cal", "netlog", "piere_pres", "rusov_review", "clover4_review"]
+NOSYNC = ("secrets", "credentials", ".env", ".local.", "wifi_local", "channel_key")   # пароли Wi-Fi, ключи каналов - никогда
+for rel in EXTRA:
+    src = WORK / rel
+    if src.exists():
+        dst = SKILL / "scripts" / rel
+        copy_new(src, SRC, dst)
+        for f in dst.glob("*"):
+            if any(k in f.name.lower() for k in NOSYNC):
+                f.unlink()
 # 3) библиотека — сначала перемещения/удаления из library_moves.json (общие для всех устройств), затем в обе стороны
 dst = REPO / "Антенны в продакшн"
 apply_moves(dst)

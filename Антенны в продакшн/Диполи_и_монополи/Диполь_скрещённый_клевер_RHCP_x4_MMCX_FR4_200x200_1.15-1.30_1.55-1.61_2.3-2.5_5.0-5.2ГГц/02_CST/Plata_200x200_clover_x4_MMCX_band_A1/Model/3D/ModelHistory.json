@@ -4048,6 +4048,39 @@
                 ".MaximumNumberOfGPUs \"1\"",
                 "End With"
             ]
+        },
+        {
+            "caption": "change solver type",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "ChangeSolverType \"HF Time Domain\""
+            ]
+        },
+        {
+            "caption": "define time domain solver parameters",
+            "version": "2026.1|35.0.0|20251022",
+            "hidden": false,
+            "type": "vba",
+            "code": [
+                "Mesh.SetCreator \"High Frequency\" ",
+                "",
+                "With Solver ",
+                "     .Method \"Hexahedral\"",
+                "     .StimulationPort \"1\"",
+                "     .StimulationMode \"All\"",
+                "     .SteadyStateLimit \"-35\"",
+                "     .MeshAdaption \"False\"",
+                "     .CalculateModesOnly \"False\"",
+                "     .SParaSymmetry \"False\"",
+                "     .StoreTDResultsInCache  \"False\"",
+                "     .RunDiscretizerOnly \"False\"",
+                "     .FullDeembedding \"False\"",
+                "     .SuperimposePLWExcitation \"False\"",
+                "     .UseSensitivityAnalysis \"False\"",
+                "End With"
+            ]
         }
     ]
 }

@@ -1,0 +1,3 @@
+# Сборка тулчейном esp (хост msvc): у stable-gnu на этой машине нет dlltool для build-скриптов.
+[toolchain]
+channel = "esp"

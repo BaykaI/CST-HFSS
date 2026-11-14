@@ -1,0 +1,17 @@
+def rep(p,a,b):
+    assert a in p, a[:60]
+    return p.replace(a,b)
+p=open('p_meas.py',encoding='utf-8').read()
+p=rep(p,"d.text(X0 + 12 + 183, tend + 16, 'отражённая мощность и потери рассогласования', 11, 'i', GREY, 'm')\n","")
+p=rep(p,"gx, gy, gw, gh = 478, ty + 10, 356, 176","gx, gy, gw, gh = 478, ty + 10, 356, 158")
+p=rep(p,"d.text(ex + a_ * 0.62 * ct + 4, ey + a_ * 0.62 * st + 19, 'a', 18, 'bi', NAVY, check=False)","d.text(ex + a_ * 0.8 * ct - 14, ey + a_ * 0.8 * st - 9, 'a', 18, 'bi', NAVY, check=False)")
+p=rep(p,"d.text(ex + 70, ey - 10, 'τ', 14, 'i', GREY, check=False)","d.text(ex + 68, ey - 11, 'τ', 15, 'i', GREY, check=False)")
+p=rep(p,"tile(d, mx, yc + 10, mw, 98, 'Коэффициент эллиптичности')\nmfit(mx + mw / 2, yc + 10 + 62,","tile(d, mx, yc + 10, mw, 88, 'Коэффициент эллиптичности')\nmfit(mx + mw / 2, yc + 10 + 57,")
+p=rep(p,"ry0 = yc + 118","ry0 = yc + 106")
+p=rep(p,"d.text(mx + 4, ry0 + 64, 'Kэ', 12.5, 'sb', NAVY)\nd.text(mx + 4, ry0 + 84, 'AR, дБ', 12.5, 'sb', NAVY)\npx0 = mx + 62\npitch = (mw - 62 - 16) / 4.0","d.text(mx + 4, ry0 + 62, 'Kэ', 12.5, 'sb', NAVY)\nd.text(mx + 4, ry0 + 81, 'AR, дБ', 12.5, 'sb', NAVY)\npx0 = mx + 70\npitch = (mw - 70 - 16) / 4.0")
+p=rep(p,"ry0 + 64, fnum(k, 1) if","ry0 + 62, fnum(k, 1) if")
+p=rep(p,"d.text(cx_, ry0 + 84, '∞'","d.text(cx_, ry0 + 81, '∞'")
+p=rep(p,"d.line(mx, ry0 + 92, mx + mw, ry0 + 92,","d.line(mx, ry0 + 89, mx + mw, ry0 + 89,")
+p=rep(p,"d.text(px0 - 14, ry0 + 110, 'линейная', 11.5, 'sb', BLUE)\nd.text(px0 + 4 * pitch + 16, ry0 + 110, 'круговая', 11.5, 'sb', BLUE, 'r')","d.text(px0 - 16, ry0 + 105, 'линейная', 11.5, 'sb', BLUE)\nd.text(px0 + 4 * pitch + 16, ry0 + 105, 'круговая', 11.5, 'sb', BLUE, 'r')")
+p=rep(p,"d.text(mx + mw / 2, yc + H3 - 44 - 15, 'AR осевое отношение. Правая или левая', 11, 'i', GREY, 'm')","d.text(mx + mw / 2, yc + H3 - 44 - 15, 'AR осевое отношение, вращение правое или левое', d.fit('AR осевое отношение, вращение правое или левое', mw, 11, 'i'), 'i', GREY, 'm')")
+open('p_meas.py','w',encoding='utf-8').write(p)
