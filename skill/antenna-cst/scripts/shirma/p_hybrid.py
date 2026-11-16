@@ -188,6 +188,20 @@ def village(x, y):
     d.circle(x + 22, y - 49, 1.8, fill=CYAN)
 
 
+def bek(x, y):
+    """Безэкипажный катер, нос слева, (x, y) на ватерлинии."""
+    for i in range(3):
+        d.path('M%.2f %.2f q8 -3 16 0' % (x + 34 + i * 12, y - 2 + i * 2.5), stroke='#9FD6FF', sw=1.3, op=0.8 - i * 0.2)
+    d.poly([(x - 34, y - 14), (x + 30, y - 14), (x + 30, y - 1), (x - 22, y - 1)], fill=SOFT)
+    d.rect(x - 30, y - 10, 58, 2.6, fill='#1F7FE0')
+    d.poly([(x - 8, y - 14), (x - 2, y - 25), (x + 20, y - 25), (x + 20, y - 14)], fill='#BFE3FF')
+    d.rect(x + 1, y - 22, 6, 4, 1, fill='#1F7FE0')
+    d.rect(x + 10, y - 22, 6, 4, 1, fill='#1F7FE0')
+    d.line(x + 12, y - 25, x + 12, y - 38, stroke=SOFT, sw=2)
+    d.circle(x + 12, y - 42, 4.5, fill=SOFT)
+    d.circle(x + 12, y - 42, 1.8, fill=CYAN)
+
+
 def buoy(x, y):
     d.poly([(x - 13, y), (x + 13, y), (x + 8, y - 17), (x - 8, y - 17)], fill='#FFC14D')
     d.rect(x - 8, y - 11, 16, 4, fill=SOFT)
@@ -243,6 +257,7 @@ HAPS = (500, 892)
 MEO2 = (985, orb(985, *ORB['meo']))
 VIL = (150, GND)
 BUOY = (757, GND + 32)
+BEK = (878, 1400)
 PLN = (735, 1004)
 DRN = (648, 1136)
 GW = (300, GND - 62)
@@ -260,7 +275,7 @@ d.rect(0, GND + 18, W, 1410 - GND - 18, fill=sea)
 for i in range(26):
     random.seed(100 + i)
     wx, wy = random.uniform(745, 1090), random.uniform(GND + 30, 1400)
-    if GND + 52 < wy < GND + 84 or (GND + 84 <= wy < GND + 108 and wx < 800):
+    if GND + 52 < wy < GND + 84 or (GND + 84 <= wy and wx < 1080):
         continue
     d.path('M%.2f %.2f q7 -4 14 0 q7 4 14 0' % (wx, wy), stroke='#9FD6FF', sw=1.3, op=0.45)
 land = d.lingrad([(0, '#0B2F6B'), (1, '#04132F')], 0, GND, 0, 1410, 'userSpaceOnUse')
@@ -291,6 +306,8 @@ link(SHIP[0] + 72, SHIP[1] - 30, PLT[0] - 54, PLT[1] - 40, 'radio', 0, 0)
 link(*GEO, *MEO2, 'isl', 100, 62)
 link(*GEO, *L2, 'isl', 100, 62)
 link(L3[0], L3[1], BUOY[0], BUOY[1] - 40, 'radio', 52, 4)
+link(L3[0], L3[1], BEK[0] + 12, BEK[1] - 47, 'radio', 52, 3)
+link(BEK[0] + 12, BEK[1] - 47, SHIP[0] - 37, SHIP[1] - 80, 'radio', 3, 3)
 link(VIL[0] + 28, GND - 44, GW[0] - 34, GW[1] + 10, 'radio', 0, 0)
 link(*MEO2, *L3, 'isl', 58, 54)
 # резервный маршрут: базовая станция, спутник, спутник, шлюз
@@ -324,6 +341,7 @@ drone(*DRN, 0.95)
 buildings(372, GND)
 village(*VIL)
 buoy(*BUOY)
+bek(*BEK)
 dish(d, GW[0], GW[1], 46, -62, col='#8FB8E8', col2='#D6E9FF', mh=62, rim=SOFT)
 tower(BS[0], BS[1])
 train(585, GND, 122)
@@ -334,12 +352,15 @@ platform(*PLT, 0.92)
 label(GEO[0] + 118, GEO[1] - 42, 'ГСО', 20, 'b', SKY, 'l')
 label(MEO[0] + 96, MEO[1] + 46, 'СОО', 20, 'b', SKY, 'l')
 label(L3[0] - 64, L3[1] - 46, 'НОО', 20, 'b', SKY, 'm')
-label(HAPS[0] + 5, HAPS[1] - 44, 'Стратосферная платформа', 17)
+label(HAPS[0] - 2, HAPS[1] - 58, 'Стратосферная платформа', 16)
+label(HAPS[0] - 2, HAPS[1] - 38, 'HAPS', 16, 'b', SKY)
 label(PLN[0] + 28, PLN[1] + 54, 'Самолёт', 17)
 label(DRN[0] + 48, DRN[1] + 6, 'БПЛА', 17, anchor='l')
 label(GW[0], GND + 72, 'Шлюзовая станция', 15.5)
 label(VIL[0] + 2, GND + 72, 'Посёлок', 15.5)
-label(BUOY[0], GND + 100, 'Буй', 15.5)
+label(BUOY[0], GND + 72, 'Буй', 15.5)
+label(BEK[0] + 44, BEK[1] - 14, 'Безэкипажный', 15.5, anchor='l')
+label(BEK[0] + 44, BEK[1] + 4, 'катер (БЭК)', 15.5, anchor='l')
 label(425, GND + 72, 'Город', 15.5)
 label(BS[0] + 28, GND + 72, 'Станция 5G', 15.5)
 label(655, GND + 72, 'Поезд', 15.5)
@@ -388,7 +409,7 @@ tier(orb(236, *ORB['meo']), 'СОО', ['средние орбиты'], '8…20 �
      'задержка ' + fnum(ms(8000), 0) + '…' + fnum(ms(20000), 0) + ' мс')
 tier(orb(236, *ORB['leo']), 'НОО', ['низкие орбиты'], '500…1 500 км',
      'задержка ' + fnum(ms(500), 0) + '…' + fnum(ms(1500), 0) + ' мс')
-tier(900, 'ВОЗДУХ', ['стратосфера,', 'авиация, БПЛА'], 'до 20 км', 'задержка < 0,1 мс')
+tier(900, 'ВОЗДУХ', ['стратосфера (HAPS),', 'авиация, БПЛА'], 'до 20 км', 'задержка < 0,1 мс')
 tier(1128, 'ЗЕМЛЯ', ['сети 5G, ВОЛС'], None, None)
 print('delays', ms(35786), ms(8000), ms(20000), ms(500), ms(1500), ms(20))
 
@@ -473,4 +494,5 @@ fn = d.save(r'C:\WORK\shirma\out\Плакат_1_Гибридная_сеть_св
 render(fn, r'C:\WORK\shirma\out\prev_hybrid.png', W, H, 1.0)
 render(fn, r'C:\WORK\shirma\out\prev_hybrid_a.png', W, H, 1.6, (0, 0, 1100, 1000))
 render(fn, r'C:\WORK\shirma\out\prev_hybrid_b.png', W, H, 1.6, (0, 850, 1100, 1050))
+render(fn, r'C:\WORK\shirma\out\prev_sea.png', W, H, 2.0, (700, 1150, 400, 262))
 render(fn, r'C:\WORK\shirma\out\prev_hybrid_c.png', W, H, 2.4, (230, 600, 870, 720))
