@@ -16,8 +16,12 @@ def q(s):
     return s.replace('"', '""')
 
 
-L = ["' Антенна Вивальди L-диапазона, вариант 20 (FR4 160 x 223 мм, 1,2-1,81 ГГц при K_стU <= 1,7).",
-     "' Строит модель с нуля: параметры, материалы, геометрия, порт, границы, монитор ДН, сетка и решатель FD.",
+M = json.load(open(prj / "metrics.json", encoding="utf-8"))
+b17 = M.get("band17") or [0, 0]
+mon = any(ln.strip() == "With Monitor" for it in H for ln in it.get("code", []))
+L = ["' Антенна Вивальди L-диапазона, вариант 20 (FR4 160 x 223 мм, %s-%s ГГц при K_стU <= 1,7, K_стU в 1312,5-1687,5 МГц <= %s)."
+     % (("%.2f" % b17[0]).replace(".", ","), ("%.2f" % b17[1]).replace(".", ","), ("%.3f" % M["vswr_max_band"]).replace(".", ",")),
+     "' Строит модель с нуля: параметры, материалы, геометрия, порт, границы, %sсетка и решатель FD." % ("монитор ДН, " if mon else ""),
      "' Запуск: CST Studio Suite 2024/2026, новый проект MWS -> Macros -> Run Macro (или Home -> Macros -> Load VBA Macro).",
      "' Размеры в мм. Геометрия раскрыва задана точками экспоненты x(u) = c1*exp(R*u) + c2 по итоговым параметрам.",
      "Option Explicit", "", "Sub Main ()", "  Dim hs As String", ""]
@@ -37,5 +41,5 @@ for it in H:
     L.append("")
 L += ["  RebuildOnParametricChange False, False", "End Sub", ""]
 out.parent.mkdir(parents=True, exist_ok=True)
-out.write_text("\r\n".join(L), encoding="cp1251", errors="strict")
+out.write_text("\r\n".join(L), encoding="cp1251", errors="strict", newline="")
 print(out, len(H), "шагов истории,", len(L), "строк")
