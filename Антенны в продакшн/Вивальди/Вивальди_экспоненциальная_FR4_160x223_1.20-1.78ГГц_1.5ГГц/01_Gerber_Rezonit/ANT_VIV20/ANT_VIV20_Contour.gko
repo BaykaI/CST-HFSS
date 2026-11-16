@@ -1,0 +1,16 @@
+G04 Vivaldi L-band printed antenna (variant 20), board 160.000 x 223.105 mm, Profile,NP*
+G04 origin = lower left board corner, view from Top side, units mm*
+%FSLAX46Y46*%
+%MOMM*%
+%TF.FileFunction,Profile,NP*%
+%TF.Part,Single*%
+%ADD10C,0.100000*%
+G01*
+%LPD*%
+D10*
+X0Y0D02*
+X160000000Y0D01*
+X160000000Y223105000D01*
+X0Y223105000D01*
+X0Y0D01*
+M02*

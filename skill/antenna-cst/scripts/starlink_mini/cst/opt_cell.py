@@ -83,6 +83,16 @@ def cost(x):
     n[0] += 1
     tag = "%s_%03d" % (TAG, n[0])
     try:
+        if key in DONE:
+            # повтор после перезапуска: точка уже посчитана в прошлом запуске с тем же TAG
+            tag = DONE[key]
+            J, vR, vL, arR, arL, out = evaluate(tag)
+            log("  повтор %s J=%.3f" % (tag, J))
+            if J < best[0]:
+                best[0] = J
+                best[1] = dict(tag=tag, P=P, J=J, vR=vR, vL=vL, arR=arR, arL=arL)
+            cache[key] = J
+            return J
         cell.run(DE, P, tag, mesh=A.get("mesh", "fd") if False else "fd", log=lambda *a: None)
         J, vR, vL, arR, arL, out = evaluate(tag)
     except Exception as e:
@@ -100,8 +110,20 @@ def cost(x):
     return J
 
 
+DONE = {}
+for _m in sorted((cell.ROOT / "runs").glob("%s_[0-9][0-9][0-9]/metrics.json" % TAG)):
+    try:
+        _p = json.load(open(_m, encoding="utf-8"))["params"]
+        _x = np.round(np.array([float(_p[k]) for k in X]), 3)
+        DONE[tuple(_x)] = _m.parent.name
+        n[0] = max(n[0], int(_m.parent.name.rsplit("_", 1)[1]))
+    except Exception:
+        pass
+
 if __name__ == "__main__":
     DE = cell.start_de()
+    if DONE:
+        log("перезапуск: %d посчитанных точек берутся из кэша" % len(DONE))
     log("старт", TAG, dict(zip(X, x0)))
     step = np.array([STEPS.get(k, 0.2) for k in X]) * A.get("sc", 1.0)
     sim = [x0]

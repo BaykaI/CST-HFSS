@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, r"C:\WORK\gostlib")
 import libpath  # noqa: E402
 
-NAME = "Вивальди_экспоненциальная_FR4_160x223_1.20-1.81ГГц_1.5ГГц"
+NAME = "Вивальди_экспоненциальная_FR4_160x223_1.20-1.78ГГц_1.5ГГц"
 PKG = libpath.pkg_dir(NAME)
 SRC = Path(r"C:\WORK\viv20\runs\f20_fdx")
 CST = PKG / "02_CST"
