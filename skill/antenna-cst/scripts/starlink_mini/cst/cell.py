@@ -50,7 +50,9 @@ DEFAULT = dict(
 )
 MESH = dict(
     fd=dict(cpw=6, cpb=8, minp=3, maxp=10, dS=0.02, adapt=[11.7, 14.25]),
+    fdw=dict(cpw=6, cpb=8, minp=3, maxp=10, dS=0.02, adapt=[11.7, 14.5, 17.3]),
     fdx=dict(cpw=8, cpb=10, minp=4, maxp=14, dS=0.01, adapt=[10.7, 12.6, 14.5]),
+    td12=dict(td=1, spw=12, spb=20, gpu=1), td20=dict(td=1, spw=20, spb=30, gpu=1),
 )
 
 
@@ -252,15 +254,33 @@ def build(prj, P, mesh):
       '.XPeriodicShift "0.0"\n.YPeriodicShift "0.0"\n.ZPeriodicShift "0.0"\n'
       '.PeriodicUseConstantAngles "False"\n.SetPeriodicBoundaryAngles "theta", "phi"\n'
       '.SetPeriodicBoundaryAnglesDirection "outward"\n'
-      '.UnitCellFitToBoundingBox "False"\n.UnitCellDs1 "%.6g"\n.UnitCellDs2 "%.6g"\n.UnitCellAngle "60.0"\n'
+      # lat="rect": прямоугольная сетка 12,3 x 10,65 по габариту (нужна TD-решателю, он не берёт косоугольную ячейку)
+      + ('.UnitCellFitToBoundingBox "True"\n.UnitCellDs1 "0.0"\n.UnitCellDs2 "0.0"\n.UnitCellAngle "90.0"\n'
+         if P.get("lat") == "rect" else
+         '.UnitCellFitToBoundingBox "False"\n.UnitCellDs1 "%.6g"\n.UnitCellDs2 "%.6g"\n.UnitCellAngle "60.0"\n' % (P_LAT, P_LAT)) +
       'End With\n'
       'With FloquetPort\n.Reset\n.SetDialogTheta "0"\n.SetDialogPhi "0"\n'
       '.SetPolarizationIndependentOfScanAnglePhi "0.0", "False"\n.SetSortCode "+beta/pw"\n'
       '.SetCustomizedListFlag "False"\n.Port "Zmax"\n.SetNumberOfModesConsidered "%d"\n'
-      '.SetDistanceToReferencePlane "0.0"\n.SetUseCircularPolarization "False"\nEnd With' % (P_LAT, P_LAT, int(P["nfl"])))
+      '.SetDistanceToReferencePlane "0.0"\n.SetUseCircularPolarization "False"\nEnd With' % int(P["nfl"]))
     H("frequency", 'Solver.FrequencyRange "%g", "%g"' % (P["fmin"], P["fmax"]))
     M = MESH[mesh]
-    ad = '.AddSampleInterval "%g", "%g", "%d", "Equidistant", "True"\n' % (M["adapt"][0], M["adapt"][-1], len(M["adapt"]))
+    if M.get("td"):
+        # гекса-сетка и временной решатель (для сверки с решёткой в TD); ячейка Флоке только по нормали
+        H("mesh and solver",
+          'With Mesh\n.MeshType "PBA"\n.SetCreator "High Frequency"\nEnd With\n'
+          'With MeshSettings\n.SetMeshType "Hex"\n.Set "Version", 1%%\n'
+          '.Set "StepsPerWaveNear", "%g"\n.Set "StepsPerWaveFar", "%g"\n.Set "WavelengthRefinementSameAsNear", "1"\n'
+          '.Set "StepsPerBoxNear", "%g"\n.Set "StepsPerBoxFar", "1"\n'
+          '.Set "RatioLimitGeometry", "20"\n.Set "EquilibrateOn", "1"\n.Set "Equilibrate", "1.5"\nEnd With\n'
+          'ChangeSolverType "HF Time Domain"\n'
+          'With Solver\n.Method "Hexahedral"\n.CalculationType "TD-S"\n.StimulationPort "All"\n.StimulationMode "All"\n'
+          '.SteadyStateLimit "-35"\n.MeshAdaption "False"\n.AutoNormImpedance "False"\n.NormingImpedance "50"\n'
+          '.CalculateModesOnly "False"\n.SParaSymmetry "False"\n.StoreTDResultsInCache "False"\n'
+          '.HardwareAcceleration "%s"\n.MaximumNumberOfGPUs "1"\nEnd With'
+          % (M["spw"], M["spw"], M.get("spb", 20), "True" if M.get("gpu", 1) else "False"))
+        return dict(z1=z1, z2=z2, ztop=ztop)
+    ad ='.AddSampleInterval "%g", "%g", "%d", "Equidistant", "True"\n' % (M["adapt"][0], M["adapt"][-1], len(M["adapt"]))
     H("mesh and solver",
       'With Mesh\n.MeshType "Tetrahedral"\nEnd With\n'
       'With MeshSettings\n.SetMeshType "Tet"\n.Set "Version", 1%%\n'
@@ -332,7 +352,7 @@ def patch_vba(P, z1, z2):
     return s
 
 
-def solve(prj, d, timeout=7200, remote=False):
+def solve(prj, d, timeout=7200, remote=False, td=False):
     t0 = time.time()
     f = d / "_solver.txt"
     if remote:
@@ -340,7 +360,7 @@ def solve(prj, d, timeout=7200, remote=False):
         prj.schematic.execute_vba_code('Sub Main()\n  With FDSolver\n    .UseDistributedComputing "True"\n'
                                        '    .NetworkComputingStrategy "RunRemote"\n  End With\nEnd Sub\n', timeout=600)
     prj.schematic.execute_vba_code(
-        'Sub Main()\n  Dim ok As Boolean\n  ok = FDSolver.Start\n'
+        'Sub Main()\n  Dim ok As Boolean\n  ok = %s.Start\n' % ("Solver" if td else "FDSolver") +
         '  Dim h As Integer\n  h = FreeFile\n  Open "%s" For Output As #h\n'
         '  Print #h, "ok=" & ok\n  Close #h\nEnd Sub\n' % f, timeout=timeout)
     return f.read_text(errors="replace").strip(), time.time() - t0
@@ -417,7 +437,7 @@ def run(de, P, tag, mesh="fd", img=False, log=print, remote=False):
         if img:
             (d / "volumes.txt").write_text(check(prj, d), encoding="utf-8")
             images(prj, d)
-        st, dt = solve(prj, d, timeout=2700 if remote else 7200, remote=remote)
+        st, dt = solve(prj, d, timeout=2700 if remote else 7200, remote=remote, td=bool(MESH[mesh].get("td")))
         prj.save()
     finally:
         try:
@@ -472,5 +492,5 @@ if __name__ == "__main__":
     tag = sys.argv[1]
     P = json.loads(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] else {}
     mesh = P.pop("mesh", "fd")
-    de = start_de()
+    de = start_de(clean=False)
     run(de, P, tag, mesh=mesh, img=len(sys.argv) > 3 and sys.argv[3] == "img")

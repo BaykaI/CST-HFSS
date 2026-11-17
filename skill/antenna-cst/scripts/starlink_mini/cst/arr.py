@@ -66,15 +66,15 @@ def patch_outline(D, nd, nw, nn, na, step=4.0):
     return pts
 
 
-def grid_polys(P, step=4.0):
+def grid_polys(P, step=4.0, npt=8):
     """Сегменты сетки (разрезанное кольцо) многоугольниками."""
     r1, r2, n = P["D1"] / 2 + P["gr_gp"], P["gr_r2"], int(P["gr_n"])
     out = []
     for q in range(n):
         c0 = P["gr_a0"] + 360.0 * q / n
         d1, d2 = math.degrees(P["gr_g"] / 2 / r1), math.degrees(P["gr_g"] / 2 / r2)
-        A = np.linspace(c0 + d2, c0 + 360.0 / n - d2, 8)
-        B = np.linspace(c0 + 360.0 / n - d1, c0 + d1, 8)
+        A = np.linspace(c0 + d2, c0 + 360.0 / n - d2, npt)
+        B = np.linspace(c0 + 360.0 / n - d1, c0 + d1, npt)
         out.append([(r2 * math.cos(math.radians(a)), r2 * math.sin(math.radians(a))) for a in A] +
                    [(r1 * math.cos(math.radians(a)), r1 * math.sin(math.radians(a))) for a in B])
     return out
@@ -88,7 +88,9 @@ def weights(pts, A):
     for x, y in pts:
         f = -k0 * (x * math.sin(th) * math.cos(ph) + y * math.sin(th) * math.sin(ph))
         a = np.exp(1j * f) / math.sqrt(2)
-        b = a * (-1j if A["pol"] == "R" else 1j)
+        # щель A (вдоль x) излучает поле вдоль y, щель B - вдоль x; RHCP (IEEE, e^{jωt}) у нормали: E ~ x - j·y
+        # -> B = +j·A (проверено фрагментом a7_best: при B = -j·A луч левый)
+        b = a * (1j if A["pol"] == "R" else -1j)
         w += [a, b]
     return np.array(w)
 
@@ -131,9 +133,25 @@ def build(prj, P, pts, A):
               '.Zrange %.4f, %.4f\n.Create\nEnd With\n' % (j, min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), zL2 - t, zL2))
         s += 'If i > 0 Or %d > 0 Then Solid.Add "metal:l0_0", "metal:l" & i & "_%d"\n' % (j, j)
     rv, dv = P["rv"], P["dv"]
-    s += ('With Cylinder\n.Reset\n.Name "f" & i\n.Component "metal"\n.Material "PEC"\n.OuterRadius %.4f\n'
-          '.InnerRadius %.4f\n.Axis "z"\n.Zrange %.4f, %.4f\n.Xcenter XC(i)\n.Ycenter YC(i)\n.Segments "0"\n'
-          '.Create\nEnd With\nSolid.Add "metal:l0_0", "metal:f" & i\n' % (rv + dv / 2, rv - dv / 2, zL5, -t))
+    if A.get("fence") == "vias":
+        # забор отдельными переходными, как в ячейке (nv шт., угол va)
+        va = P.get("va", 180.0 / P["nv"])
+        for k in range(int(P["nv"])):
+            a = math.radians(va) + 2 * math.pi * k / P["nv"]
+            s += ('With Cylinder\n.Reset\n.Name "v" & i & "_%d"\n.Component "metal"\n.Material "PEC"\n.OuterRadius %.4f\n'
+                  '.InnerRadius 0\n.Axis "z"\n.Zrange %.4f, %.4f\n.Xcenter XC(i) + (%.4f)\n.Ycenter YC(i) + (%.4f)\n'
+                  '.Segments "0"\n.Create\nEnd With\nSolid.Add "metal:l0_0", "metal:v" & i & "_%d"\n'
+                  % (k, dv / 2, zL5, -t, rv * math.cos(a), rv * math.sin(a), k))
+    else:
+        s += ('With Cylinder\n.Reset\n.Name "f" & i\n.Component "metal"\n.Material "PEC"\n.OuterRadius %.4f\n'
+              '.InnerRadius %.4f\n.Axis "z"\n.Zrange %.4f, %.4f\n.Xcenter XC(i)\n.Ycenter YC(i)\n.Segments "0"\n'
+              '.Create\nEnd With\nSolid.Add "metal:l0_0", "metal:f" & i\n' % (rv + dv / 2, rv - dv / 2, zL5, -t))
+    if P.get("cvia", 0) > 0:
+        # центральное переходное L1-L5 в каждом элементе (давит моду TM010 резонатора)
+        s += ('With Cylinder\n.Reset\n.Name "cv" & i\n.Component "metal"\n.Material "PEC"\n.OuterRadius %.4f\n'
+              '.InnerRadius 0\n.Axis "z"\n.Zrange %.4f, %.4f\n.Xcenter XC(i) + (%.4f)\n.Ycenter YC(i) + (%.4f)\n.Segments "0"\n'
+              '.Create\nEnd With\nSolid.Add "metal:l0_0", "metal:cv" & i\n'
+              % (P["cvia"] / 2, zL5, -t, P.get("cvx", 0.0), P.get("cvy", 0.0)))
     s += 'Next i\nSolid.Insert "pcb:Board", "metal:l0_0"\n'
     H("lines and fences", s)
     # стек
@@ -154,10 +172,22 @@ def build(prj, P, pts, A):
     H("stack", s)
     for nm, D, zp, hc, nd, nw, nn, na in (("p1", P["D1"], z1, "HC1", P["nd1"], P["nw1"], P["nn1"], P["na1"]),
                                           ("p2", P["D2"], z2, "HC2", P["nd2"], P["nw2"], P["nn2"], P["na2"])):
-        polys = [patch_outline(D, nd, nw, int(nn), na)]
+        polys = [patch_outline(D, nd, nw, int(nn), na, step=A.get("pstep", 4.0))]
         if nm == "p1" and P.get("gr", 0) > 0:
-            polys += grid_polys(P)
+            polys += grid_polys(P, npt=int(A.get("gnpt", 8)))
         s = head + "For i = 0 To UBound(XC)\n"
+        if A.get("sheet"):
+            # листы PEC нулевой толщины (контур + CoverCurve) в плоскости z = zp, без булевых операций
+            for j, pl in enumerate(polys):
+                s += ('With Polygon3D\n.Reset\n.Version 10\n.Name "c" & i & "_%d"\n.Curve "%s_c"\n' % (j, nm))
+                for q in list(pl) + [pl[0]]:
+                    s += ".Point XC(i) + (%.4f), YC(i) + (%.4f), %.4f\n" % (q[0], q[1], zp)
+                s += ".Create\nEnd With\n"
+                s += ('With CoverCurve\n.Reset\n.Name "%s_" & i & "_%d"\n.Component "%s"\n.Material "PEC"\n'
+                      '.Curve "%s_c:c" & i & "_%d"\n.DeleteCurve "True"\n.Create\nEnd With\n' % (nm, j, nm, nm, j))
+            s += "Next i\n"
+            H("patches " + nm, s)
+            continue
         for j, pl in enumerate(polys):
             s += ('With Extrude\n.Reset\n.Name "%s_" & i & "_%d"\n.Component "metal"\n.Material "PEC"\n.Mode "Pointlist"\n'
                   '.Height %.4f\n.Twist 0\n.Taper 0\n.Origin 0, 0, %.4f\n.Uvector 1, 0, 0\n.Vvector 0, 1, 0\n'
@@ -259,7 +289,7 @@ def main():
     d.mkdir(parents=True)
     log = lambda *a: print(time.strftime("%H:%M:%S"), *a, flush=True)
     log("элементов", len(pts), "портов", 2 * len(pts))
-    de = cell.start_de()
+    de = cell.start_de(clean=False)
     prj = de.new_mws()
     prj_path = d / (tag + ".cst")
     prj.save(str(prj_path), allow_overwrite=True)

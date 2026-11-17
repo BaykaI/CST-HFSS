@@ -25,9 +25,9 @@ if "fix" in A:
     P0.update(json.loads(A.pop("fix")))
 A = {k: float(v) for k, v in A.items()}
 STEPS = dict(t_d=0.15, Ls=0.4, LsB=0.4, yA=0.3, yB=0.3, xA=0.3, lstA=0.3, lstB=0.3, Ws=0.1, b=0.3, wf=0.03,
-             D1=0.3, D2=0.3, t_a=0.2, t_rs=0.3, nd2=0.3, rport=0.2, hA=0.4, hB=0.5, s=0.3, rv=0.1, gapc=0.3)
+             D1=0.3, D2=0.3, t_a=0.2, t_rs=0.3, nd2=0.3, rport=0.2, hA=0.4, hB=0.5, s=0.3, rv=0.1, gapc=0.3, t_r=0.3, eps_r=0.1)
 LIM = dict(t_d=(0.2, 1.5), Ls=(3.0, 6.5), LsB=(3.0, 6.5), yA=(-3.5, 0.5), yB=(-0.5, 3.5), xA=(-2.5, 2.5),
-           lstA=(0.5, 4.0), lstB=(0.5, 4.0), Ws=(0.25, 0.9), b=(1.0, 3.5), s=(-1.0, 3.0), gapc=(0.3, 2.5), rv=(4.1, 4.6), wf=(0.12, 0.3), D1=(6.0, 8.0),
+           lstA=(0.5, 4.0), lstB=(0.5, 4.0), Ws=(0.25, 0.9), b=(1.0, 3.5), s=(-1.0, 3.0), gapc=(0.3, 2.5), rv=(4.1, 5.1), t_r=(1.0, 2.5), eps_r=(2.8, 3.2), wf=(0.12, 0.3), D1=(6.0, 8.0),
            D2=(6.0, 8.0), t_a=(1.0, 2.0), t_rs=(2.0, 3.0), nd2=(0.0, 1.5), rport=(3.5, 4.7), hA=(0.0, 3.0),
            hB=(0.0, 3.5))
 x0 = np.array([P0[k] for k in X])
@@ -52,8 +52,7 @@ def evaluate(tag):
     rx = (f >= 10.7) & (f <= 12.7)
     tx = (f >= 14.0) & (f <= 14.5)
     # полное отражение на мост: свой порт + утечка в соседний порт моста (развязка)
-    eR = np.sqrt(np.abs(o["gR"]) ** 2 + np.abs(o["iso"]) ** 2)
-    eL = np.sqrt(np.abs(o["gL"]) ** 2 + np.abs(o["iso"]) ** 2)
+    eR, eL = o["eR"], o["eL"]
     vR, vL = post.vs(eR)[rx].max(), post.vs(eL)[tx].max()
     arR = o["AR_R"][rx].max() if "AR_R" in o else 30
     arL = o["AR_L"][tx].max() if "AR_L" in o else 30

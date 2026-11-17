@@ -23,8 +23,7 @@ for t in sys.argv[1:]:
         continue
     f = o["f"]
     rx, tx = (f >= 10.7) & (f <= 12.7), (f >= 14.0) & (f <= 14.5)
-    eR = np.sqrt(np.abs(o["gR"]) ** 2 + np.abs(o["iso"]) ** 2)
-    eL = np.sqrt(np.abs(o["gL"]) ** 2 + np.abs(o["iso"]) ** 2)
+    eR, eL = o["eR"], o["eL"]
     print("%-14s %6.2f %6.2f %6.1f %6.1f  %-22s %-22s" % (
         t, post.vs(eR)[rx].max(), post.vs(eL)[tx].max(), o["AR_R"][rx].max(), o["AR_L"][tx].max(),
         " ".join("%.2f" % v for v in mins(f, o["s11"])), " ".join("%.2f" % v for v in mins(f, o["s22"]))))

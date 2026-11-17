@@ -30,7 +30,7 @@ for i, (tag, lab) in enumerate(items):
     axs[0].plot(f, db(o["s12"]), color="0.4", ls=ls[i % 4], label="|S21| " + lab)
     axs[1].plot(f, db(o["gR"]), color="#1f4e8c", ls=ls[i % 4], label="|Г_R| " + lab)
     axs[1].plot(f, db(o["gL"]), color="#e07b00", ls=ls[i % 4], label="|Г_L| " + lab)
-    axs[1].plot(f, db(o["iso"]), color="0.4", ls=ls[i % 4], label="развязка R-L " + lab)
+    axs[1].plot(f, db(o["isoR"]), color="0.4", ls=ls[i % 4], label="утечка R -> L " + lab)
     if "AR_R" in o:
         axs[2].plot(f, o["AR_R"], color="#1f4e8c", ls=ls[i % 4], label="AR порт R " + lab)
         axs[2].plot(f, o["AR_L"], color="#e07b00", ls=ls[i % 4], label="AR порт L " + lab)

@@ -6,7 +6,7 @@ import cst.results as cr
 
 tag = sys.argv[1]
 m3 = cr.ProjectFile(r"C:\WORK\starlink_mini\cst\runs\%s\%s.cst" % (tag, tag), allow_interactive=True).get_3d()
-for k in range(3, 11):
+for k in range(3, int(sys.argv[2]) + 1 if len(sys.argv) > 2 else 11):
     t = "1D Results\\Port Information\\Cutoff Frequency\\Zmax(%d)" % k
     it = m3.get_result_item(t, run_id=max(m3.get_run_ids(t)))
     y = it.get_ydata()

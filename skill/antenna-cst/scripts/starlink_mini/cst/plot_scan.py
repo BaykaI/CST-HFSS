@@ -29,8 +29,7 @@ for j, ph in enumerate(phis):
     for (th, _), tag in items:
         o, mm = post.analyze(tag)
         f = o["f"]
-        eR = np.sqrt(np.abs(o["gR"]) ** 2 + np.abs(o["iso"]) ** 2)
-        eL = np.sqrt(np.abs(o["gL"]) ** 2 + np.abs(o["iso"]) ** 2)
+        eR, eL = o["eR"], o["eL"]
         rx, tx = (f >= 10.7) & (f <= 12.7), (f >= 14.0) & (f <= 14.5)
         axs[0][j].plot(f[rx], post.vs(eR)[rx], label="θ %d°" % th)
         axs[0][j].plot(f[tx], post.vs(eL)[tx], color=axs[0][j].lines[-1].get_color())
@@ -50,7 +49,7 @@ for j, ph in enumerate(phis):
         a.axvspan(14.0, 14.5, color="#f8e3d0", zorder=0)
         a.set_xlabel("f, ГГц")
     axs[0][j].legend(fontsize=7)
-axs[0][0].set_ylabel("K_стU через мост (R в приёме, L в передаче)")
+axs[0][0].set_ylabel("K_стU полное через мост (вход RHCP в приёме, LHCP в передаче)")
 axs[0][0].set_ylim(1, 6)
 axs[1][0].set_ylabel("AR, дБ")
 axs[1][0].set_ylim(0, 15)

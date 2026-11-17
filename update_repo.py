@@ -145,7 +145,7 @@ EXTRA = ["bilet15", "reshetca7", "reshetca7/package", "reshetca7/paper", "reshet
          "esp-rs/hello", "esp-rs/hello/src", "esp-rs/hello/src/bin", "daplink_build",
          "watch_lh710/hw/gen", "watch_lh710/tools", "shirma", "pres_claude_cst", "practice_report",
          "au3cal", "netlog", "piere_pres", "rusov_review", "clover4_review",
-         "viv20", "starlink_mini", "starlink_mini/cst"]
+         "viv20", "viv20/pkg", "starlink_mini", "starlink_mini/cst", "starlink_mini/cst/results"]
 NOSYNC = ("secrets", "credentials", ".env", ".local.", "wifi_local", "channel_key")   # пароли Wi-Fi, ключи каналов - никогда
 for rel in EXTRA:
     src = WORK / rel
@@ -168,7 +168,7 @@ if git("diff", "--cached", "--quiet", check=False).returncode == 0:
     print("изменений нет")
     sys.exit(0)
 git("-c", "user.name=Константин", "-c", "user.email=noreply@local", "commit", "-q", "-m",
-    msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+    msg + "\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>")
 p = git("push", "-q", "origin", "main", check=False)
 if p.returncode != 0:
     sys.exit("push не прошёл (кто-то успел отправить раньше?) — повторить запуск, без --force:\n" + p.stderr)

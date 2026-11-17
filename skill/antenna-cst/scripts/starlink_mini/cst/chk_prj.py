@@ -7,7 +7,7 @@ sys.path.insert(0, r"C:\WORK\starlink_mini\cst")
 import cell  # noqa: E402
 
 p = Path(sys.argv[1])
-de = cell.start_de()
+de = cell.start_de(clean=False)
 prj = de.open_project(str(p))
 try:
     print(cell.check(prj, p.parent))

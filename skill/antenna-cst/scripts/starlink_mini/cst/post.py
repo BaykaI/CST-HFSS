@@ -42,14 +42,21 @@ def analyze(tag):
     z, m = load(tag)
     f = z["f"]
     s11, s22, s12, s21 = g(z, 1, 1), g(z, 2, 2), g(z, 1, 2), g(z, 2, 1)
-    gR = (s11 - s22) / 2 - 1j * (s12 + s21) / 2
-    gL = (s11 - s22) / 2 + 1j * (s12 + s21) / 2
-    iso = (s11 + s22) / 2
-    out = dict(f=f, s11=s11, s22=s22, s12=s12, gR=gR, gL=gL, iso=iso)
+    # Идеальный взаимный мост. Вход RHCP: a_R = (1, +j)/√2 (порт A = 1, порт B = 2; согласовано с решёткой arr.py,
+    # проверено по ДН фрагмента), вход LHCP: a_L = (1, -j)/√2. Отражённая волна b = S·a (точно, без условия S12 = S21):
+    #   на свой вход моста  Г_свой = aᵀ·b,  в соседний вход  утечка = a_другойᵀ·b,  полное e = |b| = √(|Г_свой|² + |утечка|²).
+    # (17.11 до исправления метки R/L были обратными, а утечка считалась как (S11+S22)/2 - это верно только при S12 = S21.)
+    b1R, b2R = (s11 + 1j * s12) / np.sqrt(2), (s21 + 1j * s22) / np.sqrt(2)
+    b1L, b2L = (s11 - 1j * s12) / np.sqrt(2), (s21 - 1j * s22) / np.sqrt(2)
+    gR, isoR = (b1R + 1j * b2R) / np.sqrt(2), (b1R - 1j * b2R) / np.sqrt(2)
+    gL, isoL = (b1L - 1j * b2L) / np.sqrt(2), (b1L + 1j * b2L) / np.sqrt(2)
+    eR = np.sqrt(np.abs(b1R) ** 2 + np.abs(b2R) ** 2)
+    eL = np.sqrt(np.abs(b1L) ** 2 + np.abs(b2L) ** 2)
+    out = dict(f=f, s11=s11, s22=s22, s12=s12, s21=s21, gR=gR, gL=gL, isoR=isoR, isoL=isoL, iso=isoR, eR=eR, eL=eL,
+               kA_R=np.abs(b1R) * np.sqrt(2), kB_R=np.abs(b2R) * np.sqrt(2), kA_L=np.abs(b1L) * np.sqrt(2), kB_L=np.abs(b2L) * np.sqrt(2))
     try:
         te1, tm1, te2, tm2 = fl(z, 1, 1), fl(z, 2, 1), fl(z, 1, 2), fl(z, 2, 2)
-        # возбуждение моста R: a = (1, -j)/√2 на порты 1, 2
-        for nm, a2 in (("R", -1j), ("L", 1j)):
+        for nm, a2 in (("R", 1j), ("L", -1j)):
             Et = (tm1 + a2 * tm2) / np.sqrt(2)
             Ep = (te1 + a2 * te2) / np.sqrt(2)
             ER = (Et + 1j * Ep) / np.sqrt(2)
@@ -60,7 +67,7 @@ def analyze(tag):
             out["x_" + nm] = EL if nm == "R" else ER
             out["xpol_" + nm] = 20 * np.log10(np.abs(out["x_" + nm]) / np.maximum(np.abs(out["co_" + nm]), 1e-12))
             pin = 1.0
-            refl = np.abs(gR if nm == "R" else gL) ** 2 + np.abs(iso) ** 2
+            refl = (eR if nm == "R" else eL) ** 2
             out["loss_" + nm] = pin - refl - np.abs(Et) ** 2 - np.abs(Ep) ** 2
         for i in (1, 2):
             others = sum(np.abs(fl(z, k, i)) ** 2 for k in (1, 2))
@@ -75,8 +82,7 @@ def summary(tag):
     f = o["f"]
     rx = (f >= 10.7) & (f <= 12.7)
     tx = (f >= 14.0) & (f <= 14.5)
-    eR = np.sqrt(np.abs(o["gR"]) ** 2 + np.abs(o["iso"]) ** 2)
-    eL = np.sqrt(np.abs(o["gL"]) ** 2 + np.abs(o["iso"]) ** 2)
+    eR, eL = o["eR"], o["eL"]
     s = "%-10s полное: R(Rx) %.2f L(Tx) %.2f | " % (tag, vs(eR)[rx].max(), vs(eL)[tx].max())
     s += "A %.2f B %.2f | R(Rx) %.2f L(Tx) %.2f | R весь %.2f L весь %.2f | развязка Rx %.1f Tx %.1f дБ | S12 ≤ %.1f" % (
         vs(o["s11"])[rx | tx].max(), vs(o["s22"])[rx | tx].max(), vs(o["gR"])[rx].max(), vs(o["gL"])[tx].max(),
