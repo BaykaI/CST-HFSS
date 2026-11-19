@@ -81,3 +81,12 @@ progress (profile file `Name='Time - …'`) in the first 10–15 min instead of 
   2,10 mm²) hold only 0,9 Mr → 325°. LiZn-ferrite yokes (4πMs 4000) push the rod to 1,08 Mr → Lf 26 mm gives ≥ 360° over
   32–36 GHz, 5 bit all codes, pulse tolerance ±0,13 A·turn. If a script dies before release_desktop the project stays
   open — attach with `aedt_process_id`; killing AEDT processes is refused by the sandbox.
+- **Unified Maxwell→HFSS project (19.11.2026, FV_Faraday_Ka34_edinyi.aedt):** HFSS design added into the Maxwell project;
+  link = project dataset. AEDT gotchas: MagBias "Bias" ignores expressions (stored as 0); project variable defined as
+  pwl($ds,$Tp) is rejected, but ferrite saturation_mag = "pwl($ds_Mabs, $Tp)*1gauss" is accepted → parametric on $Tp works.
+  Sign of M: keep bias +z, use |M| and read T_LL for M<0, T_RR for M>0 (T_RR(−M) = T_LL(+M)); insert the zero-crossing
+  point into the |M| dataset or interpolation across zero is wrong. Output vars can't reference project vars; atan2 is
+  stored in radians (displayed deg) → wrap with +2*pi, export ×180/π. Maxwell parametric saves fields only for the
+  nominal → take 4πM = FluxLinkage/(N·A) (matched field to 0,03 %); Maxwell output vars can't use pwl(dataset, transient qty).
+  Dynamic result: 2 V/40 turns → ~140 G/µs, 0–360° at 34 GHz by Tp ≈ 0…33 µs after −8 V/10 µs reset; 6 µs pause too short
+  (residual current, ~3 µs dead time).
