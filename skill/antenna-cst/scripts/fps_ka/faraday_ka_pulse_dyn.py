@@ -31,15 +31,15 @@ XB = 4.0                               # x торцов выводов = гра�
 SIGMA = 5.8e7 * 3e-3 / T_MET_MODEL     # та же поверхностная проводимость, что у 3 мкм меди
 TP_LIST = [float(x) for x in os.environ.get("FPS_TP", "6,12,18,24,30").split(",")]   # мкс
 DT_US = float(os.environ.get("FPS_DTUS", "2"))
-TR, TS = 10.0, 6.0                     # мкс: сброс, пауза
-STOP = float(os.environ.get("FPS_STOP", str(TR + 2 * TS + max(TP_LIST))))
-VP, VR = 2.0, -8.0
+TR, TS = float(os.environ.get("FPS_TR", "10")), float(os.environ.get("FPS_TS", "6"))   # мкс: сброс, пауза
+STOP = float(os.environ.get("FPS_STOP", str(TR + TS + max(TP_LIST) + float(os.environ.get("FPS_TEND", str(TS))))))
+VP, VR = float(os.environ.get("FPS_VP", "2")), float(os.environ.get("FPS_VR", "-8"))
 MU0 = 4e-7 * np.pi
 
 
 def connect():
     pid = int(os.environ.get("FPS_PID", "0"))
-    return Maxwell3d(project=PU.PROJ, design=DES, solution_type="Transient", version="2024.2", non_graphical=False,
+    return Maxwell3d(project=os.environ.get("FPS_DPROJ", PU.PROJ), design=DES, solution_type="Transient", version="2024.2", non_graphical=False,
                      new_desktop=not pid, close_on_exit=False, remove_lock=True, aedt_process_id=pid or None)
 
 

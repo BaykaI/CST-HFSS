@@ -90,3 +90,5 @@ progress (profile file `Name='Time - …'`) in the first 10–15 min instead of 
   nominal → take 4πM = FluxLinkage/(N·A) (matched field to 0,03 %); Maxwell output vars can't use pwl(dataset, transient qty).
   Dynamic result: 2 V/40 turns → ~140 G/µs, 0–360° at 34 GHz by Tp ≈ 0…33 µs after −8 V/10 µs reset; 6 µs pause too short
   (residual current, ~3 µs dead time).
+
+**Pulse reset volt-seconds (19.11.2026):** Maxwell pulse_dyn starts with the rod at +4πMs (≈ +2930 G). Full reset to −Ms needs ≈ 50 V·µs on 40 turns (ΔΨ = 2·Ms·A·N + IR drop). −10 V × 4 µs (40 V·µs) left the rod at +160 G, which made the whole 10 V run useless. Use −10 V × 8 µs (or −8 V × 10 µs). At +10 V the rod goes from −Ms to +Ms in ≈ 5 µs, so the Tp range is 0…6 µs. Check 4πM vs time at Tp = 0 before trusting the sweep.

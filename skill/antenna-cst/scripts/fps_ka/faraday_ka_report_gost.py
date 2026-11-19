@@ -20,7 +20,7 @@ from docx.shared import Cm, Mm, Pt
 ROOT = r"C:\Users\koste\HFSS\results_faraday_ka"
 U = os.path.join(ROOT, "unified")
 NAME = "Отчёт_ФВ_Фарадея_Ka_импульсное_управление"
-ru = lambda x, nd=1: ("%.*f" % (nd, 0.0 if abs(x) < 0.5 * 10 ** -nd else x)).replace(".", ",")
+ru = lambda x, nd=1: ("%.*f" % (nd, 0.0 if abs(x) < 0.5 * 10 ** -nd else x)).replace(".", ",").replace("-", "−")
 
 
 class Rep:
