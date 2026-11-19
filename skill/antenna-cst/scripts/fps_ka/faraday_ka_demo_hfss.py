@@ -17,7 +17,7 @@ sys.path.insert(0, r"C:\Users\koste\HFSS\scripts")
 import faraday_ka_build as F  # noqa: E402
 from ansys.aedt.core import Hfss  # noqa: E402
 
-PROJ = r"C:\Users\koste\HFSS\FV_Faraday_Ka34_edinyi.aedt"
+PROJ = os.environ.get("FPS_DEMO_PROJ", r"C:\Users\koste\HFSS\FV_Faraday_Ka34_edinyi.aedt")
 DES = "FV_faza_ot_impulsa"
 U = r"C:\Users\koste\HFSS\results_faraday_ka\unified"
 pid = int(os.environ.get("FPS_PID", "0"))

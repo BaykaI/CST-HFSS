@@ -159,7 +159,9 @@ def build():
           widths=[2.6, 3.4, 3.4, 3.4, 3.6], size=11)
     # 5
     r.h("5 Окно HFSS: длительность импульса и фазовый сдвиг")
-    r.p("Дизайн FV_faza_ot_impulsa подготовлен для демонстрации. Порядок работы:")
+    r.p("Дизайн FV_faza_ot_impulsa проекта FV_Faraday_Ka34_impuls10V_faza.aedt подготовлен для демонстрации. "
+        "Для $Tp = 0; 0,5; 1 … 6 мкс решения уже сохранены в проекте, отчёты обновляются сразу после смены $Tp. "
+        "Для других значений нужен расчёт. Порядок работы:")
     for k, t in enumerate(("открыть Project Variables (правая кнопка мыши на имени проекта) и задать $Tp, "
                            "длительность импульса +10 В в микросекундах, от 0 до 6;",
                            "запустить Analyze для Setup1, расчёт идёт около минуты;",
@@ -215,9 +217,10 @@ def build():
     r.h("ПРИЛОЖЕНИЕ А", center=True)
     r.p("(справочное)", center=True)
     r.p("Состав единого проекта", bold=True, center=True)
-    for t in ("Проект FV_Faraday_Ka34_edinyi.aedt. Дизайн pulse_10V (Maxwell 3D, переходный расчёт, +10 В): отчёты "
+    for t in ("Проект FV_Faraday_Ka34_impuls10V_faza.aedt. Дизайн pulse_10V (Maxwell 3D, переходный расчёт, +10 В): отчёты "
               "1_Namagnichennost_4piM_Gs_ot_dlitelnosti_impulsa_10V, 2_Namagnichennost_4piM_Gs_vo_vremeni_10V, "
-              "3_Tok_obmotki_10V. Дизайн pulse_dyn: проверочный расчёт с импульсом +2 В.",
+              "3_Tok_obmotki_10V. Проверочный расчёт с импульсом +2 В (дизайн pulse_dyn) хранится в проекте "
+              "FV_Faraday_Ka34_edinyi.aedt.",
               "Дизайн FV_faza_ot_impulsa (HFSS): переменная проекта $Tp, датасет проекта $ds_M10, параметрический "
               "расчёт Krivaya_Tp_0_6, отчёты 1_Nabeg_fazy_seichas_tablica, 2_Nabeg_fazy_seichas_ot_chastoty, "
               "3_Nabeg_fazy_ot_dlitelnosti_impulsa_10V, 4_Poteri_seichas_dB.",
