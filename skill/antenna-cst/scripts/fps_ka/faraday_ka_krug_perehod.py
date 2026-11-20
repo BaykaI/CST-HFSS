@@ -13,15 +13,19 @@ import numpy as np
 from ansys.aedt.core import Hfss
 
 ROOT = r"C:\Users\koste\HFSS"
-PROJ = os.path.join(ROOT, "FV_Faraday_Ka34_krug.aedt")
-OUT = os.path.join(ROOT, "results_faraday_ka", "krug")
+D0 = float(os.environ.get("KR_D0", "6.0"))      # диаметр круглого волновода, мм (6,0 или 6,5)
+SUF = "" if abs(D0 - 6.0) < 1e-6 else "%g" % (D0 * 10)
+PROJ = os.path.join(ROOT, "FV_Faraday_Ka34_krug%s.aedt" % SUF)
+OUT = os.path.join(ROOT, "results_faraday_ka", "krug" + SUF)
 os.makedirs(OUT, exist_ok=True)
-D0, S, EPS_R = 6.0, 1.45, 15.0
+S, EPS_R = 1.45, 15.0
 MATS = [("ptfe21", 2.1, 2e-4), ("tmm44", 4.4, 2e-3), ("ro615", 6.15, 2e-3), ("ceramic15", 15.0, 5e-4)]
 N = len(MATS)
 LTOT, LV, LR = 20.0, 1.0, 3.0       # воздух + ступени (постоянная длина), хвостовик ε15, участок стержня до порта 2
 F0 = 34e9
 C = 299792458.0
+CORES, TASKS, GPUS = (int(os.environ.get(k, v)) for k, v in (("KR_CORES", "8"), ("KR_TASKS", "1"), ("KR_GPU", "0")))
+DS = float(os.environ.get("KR_DS", "0.02"))     # MaxDeltaS при подборе (0,02 вдвое быстрее; итог проверяется полной моделью)
 
 
 def lq(D, eps, f=F0):
@@ -34,6 +38,9 @@ def lq(D, eps, f=F0):
 
 def x0():
     # от трёхступенчатого решения (PTFE/RO3006/ε15, −11,7 дБ) + короткая ступень TMM4 между PTFE и RO3006
+    fn = os.environ.get("KR_X0")
+    if fn:
+        return np.array(json.load(open(fn))["x"], float)
     return np.array([4.30, 3.40, 2.77, 1.60, 2.96, 0.40, 1.41, 0.96])
 
 
@@ -77,7 +84,7 @@ def build(h, x):
     port(h, "P1", f1, "0mm", D0 / 2 * 0.9)
     port(h, "P2", f2, "%gmm" % zend, S / 2)
     st = h.create_setup("Setup1")
-    st.props["Frequency"] = "34GHz"; st.props["MaximumPasses"] = 10; st.props["MaxDeltaS"] = 0.01
+    st.props["Frequency"] = "34GHz"; st.props["MaximumPasses"] = 10; st.props["MaxDeltaS"] = DS
     st.props["MinimumConvergedPasses"] = 1; st.update()
     h.create_linear_count_sweep("Setup1", "GHz", 32, 36, 9, name="Sweep", sweep_type="Discrete", save_fields=False)
     h.save_project()
@@ -86,7 +93,7 @@ def build(h, x):
 def evaluate(h, x):
     for i in range(N):
         h["D%d" % (i + 1)] = "%gmm" % x[i]; h["L%d" % (i + 1)] = "%gmm" % x[N + i]
-    h.analyze_setup("Setup1", cores=8, tasks=1, use_auto_settings=False)
+    h.analyze_setup("Setup1", cores=CORES, tasks=TASKS, gpus=GPUS, use_auto_settings=False)
     sd = h.post.get_solution_data(["dB(S(P1:1,P1:1))", "dB(S(P1:2,P1:2))", "dB(S(P2:1,P1:1))"], setup_sweep_name=[n for n in h.existing_analysis_sweeps if n.startswith("Setup1 : Sweep")][0])
     a = np.array(sd.get_expression_data("dB(S(P1:1,P1:1))")[1], float)
     b = np.array(sd.get_expression_data("dB(S(P1:2,P1:2))")[1], float)
@@ -105,7 +112,8 @@ def opt():
         for sn in h.setup_names:
             h.delete_setup(sn)
         build(h, x)
-    lo = np.array([3.9, 2.8, 2.3, 1.45, 0.3, 0.2, 0.3, 0.3]); hi = np.array([5.6, 4.2, 3.4, 2.1, 4.0, 3.0, 3.0, 2.5])
+    st = h.get_setup("Setup1"); st.props["MaxDeltaS"] = DS; st.update()
+    lo = np.array([3.9, 2.6, 2.3, 1.45, 0.3, 0.2, 0.3, 0.3]); hi = np.array([D0 - 0.3, 4.2, 3.4, 2.1, 4.0, 3.0, 3.0, 2.5])
     log = []
     best = [1e9, None]
 

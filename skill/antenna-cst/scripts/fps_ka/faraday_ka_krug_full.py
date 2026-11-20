@@ -18,11 +18,13 @@ import faraday_ka_polarizer as PZ  # noqa: E402
 from ansys.aedt.core import Hfss  # noqa: E402
 
 ROOT = r"C:\Users\koste\HFSS"
-PROJ = os.environ.get("KR_PROJ", os.path.join(ROOT, "FV_Faraday_Ka34_krug.aedt"))
+D0 = float(os.environ.get("KR_D0", "6.0"))      # диаметр круглого волновода, мм (6,0 или 6,5)
+SUF = "" if abs(D0 - 6.0) < 1e-6 else "%g" % (D0 * 10)
+PROJ = os.environ.get("KR_PROJ", os.path.join(ROOT, "FV_Faraday_Ka34_krug%s.aedt" % SUF))
 DES = "FV_krug_flanec"
-OUT = os.path.join(ROOT, "results_faraday_ka", "krug")
+OUT = os.path.join(ROOT, "results_faraday_ka", "krug" + SUF)
 U = os.path.join(ROOT, "results_faraday_ka", "unified")
-D0, S, LF = 6.0, 1.45, 26.0
+S, LF = 1.45, 26.0
 MATS = [("ptfe21", 2.1, 2e-4), ("ro615", 6.15, 2e-3), ("ceramic15", 15.0, 5e-4)]
 L_AIR, L_V, L_OP = 5.0, 1.0, 1.0            # волновод Ø6 от фланца, хвостовик ε15, опора
 FL = dict(d=20.0, t=3.0, hole=3.2, pcd=14.0)  # круглый фланец (условный): Ø20×3, 4 отв. Ø3,2 на Ø14
