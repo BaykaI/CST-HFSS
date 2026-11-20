@@ -7,6 +7,8 @@ import os
 import sys
 
 import numpy as np
+from docx.enum.text import WD_BREAK
+from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -31,6 +33,43 @@ def zw(D, eps, f=34e9):
     return 376.7 / np.sqrt(eps) / np.sqrt(1 - (fc / f) ** 2)
 
 
+TPL = r"C:\Users\koste\Downloads\фарАфар).docx"     # шаблон отчёта по ДЗ, МГТУ, кафедра РЛ1
+TEMA = "ФЕРРИТОВЫЙ ФАЗОВРАЩАТЕЛЬ ФАРАДЕЯ KA-ДИАПАЗОНА С ИМПУЛЬСНЫМ УПРАВЛЕНИЕМ"
+KURS = "(курс «ФАР и АФАР»)"
+AVTORY = ["К.Д. Соломонов", "О.Е. Смирнов"]
+
+
+def _runs(par, texts):
+    """Записать тексты в первые прогоны абзаца (оформление сохраняется), остальные очистить."""
+    for i, x in enumerate(par.runs):
+        x.text = texts[i] if i < len(texts) else ""
+
+
+def titul(d):
+    """Титульный лист шаблона ДЗ: тема, курс, исполнители, год. Содержание (стр. 2) остаётся."""
+    import copy
+    ps = d.paragraphs
+    find = lambda pref: [q for q in ps if q.text.strip().startswith(pref)][0]
+    _runs(find("ПО ДОМАШНЕМУ"), ["ПО ", "ДОМАШНЕМУ ЗАДАНИЮ"])
+    _runs(find("ПРОЕКТИРОВАНИЕ"), [TEMA])
+    _runs(find("(GLS"), [KURS])
+    st = find("студент группы"); pod = st._element.getnext()
+    _runs(st, ["студент группы", " РЛ", "1-____", "\t", "     " + AVTORY[0] + "                  ", "", "", "", "",
+               "______________"])
+    st2 = copy.deepcopy(st._element); pod2 = copy.deepcopy(pod)
+    for t in st2.iter(qn("w:t")):
+        if AVTORY[0] in (t.text or ""):
+            t.text = t.text.replace(AVTORY[0], AVTORY[1])
+    pod.addnext(st2); st2.addnext(pod2)
+    _runs(find("ассистент"), ["преподаватель", " кафедры", " РЛ1", "\t", "     ", "____________",
+                               "\t      ", "______________"])
+    for t in list(d.element.body.iter(qn("w:t"))) + list(d.sections[0].first_page_footer._element.iter(qn("w:t"))):
+        if t.text and "2025" in t.text:
+            t.text = t.text.replace("2025", "2026")
+    for q in [q for q in d.paragraphs if q.text.strip() == "\\"]:
+        q._element.getparent().remove(q._element)
+
+
 def unwrap(ph):
     ph = list(ph); ph[0] = 0.0
     for i in range(1, len(ph)):
@@ -53,10 +92,11 @@ def build():
     t360 = float(np.interp(360.0, ph[34], tp))
     lmax = max(max(fz[f]["Poteri_krug_dB"]) for f in (32, 34, 36))
 
-    r = Rep()
+    r = Rep(TPL)
+    titul(r.d)
     st = r.d.styles["Normal"]; st.font.size = Pt(12); st.paragraph_format.line_spacing = 1.15
     sec = r.d.sections[0]; sec.top_margin = sec.bottom_margin = Cm(1.8)
-    sec.different_first_page_header_footer = False
+    r.d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
     def h(t):
         hd = r.h(t, newpage=False)
@@ -67,11 +107,6 @@ def build():
     def li(t):
         r.p("• " + t, indent=False)
 
-    # шапка
-    r.p("ФЕРРИТОВЫЙ ФАЗОВРАЩАТЕЛЬ ФАРАДЕЯ KA-ДИАПАЗОНА В ТРАКТЕ КРУГЛОГО ВОЛНОВОДА Ø6,5 С ИМПУЛЬСНЫМ УПРАВЛЕНИЕМ",
-        bold=True, center=True, size=13)
-    r.p("Краткий отчёт по моделированию в Ansys Maxwell и HFSS 2024 R2. 20.11.2026", center=True)
-    r.p("")
     r.p("Главное", bold=True, indent=False)
     for t in ("Импульс +10 В длительностью Tp после сброса −10 В × 8 мкс задаёт остаточную намагниченность феррита "
               "M от %s до %s кА/м, примерно %s кА/м на мкс." % (ru(ka(dv["m_calc"][0]), 0), ru(ka(dv["m_calc"][-1]), 0),

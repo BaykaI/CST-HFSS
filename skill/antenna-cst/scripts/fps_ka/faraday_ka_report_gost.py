@@ -24,8 +24,18 @@ ru = lambda x, nd=1: ("%.*f" % (nd, 0.0 if abs(x) < 0.5 * 10 ** -nd else x)).rep
 
 
 class Rep:
-    def __init__(self):
-        self.d = Document()
+    def __init__(self, tpl=None):
+        self.d = Document(tpl) if tpl else Document()
+        from docx.enum.style import WD_STYLE_TYPE
+        for lvl in (1, 2):                                 # в бланках кафедры стилей заголовков может не быть
+            nm = "Heading %d" % lvl
+            if nm not in [s.name for s in self.d.styles]:
+                hs = self.d.styles.add_style(nm, WD_STYLE_TYPE.PARAGRAPH)
+                hs.base_style = self.d.styles["Normal"]
+                ppr = hs.element.get_or_add_pPr()
+                ol = OxmlElement("w:outlineLvl"); ol.set(qn("w:val"), str(lvl - 1)); ppr.append(ol)
+                hs.font.name = "Times New Roman"
+                rpr = hs.element.get_or_add_rPr(); rpr.get_or_add_rFonts()
         sec = self.d.sections[0]
         sec.page_height, sec.page_width = Mm(297), Mm(210)
         sec.left_margin, sec.right_margin, sec.top_margin, sec.bottom_margin = Mm(30), Mm(15), Mm(20), Mm(20)
@@ -47,6 +57,8 @@ class Rep:
     def _page_numbers(self):
         sec = self.d.sections[0]
         sec.different_first_page_header_footer = True      # титульный лист без номера (ГОСТ 7.32)
+        if "PAGE" in sec.footer._element.xml:               # в шаблоне номер страницы уже есть
+            return
         p = sec.footer.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r = p.add_run()
