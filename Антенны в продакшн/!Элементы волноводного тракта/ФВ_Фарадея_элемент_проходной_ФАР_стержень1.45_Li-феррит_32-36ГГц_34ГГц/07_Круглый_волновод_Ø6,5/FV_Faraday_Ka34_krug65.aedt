@@ -419,6 +419,21 @@ $begin 'AnsoftProject'
 					TextProp('Owner', 'SRD', '', 'HFSS')
 				$end 'Properties'
 				CompExtID=6
+				$begin 'Parameters'
+					ButtonProp('CosimDefinition', 'D', '', 'Edit', 'Edit', 40501, ButtonPropClientData())
+					MenuProp('CoSimulator', 'D', '', 'DefaultNetlist', 0)
+				$end 'Parameters'
+				$begin 'CosimDefinitions'
+					$begin 'CosimDefinition'
+						CosimulatorType=4
+						CosimDefName='DefaultNetlist'
+						IsDefinition=true
+						Connect=true
+						Data()
+						GRef()
+					$end 'CosimDefinition'
+					DefaultCosim='DefaultNetlist'
+				$end 'CosimDefinitions'
 			$end 'FV_krug_flanec'
 		$end 'Compdefs'
 	$end 'Definitions'
@@ -456,15 +471,16 @@ $begin 'AnsoftProject'
 		UseAutoDCThickness=true
 		HaveZwaveSupport=true
 		$begin 'OutputVariable'
-			NextUniqueID=6
+			NextUniqueID=10
 			MoveBackwards=false
 			$begin 'OutputVariables'
 				TRR_re(ID=0, '0.5*(re(S(P2:1,P1:1))+re(S(P2:2,P1:2))+im(S(P2:1,P1:2))-im(S(P2:2,P1:1)))', 1, '', 2, '', 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
 				TRR_im(ID=1, '0.5*(im(S(P2:1,P1:1))+im(S(P2:2,P1:2))-re(S(P2:1,P1:2))+re(S(P2:2,P1:1)))', 1, '', 2, '', 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
 				Poteri_krug_dB(ID=2, '-10*log10(TRR_re^2+TRR_im^2)', 1, '', 2, '', 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-				KSVN_vhod(ID=3, '(1+mag(S(P1:1,P1:1)))/(1-mag(S(P1:1,P1:1)))', 1, '', 2, '', 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-				dphi(ID=4, 'atan2(TRR_im*pwl(ds_ref_re,Freq)-TRR_re*pwl(ds_ref_im,Freq), TRR_re*pwl(ds_ref_re,Freq)+TRR_im*pwl(ds_ref_im,Freq))', 1, 'deg', 1, 'deg', 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-				Nabeg_fazy_grad(ID=5, 'if(dphi<-0.001, dphi+2*pi, dphi)*180/pi', 1, '', 2, '', 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+				KSVN_vhod(ID=6, '(1+mag(S(P1:1,P1:1)))/(1-mag(S(P1:1,P1:1)))', 1, '', 2, '', 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+				KSVN_krug(ID=7, '(1+sqrt(0.5*((re(S(P1:1,P1:1))+im(S(P1:1,P1:2)))^2+(im(S(P1:1,P1:1))-re(S(P1:1,P1:2)))^2+(re(S(P1:2,P1:1))+im(S(P1:2,P1:2)))^2+(im(S(P1:2,P1:1))-re(S(P1:2,P1:2)))^2)))/(1-sqrt(0.5*((re(S(P1:1,P1:1))+im(S(P1:1,P1:2)))^2+(im(S(P1:1,P1:1))-re(S(P1:1,P1:2)))^2+(re(S(P1:2,P1:1))+im(S(P1:2,P1:2)))^2+(im(S(P1:2,P1:1))-re(S(P1:2,P1:2)))^2)))', 1, '', 2, '', 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+				dphi(ID=8, 'atan2(TRR_im*pwl(ds_ref_re,Freq)-TRR_re*pwl(ds_ref_im,Freq), TRR_re*pwl(ds_ref_re,Freq)+TRR_im*pwl(ds_ref_im,Freq))', 1, 'deg', 1, 'deg', 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+				Nabeg_fazy_grad(ID=9, 'if(dphi<-0.001, dphi+2*pi, dphi)*180/pi', 1, '', 2, '', 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
 			$end 'OutputVariables'
 		$end 'OutputVariable'
 		$begin 'CableSetup'
@@ -574,7 +590,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"vacuum"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -645,7 +661,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"ptfe21"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -716,7 +732,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"tmm44"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -787,7 +803,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"ro615"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -858,7 +874,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"ceramic15"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -929,7 +945,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"ceramic15"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -999,7 +1015,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"buf15"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -1069,7 +1085,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"LiFerritePS"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -1139,7 +1155,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"buf15"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -1209,7 +1225,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"ceramic15"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -1279,7 +1295,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"ceramic15"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -1350,7 +1366,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"ro615"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -1421,7 +1437,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"tmm44"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -1492,7 +1508,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"ptfe21"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -1563,7 +1579,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"vacuum"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -1634,7 +1650,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"aluminum"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=false
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -1902,7 +1918,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"aluminum"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=false
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -2170,7 +2186,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"aluminum"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=false
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -4907,7 +4923,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"aluminum"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=false
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -6837,7 +6853,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"copper"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=false
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -63142,7 +63158,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"vacuum"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -63304,7 +63320,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"vacuum"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -63466,7 +63482,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='"copper"'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=false
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -63818,7 +63834,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -63889,7 +63905,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -63960,7 +63976,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64031,7 +64047,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64102,7 +64118,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64173,7 +64189,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64244,7 +64260,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64315,7 +64331,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64386,7 +64402,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64457,7 +64473,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64528,7 +64544,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64599,7 +64615,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64670,7 +64686,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64740,7 +64756,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64811,7 +64827,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64882,7 +64898,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -64953,7 +64969,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65024,7 +65040,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65095,7 +65111,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65166,7 +65182,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65237,7 +65253,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65308,7 +65324,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65379,7 +65395,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65450,7 +65466,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65521,7 +65537,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65591,7 +65607,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65661,7 +65677,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65731,7 +65747,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -65801,7 +65817,7 @@ $begin 'AnsoftProject'
 								UDMId=-1
 								GroupId=-1
 								MaterialValue='""'
-								SurfaceMaterialValue='"Steel-oxidised-surface"'
+								SurfaceMaterialValue='""'
 								SolveInside=true
 								ShellElement=false
 								ShellElementThickness='0mm'
@@ -66831,26 +66847,28 @@ $begin 'AnsoftProject'
 							UseIntLine=true
 							$begin 'IntLine'
 								$begin 'GeometryPosition'
-									IsAttachedToEntity=false
-									EntityID=-1
+									IsAttachedToEntity=true
+									EntityID=8
 									FacetedBodyTriangleIndex=-1
 									TriangleVertexIndex=-1
-									PositionType='AbsolutePosition'
-									UParam=0
-									VParam=0
-									XPosition='-2.925mm'
+									hasXYZ=true
+									PositionType='OnFace'
+									UParam=0.944664031620553
+									VParam=0.5
+									XPosition='-2925mm'
 									YPosition='0mm'
 									ZPosition='0mm'
 								$end 'GeometryPosition'
 								$begin 'GeometryPosition'
-									IsAttachedToEntity=false
-									EntityID=-1
+									IsAttachedToEntity=true
+									EntityID=8
 									FacetedBodyTriangleIndex=-1
 									TriangleVertexIndex=-1
-									PositionType='AbsolutePosition'
-									UParam=0
-									VParam=0
-									XPosition='2.925mm'
+									hasXYZ=true
+									PositionType='OnFace'
+									UParam=0.0553359683794467
+									VParam=0.5
+									XPosition='2925mm'
 									YPosition='0mm'
 									ZPosition='0mm'
 								$end 'GeometryPosition'
@@ -66863,27 +66881,29 @@ $begin 'AnsoftProject'
 							UseIntLine=true
 							$begin 'IntLine'
 								$begin 'GeometryPosition'
-									IsAttachedToEntity=false
-									EntityID=-1
+									IsAttachedToEntity=true
+									EntityID=8
 									FacetedBodyTriangleIndex=-1
 									TriangleVertexIndex=-1
-									PositionType='AbsolutePosition'
-									UParam=0
-									VParam=0
+									hasXYZ=true
+									PositionType='OnFace'
+									UParam=0.5
+									VParam=0.0553359683794467
 									XPosition='0mm'
-									YPosition='-2.925mm'
+									YPosition='-2925mm'
 									ZPosition='0mm'
 								$end 'GeometryPosition'
 								$begin 'GeometryPosition'
-									IsAttachedToEntity=false
-									EntityID=-1
+									IsAttachedToEntity=true
+									EntityID=8
 									FacetedBodyTriangleIndex=-1
 									TriangleVertexIndex=-1
-									PositionType='AbsolutePosition'
-									UParam=0
-									VParam=0
+									hasXYZ=true
+									PositionType='OnFace'
+									UParam=0.5
+									VParam=0.944664031620553
 									XPosition='0mm'
-									YPosition='2.925mm'
+									YPosition='2925mm'
 									ZPosition='0mm'
 								$end 'GeometryPosition'
 							$end 'IntLine'
@@ -66913,28 +66933,30 @@ $begin 'AnsoftProject'
 							UseIntLine=true
 							$begin 'IntLine'
 								$begin 'GeometryPosition'
-									IsAttachedToEntity=false
-									EntityID=-1
+									IsAttachedToEntity=true
+									EntityID=230
 									FacetedBodyTriangleIndex=-1
 									TriangleVertexIndex=-1
-									PositionType='AbsolutePosition'
-									UParam=0
-									VParam=0
-									XPosition='-2.925mm'
+									hasXYZ=true
+									PositionType='OnFace'
+									UParam=0.0553359683794467
+									VParam=0.5
+									XPosition='-2925mm'
 									YPosition='0mm'
-									ZPosition='52.294mm'
+									ZPosition='52294mm'
 								$end 'GeometryPosition'
 								$begin 'GeometryPosition'
-									IsAttachedToEntity=false
-									EntityID=-1
+									IsAttachedToEntity=true
+									EntityID=230
 									FacetedBodyTriangleIndex=-1
 									TriangleVertexIndex=-1
-									PositionType='AbsolutePosition'
-									UParam=0
-									VParam=0
-									XPosition='2.925mm'
+									hasXYZ=true
+									PositionType='OnFace'
+									UParam=0.944664031620553
+									VParam=0.5
+									XPosition='2925mm'
 									YPosition='0mm'
-									ZPosition='52.294mm'
+									ZPosition='52294mm'
 								$end 'GeometryPosition'
 							$end 'IntLine'
 							AlignmentGroup=1
@@ -66945,28 +66967,30 @@ $begin 'AnsoftProject'
 							UseIntLine=true
 							$begin 'IntLine'
 								$begin 'GeometryPosition'
-									IsAttachedToEntity=false
-									EntityID=-1
+									IsAttachedToEntity=true
+									EntityID=230
 									FacetedBodyTriangleIndex=-1
 									TriangleVertexIndex=-1
-									PositionType='AbsolutePosition'
-									UParam=0
-									VParam=0
+									hasXYZ=true
+									PositionType='OnFace'
+									UParam=0.5
+									VParam=0.0553359683794467
 									XPosition='0mm'
-									YPosition='-2.925mm'
-									ZPosition='52.294mm'
+									YPosition='-2925mm'
+									ZPosition='52294mm'
 								$end 'GeometryPosition'
 								$begin 'GeometryPosition'
-									IsAttachedToEntity=false
-									EntityID=-1
+									IsAttachedToEntity=true
+									EntityID=230
 									FacetedBodyTriangleIndex=-1
 									TriangleVertexIndex=-1
-									PositionType='AbsolutePosition'
-									UParam=0
-									VParam=0
+									hasXYZ=true
+									PositionType='OnFace'
+									UParam=0.5
+									VParam=0.944664031620553
 									XPosition='0mm'
-									YPosition='2.925mm'
-									ZPosition='52.294mm'
+									YPosition='2925mm'
+									ZPosition='52294mm'
 								$end 'GeometryPosition'
 							$end 'IntLine'
 							AlignmentGroup=1
@@ -67231,7 +67255,7 @@ $begin 'AnsoftProject'
 					FirstCellPosX='0mm'
 					FirstCellPosY='0mm'
 					FirstCellPosZ='0mm'
-					Behavior='UseSlaveSettings'
+					Behavior='UseScanAngle'
 					ScanAnglePhi='45deg'
 					ScanAngleTheta='45deg'
 					UDirnPhaseShift='0deg'
@@ -67354,11 +67378,6 @@ $begin 'AnsoftProject'
 					ID=139
 					Name='LastAdaptive'
 					$begin 'SimDataExtractor'
-						SimValue('S(P2:1,P1:1)', 2, 90, false, SimValueID=147, 0, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-						SimValue('S(P2:2,P1:2)', 2, 90, false, SimValueID=148, 0, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-						SimValue('S(P2:1,P1:2)', 2, 90, false, SimValueID=149, 0, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-						SimValue('S(P2:2,P1:1)', 2, 90, false, SimValueID=150, 0, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-						SimValue('S(P1:1,P1:1)', 2, 90, false, SimValueID=151, 0, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
 						$begin 'Sweeps'
 							$begin 'Sweep'
 								Variable='Freq'
@@ -67414,11 +67433,14 @@ $begin 'AnsoftProject'
 					ID=145
 					Name='Sweep'
 					$begin 'SimDataExtractor'
-						SimValue('S(P2:1,P1:1)', 2, 90, false, SimValueID=268, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-						SimValue('S(P2:2,P1:2)', 2, 90, false, SimValueID=269, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-						SimValue('S(P2:1,P1:2)', 2, 90, false, SimValueID=270, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-						SimValue('S(P2:2,P1:1)', 2, 90, false, SimValueID=271, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
-						SimValue('S(P1:1,P1:1)', 2, 90, false, SimValueID=272, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+						SimValue('S(P2:1,P1:1)', 2, 90, false, SimValueID=340, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+						SimValue('S(P2:2,P1:2)', 2, 90, false, SimValueID=341, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+						SimValue('S(P2:1,P1:2)', 2, 90, false, SimValueID=342, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+						SimValue('S(P2:2,P1:1)', 2, 90, false, SimValueID=343, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+						SimValue('S(P1:1,P1:1)', 2, 90, false, SimValueID=344, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+						SimValue('S(P1:1,P1:2)', 2, 90, false, SimValueID=345, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+						SimValue('S(P1:2,P1:1)', 2, 90, false, SimValueID=346, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+						SimValue('S(P1:2,P1:2)', 2, 90, false, SimValueID=347, 3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
 						$begin 'Sweeps'
 							$begin 'Sweep'
 								Variable='Freq'
@@ -67480,7 +67502,7 @@ $begin 'AnsoftProject'
 					Soln(N='LastAdaptive', V=143)
 					Soln(N='Sweep', V=0)
 				$end 'Setup'
-				IQM=136
+				IQM=0
 			$end 'Version ID Map'
 			$begin 'ID Map'
 				$begin 'Setup'
@@ -67508,7 +67530,6 @@ $begin 'AnsoftProject'
 	$end 'HFSSModel'
 	$begin 'DataInstances'
 		DesignEditor='TopLevel'
-		Refdes('0', 'U1')
 		Refdes('1', 'U2')
 		$begin 'CompInstances'
 			$begin 'Compinst'
@@ -67519,6 +67540,10 @@ $begin 'AnsoftProject'
 				$begin 'Properties'
 					TextProp('ID', 'SRID', '', '1')
 				$end 'Properties'
+				$begin 'Parameters'
+					MenuProp('CoSimulator', 'OHD', '', 'DefaultNetlist', 0)
+					ButtonProp('CosimDefinition', 'OHD', '', 'Edit', 'Edit', 40501, ButtonPropClientData())
+				$end 'Parameters'
 			$end 'Compinst'
 		$end 'CompInstances'
 		$begin 'Instance'
@@ -67530,7 +67555,7 @@ $begin 'AnsoftProject'
 					$begin 'ReportManager'
 						$begin 'Reports'
 							$begin '1_Povorot_polyarizacii_S21_ot_Tp_34GHz'
-								ReportID=2
+								ReportID=15
 								ReportName='1_Povorot_polyarizacii_S21_ot_Tp_34GHz'
 								$begin 'TraceDef'
 									TraceDefinitionType='TraceDefinition'
@@ -67544,8 +67569,8 @@ $begin 'AnsoftProject'
 											$end 'REPORT_TYPE_SIM_VALUE_CONTEXT'
 										$end 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
 									$end 'DesignSolnDefn'
-									ID=0
-									VersionID=2
+									ID=13
+									VersionID=22
 									Name='mag(S(P2:1,P1:1))'
 									TieNameToExpr=true
 									$begin 'Components'
@@ -67615,8 +67640,8 @@ $begin 'AnsoftProject'
 											$end 'REPORT_TYPE_SIM_VALUE_CONTEXT'
 										$end 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
 									$end 'DesignSolnDefn'
-									ID=1
-									VersionID=3
+									ID=14
+									VersionID=23
 									Name='mag(S(P2:2,P1:1))'
 									TieNameToExpr=true
 									$begin 'Components'
@@ -67676,7 +67701,7 @@ $begin 'AnsoftProject'
 								$end 'TraceDef'
 							$end '1_Povorot_polyarizacii_S21_ot_Tp_34GHz'
 							$begin '2_Nabeg_fazy_krugovoi_volny_ot_Tp'
-								ReportID=4
+								ReportID=17
 								ReportName='2_Nabeg_fazy_krugovoi_volny_ot_Tp'
 								$begin 'TraceDef'
 									TraceDefinitionType='TraceDefinition'
@@ -67690,8 +67715,8 @@ $begin 'AnsoftProject'
 											$end 'REPORT_TYPE_SIM_VALUE_CONTEXT'
 										$end 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
 									$end 'DesignSolnDefn'
-									ID=3
-									VersionID=5
+									ID=16
+									VersionID=25
 									Name='Nabeg_fazy_grad'
 									TieNameToExpr=true
 									$begin 'Components'
@@ -67751,7 +67776,7 @@ $begin 'AnsoftProject'
 								$end 'TraceDef'
 							$end '2_Nabeg_fazy_krugovoi_volny_ot_Tp'
 							$begin '3_Nabeg_fazy_seichas_tablica'
-								ReportID=6
+								ReportID=19
 								ReportName='3_Nabeg_fazy_seichas_tablica'
 								$begin 'TraceDef'
 									TraceDefinitionType='TraceDefinition'
@@ -67765,8 +67790,8 @@ $begin 'AnsoftProject'
 											$end 'REPORT_TYPE_SIM_VALUE_CONTEXT'
 										$end 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
 									$end 'DesignSolnDefn'
-									ID=5
-									VersionID=7
+									ID=18
+									VersionID=27
 									Name='Nabeg_fazy_grad'
 									TieNameToExpr=true
 									$begin 'Components'
@@ -67826,7 +67851,7 @@ $begin 'AnsoftProject'
 								$end 'TraceDef'
 							$end '3_Nabeg_fazy_seichas_tablica'
 							$begin '4_S21_seichas_tablica'
-								ReportID=10
+								ReportID=23
 								ReportName='4_S21_seichas_tablica'
 								$begin 'TraceDef'
 									TraceDefinitionType='TraceDefinition'
@@ -67840,8 +67865,8 @@ $begin 'AnsoftProject'
 											$end 'REPORT_TYPE_SIM_VALUE_CONTEXT'
 										$end 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
 									$end 'DesignSolnDefn'
-									ID=7
-									VersionID=11
+									ID=20
+									VersionID=31
 									Name='mag(S(P2:1,P1:1))'
 									TieNameToExpr=true
 									$begin 'Components'
@@ -67911,8 +67936,8 @@ $begin 'AnsoftProject'
 											$end 'REPORT_TYPE_SIM_VALUE_CONTEXT'
 										$end 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
 									$end 'DesignSolnDefn'
-									ID=8
-									VersionID=12
+									ID=21
+									VersionID=32
 									Name='mag(S(P2:2,P1:1))'
 									TieNameToExpr=true
 									$begin 'Components'
@@ -67982,8 +68007,8 @@ $begin 'AnsoftProject'
 											$end 'REPORT_TYPE_SIM_VALUE_CONTEXT'
 										$end 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
 									$end 'DesignSolnDefn'
-									ID=9
-									VersionID=13
+									ID=22
+									VersionID=33
 									Name='Poteri_krug_dB'
 									TieNameToExpr=true
 									$begin 'Components'
@@ -68042,9 +68067,9 @@ $begin 'AnsoftProject'
 									DesignInstanceID=3
 								$end 'TraceDef'
 							$end '4_S21_seichas_tablica'
-							$begin '5_KSVN_flanca'
-								ReportID=12
-								ReportName='5_KSVN_flanca'
+							$begin '5_KSVN_flanca_seichas'
+								ReportID=26
+								ReportName='5_KSVN_flanca_seichas'
 								$begin 'TraceDef'
 									TraceDefinitionType='TraceDefinition'
 									$begin 'DesignSolnDefn'
@@ -68057,8 +68082,76 @@ $begin 'AnsoftProject'
 											$end 'REPORT_TYPE_SIM_VALUE_CONTEXT'
 										$end 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
 									$end 'DesignSolnDefn'
-									ID=11
-									VersionID=15
+									ID=24
+									VersionID=36
+									Name='KSVN_krug'
+									TieNameToExpr=true
+									$begin 'Components'
+										$begin 'TraceComponentDefinition'
+											Expr='Freq'
+										$end 'TraceComponentDefinition'
+										$begin 'TraceComponentDefinition'
+											Expr='KSVN_krug'
+										$end 'TraceComponentDefinition'
+									$end 'Components'
+									$begin 'ExtendedTraceInfo'
+										NumPoints=0
+										TraceType=0
+										Offset=0
+										XLabel=''
+										SamplingPeriod='0'
+										SamplingPeriodOffset='0'
+										AutoDelay=true
+										DelayValue='0ps'
+										AutoCompCrossAmplitude=true
+										CrossingAmplitude='0mV'
+										YAxis=1
+										AutoCompEyeMeasurementPoint=true
+										EyeMeasurementPoint='0ps'
+										EyePamLow()
+										EyePamVRef()
+										EyePamHigh()
+										EyePamNames()
+										EyePamStrictVRef=false
+									$end 'ExtendedTraceInfo'
+									$begin 'TraceFamiliesDisplayDefinition'
+										DisplayFamiliesType='DisplayAll'
+									$end 'TraceFamiliesDisplayDefinition'
+									$begin 'PointsetDefinition'
+										$begin 'SubsweepDefParamsContainer'
+											$begin '0'
+												SubsweepType='Regular'
+												SubsweepChoiceType='All'
+												SweepVariableName='Freq'
+												AllowSelecteValues=true
+												SweepHasConsistentValues=true
+											$end '0'
+											$begin '1'
+												SubsweepType='Regular'
+												SubsweepChoiceType='Nominal'
+												SweepVariableName='$Tp'
+												AllowSelecteValues=true
+												SweepHasConsistentValues=true
+											$end '1'
+										$end 'SubsweepDefParamsContainer'
+										FamilyBlock()
+									$end 'PointsetDefinition'
+									DesignInstanceID=3
+								$end 'TraceDef'
+								$begin 'TraceDef'
+									TraceDefinitionType='TraceDefinition'
+									$begin 'DesignSolnDefn'
+										$begin 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
+											DesignID=2
+											SolutionID=145
+											$begin 'REPORT_TYPE_SIM_VALUE_CONTEXT'
+												ReportType=0
+												SimValueContext(3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+											$end 'REPORT_TYPE_SIM_VALUE_CONTEXT'
+										$end 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
+									$end 'DesignSolnDefn'
+									ID=25
+									VersionID=37
 									Name='KSVN_vhod'
 									TieNameToExpr=true
 									$begin 'Components'
@@ -68113,42 +68206,117 @@ $begin 'AnsoftProject'
 									$end 'PointsetDefinition'
 									DesignInstanceID=3
 								$end 'TraceDef'
-							$end '5_KSVN_flanca'
+							$end '5_KSVN_flanca_seichas'
+							$begin '6_KSVN_krugovoi_volny_ot_Tp'
+								ReportID=28
+								ReportName='6_KSVN_krugovoi_volny_ot_Tp'
+								$begin 'TraceDef'
+									TraceDefinitionType='TraceDefinition'
+									$begin 'DesignSolnDefn'
+										$begin 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
+											DesignID=2
+											SolutionID=145
+											$begin 'REPORT_TYPE_SIM_VALUE_CONTEXT'
+												ReportType=0
+												SimValueContext(3, 0, 2, 0, false, false, -1, 1, 0, 1, 1, '', 0, 0)
+											$end 'REPORT_TYPE_SIM_VALUE_CONTEXT'
+										$end 'DESIGN_SOLUTION_SIM_VALUE_CONTEXT'
+									$end 'DesignSolnDefn'
+									ID=27
+									VersionID=39
+									Name='KSVN_krug'
+									TieNameToExpr=true
+									$begin 'Components'
+										$begin 'TraceComponentDefinition'
+											Expr='$Tp'
+										$end 'TraceComponentDefinition'
+										$begin 'TraceComponentDefinition'
+											Expr='KSVN_krug'
+										$end 'TraceComponentDefinition'
+									$end 'Components'
+									$begin 'ExtendedTraceInfo'
+										NumPoints=0
+										TraceType=0
+										Offset=0
+										XLabel=''
+										SamplingPeriod='0'
+										SamplingPeriodOffset='0'
+										AutoDelay=true
+										DelayValue='0ps'
+										AutoCompCrossAmplitude=true
+										CrossingAmplitude='0mV'
+										YAxis=1
+										AutoCompEyeMeasurementPoint=true
+										EyeMeasurementPoint='0ps'
+										EyePamLow()
+										EyePamVRef()
+										EyePamHigh()
+										EyePamNames()
+										EyePamStrictVRef=false
+									$end 'ExtendedTraceInfo'
+									$begin 'TraceFamiliesDisplayDefinition'
+										DisplayFamiliesType='DisplayAll'
+									$end 'TraceFamiliesDisplayDefinition'
+									$begin 'PointsetDefinition'
+										$begin 'SubsweepDefParamsContainer'
+											$begin '0'
+												SubsweepType='Regular'
+												SubsweepChoiceType='All'
+												SweepVariableName='$Tp'
+												AllowSelecteValues=true
+												SweepHasConsistentValues=true
+											$end '0'
+											$begin '1'
+												SubsweepType='Regular'
+												SubsweepChoiceType='Selected'
+												SweepVariableName='Freq'
+												AllowSelecteValues=true
+												SweepHasConsistentValues=true
+												ColumnValues(32000000000, 34000000000, 36000000000)
+												ParameterType='DoubleParam'
+												Units='GHz'
+											$end '1'
+										$end 'SubsweepDefParamsContainer'
+										FamilyBlock()
+									$end 'PointsetDefinition'
+									DesignInstanceID=3
+								$end 'TraceDef'
+							$end '6_KSVN_krugovoi_volny_ot_Tp'
 						$end 'Reports'
-						NextUniqueID=13
+						NextUniqueID=29
 						MoveBackwards=false
 						$begin 'NextVersID'
-							NextUniqueID=16
+							NextUniqueID=40
 							MoveBackwards=false
 						$end 'NextVersID'
 					$end 'ReportManager'
 					$begin 'Reports'
 						$begin '1_Povorot_polyarizacii_S21_ot_Tp_34GHz'
-							ReportID=2
+							ReportID=15
 							$begin 'Report2D'
 								name='1_Povorot_polyarizacii_S21_ot_Tp_34GHz'
-								ReportID=2
+								ReportID=15
 								ReportType=0
 								DisplayType=1
 								Title=''
 								Domain=''
 								$begin 'Migration'
-									MigVersion(0, 0, 'mig(0.0)')
+									MigVersion(1, 0, '2021R1 mig(1.0)')
 								$end 'Migration'
 								$begin 'Graph2DsV2'
 									$begin 'Graph2D'
-										TraceDefID=0
+										TraceDefID=13
 										Type='Continuous'
 										Axis='Y1'
 									$end 'Graph2D'
 									$begin 'Graph2D'
-										TraceDefID=1
+										TraceDefID=14
 										Type='Continuous'
 										Axis='Y1'
 									$end 'Graph2D'
 								$end 'Graph2DsV2'
 								$begin 'PlotDisplayDataManager'
-									NextUniqueID=41
+									NextUniqueID=47
 									MoveBackwards=false
 									$begin 'PlotHeaderDataSource'
 										CompanyName=''
@@ -69526,17 +69694,17 @@ $begin 'AnsoftProject'
 									$end 'DocDefaultAttributes'
 									$begin 'PerViewPlotAttributeStoreMap'
 										$begin 'MapItem'
-											ItemID=36
+											ItemID=46
 											$begin 'PlotAttributeStoreMap'
 												$begin 'MainMapItem'
 													$begin 'SubMapItem'
 														DataSourceID=4
 														$begin 'BasicLayoutAttribute'
 															$begin 'LayoutRect'
-																Top=936
-																Left=1099
-																Bottom=9875
-																Right=8948
+																Top=1455
+																Left=1000
+																Bottom=9845
+																Right=9045
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -69544,10 +69712,10 @@ $begin 'AnsoftProject'
 														DataSourceID=28
 														$begin 'BasicLayoutAttribute'
 															$begin 'LayoutRect'
-																Top=936
-																Left=1099
-																Bottom=9875
-																Right=8948
+																Top=1455
+																Left=1000
+																Bottom=9845
+																Right=9045
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -69558,7 +69726,7 @@ $begin 'AnsoftProject'
 																Top=75
 																Left=75
 																Bottom=9925
-																Right=852
+																Right=775
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -69569,15 +69737,15 @@ $begin 'AnsoftProject'
 														$begin 'CartesianAxisLayoutAttribute'
 															$begin 'AxisRect'
 																Top=75
-																Left=8948
+																Left=9045
 																Bottom=9925
 																Right=9925
 															$end 'AxisRect'
 															$begin 'GridRect'
-																Top=936
-																Left=1099
-																Bottom=9875
-																Right=8948
+																Top=1455
+																Left=1000
+																Bottom=9845
+																Right=9045
 															$end 'GridRect'
 															AxisCollapsed=false
 															AxisExpandCollapseByUser=false
@@ -69588,15 +69756,15 @@ $begin 'AnsoftProject'
 														$begin 'CartesianAxisLayoutAttribute'
 															$begin 'AxisRect'
 																Top=75
-																Left=1099
-																Bottom=936
-																Right=8948
+																Left=1000
+																Bottom=1455
+																Right=9045
 															$end 'AxisRect'
 															$begin 'GridRect'
-																Top=936
-																Left=1099
-																Bottom=9875
-																Right=8948
+																Top=1455
+																Left=1000
+																Bottom=9845
+																Right=9045
 															$end 'GridRect'
 															AxisCollapsed=false
 															AxisExpandCollapseByUser=false
@@ -69613,14 +69781,38 @@ $begin 'AnsoftProject'
 																$begin 'OverlayLayoutAttribute'
 																	$begin 'BoundingRect'
 																		Top=4850
-																		Left=952
+																		Left=875
 																		Bottom=9850
-																		Right=8452
+																		Right=8375
 																	$end 'BoundingRect'
 																	ModifySize=false
 																	ModifyPosition=false
 																$end 'OverlayLayoutAttribute'
 															$end 'Dock_0'
+															$begin 'Dock_1'
+																$begin 'OverlayLayoutAttribute'
+																	$begin 'BoundingRect'
+																		Top=5000
+																		Left=0
+																		Bottom=10000
+																		Right=10000
+																	$end 'BoundingRect'
+																	ModifySize=false
+																	ModifyPosition=false
+																$end 'OverlayLayoutAttribute'
+															$end 'Dock_1'
+															$begin 'Dock_2'
+																$begin 'OverlayLayoutAttribute'
+																	$begin 'BoundingRect'
+																		Top=0
+																		Left=0
+																		Bottom=5000
+																		Right=10000
+																	$end 'BoundingRect'
+																	ModifySize=false
+																	ModifyPosition=false
+																$end 'OverlayLayoutAttribute'
+															$end 'Dock_2'
 														$end 'DockableOverlayLayoutAttribute'
 													$end 'SubMapItem'
 												$end 'MainMapItem'
@@ -69631,8 +69823,8 @@ $begin 'AnsoftProject'
 									IsViewAttribServer=false
 									ViewID=-1
 									$begin 'SourceIDMap'
-										IDMapItem(0, 0, -1, 37)
-										IDMapItem(1, 0, -1, 39)
+										IDMapItem(13, 0, -1, 37)
+										IDMapItem(14, 0, -1, 39)
 									$end 'SourceIDMap'
 									$begin 'TraceCharacteristicsMgr'
 									$end 'TraceCharacteristicsMgr'
@@ -69658,26 +69850,26 @@ $begin 'AnsoftProject'
 							$end 'Report2D'
 						$end '1_Povorot_polyarizacii_S21_ot_Tp_34GHz'
 						$begin '2_Nabeg_fazy_krugovoi_volny_ot_Tp'
-							ReportID=4
+							ReportID=17
 							$begin 'Report2D'
 								name='2_Nabeg_fazy_krugovoi_volny_ot_Tp'
-								ReportID=4
+								ReportID=17
 								ReportType=0
 								DisplayType=1
 								Title=''
 								Domain=''
 								$begin 'Migration'
-									MigVersion(0, 0, 'mig(0.0)')
+									MigVersion(1, 0, '2021R1 mig(1.0)')
 								$end 'Migration'
 								$begin 'Graph2DsV2'
 									$begin 'Graph2D'
-										TraceDefID=3
+										TraceDefID=16
 										Type='Continuous'
 										Axis='Y1'
 									$end 'Graph2D'
 								$end 'Graph2DsV2'
 								$begin 'PlotDisplayDataManager'
-									NextUniqueID=43
+									NextUniqueID=49
 									MoveBackwards=false
 									$begin 'PlotHeaderDataSource'
 										CompanyName=''
@@ -71078,17 +71270,17 @@ $begin 'AnsoftProject'
 									$end 'DocDefaultAttributes'
 									$begin 'PerViewPlotAttributeStoreMap'
 										$begin 'MapItem'
-											ItemID=36
+											ItemID=48
 											$begin 'PlotAttributeStoreMap'
 												$begin 'MainMapItem'
 													$begin 'SubMapItem'
 														DataSourceID=4
 														$begin 'BasicLayoutAttribute'
 															$begin 'LayoutRect'
-																Top=798
-																Left=1099
-																Bottom=9875
-																Right=8948
+																Top=1235
+																Left=1000
+																Bottom=9845
+																Right=9045
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -71096,10 +71288,10 @@ $begin 'AnsoftProject'
 														DataSourceID=28
 														$begin 'BasicLayoutAttribute'
 															$begin 'LayoutRect'
-																Top=798
-																Left=1099
-																Bottom=9875
-																Right=8948
+																Top=1235
+																Left=1000
+																Bottom=9845
+																Right=9045
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -71110,7 +71302,7 @@ $begin 'AnsoftProject'
 																Top=75
 																Left=75
 																Bottom=9925
-																Right=852
+																Right=775
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -71121,15 +71313,15 @@ $begin 'AnsoftProject'
 														$begin 'CartesianAxisLayoutAttribute'
 															$begin 'AxisRect'
 																Top=75
-																Left=8948
+																Left=9045
 																Bottom=9925
 																Right=9925
 															$end 'AxisRect'
 															$begin 'GridRect'
-																Top=798
-																Left=1099
-																Bottom=9875
-																Right=8948
+																Top=1235
+																Left=1000
+																Bottom=9845
+																Right=9045
 															$end 'GridRect'
 															AxisCollapsed=false
 															AxisExpandCollapseByUser=false
@@ -71140,15 +71332,15 @@ $begin 'AnsoftProject'
 														$begin 'CartesianAxisLayoutAttribute'
 															$begin 'AxisRect'
 																Top=75
-																Left=1099
-																Bottom=798
-																Right=8948
+																Left=1000
+																Bottom=1235
+																Right=9045
 															$end 'AxisRect'
 															$begin 'GridRect'
-																Top=798
-																Left=1099
-																Bottom=9875
-																Right=8948
+																Top=1235
+																Left=1000
+																Bottom=9845
+																Right=9045
 															$end 'GridRect'
 															AxisCollapsed=false
 															AxisExpandCollapseByUser=false
@@ -71165,14 +71357,38 @@ $begin 'AnsoftProject'
 																$begin 'OverlayLayoutAttribute'
 																	$begin 'BoundingRect'
 																		Top=4850
-																		Left=952
+																		Left=875
 																		Bottom=9850
-																		Right=8452
+																		Right=8375
 																	$end 'BoundingRect'
 																	ModifySize=false
 																	ModifyPosition=false
 																$end 'OverlayLayoutAttribute'
 															$end 'Dock_0'
+															$begin 'Dock_1'
+																$begin 'OverlayLayoutAttribute'
+																	$begin 'BoundingRect'
+																		Top=5000
+																		Left=0
+																		Bottom=10000
+																		Right=10000
+																	$end 'BoundingRect'
+																	ModifySize=false
+																	ModifyPosition=false
+																$end 'OverlayLayoutAttribute'
+															$end 'Dock_1'
+															$begin 'Dock_2'
+																$begin 'OverlayLayoutAttribute'
+																	$begin 'BoundingRect'
+																		Top=0
+																		Left=0
+																		Bottom=5000
+																		Right=10000
+																	$end 'BoundingRect'
+																	ModifySize=false
+																	ModifyPosition=false
+																$end 'OverlayLayoutAttribute'
+															$end 'Dock_2'
 														$end 'DockableOverlayLayoutAttribute'
 													$end 'SubMapItem'
 												$end 'MainMapItem'
@@ -71183,9 +71399,9 @@ $begin 'AnsoftProject'
 									IsViewAttribServer=false
 									ViewID=-1
 									$begin 'SourceIDMap'
-										IDMapItem(3, 0, -1, 37)
-										IDMapItem(3, 1, -1, 39)
-										IDMapItem(3, 2, -1, 41)
+										IDMapItem(16, 0, -1, 37)
+										IDMapItem(16, 1, -1, 39)
+										IDMapItem(16, 2, -1, 41)
 									$end 'SourceIDMap'
 									$begin 'TraceCharacteristicsMgr'
 									$end 'TraceCharacteristicsMgr'
@@ -71211,26 +71427,26 @@ $begin 'AnsoftProject'
 							$end 'Report2D'
 						$end '2_Nabeg_fazy_krugovoi_volny_ot_Tp'
 						$begin '3_Nabeg_fazy_seichas_tablica'
-							ReportID=6
+							ReportID=19
 							$begin 'Report2D'
 								name='3_Nabeg_fazy_seichas_tablica'
-								ReportID=6
+								ReportID=19
 								ReportType=0
 								DisplayType=4
 								Title=''
 								Domain=''
 								$begin 'Migration'
-									MigVersion(0, 0, 'mig(0.0)')
+									MigVersion(1, 0, '2021R1 mig(1.0)')
 								$end 'Migration'
 								$begin 'Graph2DsV2'
 									$begin 'Graph2D'
-										TraceDefID=5
+										TraceDefID=18
 										Type='Continuous'
 										Axis='Y1'
 									$end 'Graph2D'
 								$end 'Graph2DsV2'
 								$begin 'PlotDisplayDataManager'
-									NextUniqueID=9
+									NextUniqueID=13
 									MoveBackwards=false
 									$begin 'PlotHeaderDataSource'
 										CompanyName=''
@@ -71371,7 +71587,7 @@ $begin 'AnsoftProject'
 									$end 'DocDefaultAttributes'
 									$begin 'PerViewPlotAttributeStoreMap'
 										$begin 'MapItem'
-											ItemID=6
+											ItemID=11
 											$begin 'PlotAttributeStoreMap'
 												$begin 'MainMapItem'
 													$begin 'SubMapItem'
@@ -71381,7 +71597,7 @@ $begin 'AnsoftProject'
 																Top=75
 																Left=75
 																Bottom=9925
-																Right=852
+																Right=775
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -71400,6 +71616,19 @@ $begin 'AnsoftProject'
 															ModifyPosition=false
 														$end 'OverlayLayoutAttribute'
 													$end 'SubMapItem'
+													$begin 'SubMapItem'
+														DataSourceID=10
+														$begin 'OverlayLayoutAttribute'
+															$begin 'BoundingRect'
+																Top=225
+																Left=950
+																Bottom=9775
+																Right=9775
+															$end 'BoundingRect'
+															ModifySize=false
+															ModifyPosition=false
+														$end 'OverlayLayoutAttribute'
+													$end 'SubMapItem'
 												$end 'MainMapItem'
 											$end 'PlotAttributeStoreMap'
 											PlotType=25
@@ -71408,7 +71637,7 @@ $begin 'AnsoftProject'
 									IsViewAttribServer=false
 									ViewID=-1
 									$begin 'SourceIDMap'
-										IDMapItem(5, 0, -1, 7)
+										IDMapItem(18, 0, -1, 7)
 									$end 'SourceIDMap'
 									$begin 'TraceCharacteristicsMgr'
 									$end 'TraceCharacteristicsMgr'
@@ -71433,36 +71662,36 @@ $begin 'AnsoftProject'
 							$end 'Report2D'
 						$end '3_Nabeg_fazy_seichas_tablica'
 						$begin '4_S21_seichas_tablica'
-							ReportID=10
+							ReportID=23
 							$begin 'Report2D'
 								name='4_S21_seichas_tablica'
-								ReportID=10
+								ReportID=23
 								ReportType=0
 								DisplayType=4
 								Title=''
 								Domain=''
 								$begin 'Migration'
-									MigVersion(0, 0, 'mig(0.0)')
+									MigVersion(1, 0, '2021R1 mig(1.0)')
 								$end 'Migration'
 								$begin 'Graph2DsV2'
 									$begin 'Graph2D'
-										TraceDefID=7
+										TraceDefID=20
 										Type='Continuous'
 										Axis='Y1'
 									$end 'Graph2D'
 									$begin 'Graph2D'
-										TraceDefID=8
+										TraceDefID=21
 										Type='Continuous'
 										Axis='Y1'
 									$end 'Graph2D'
 									$begin 'Graph2D'
-										TraceDefID=9
+										TraceDefID=22
 										Type='Continuous'
 										Axis='Y1'
 									$end 'Graph2D'
 								$end 'Graph2DsV2'
 								$begin 'PlotDisplayDataManager'
-									NextUniqueID=13
+									NextUniqueID=19
 									MoveBackwards=false
 									$begin 'PlotHeaderDataSource'
 										CompanyName=''
@@ -71687,7 +71916,7 @@ $begin 'AnsoftProject'
 									$end 'DocDefaultAttributes'
 									$begin 'PerViewPlotAttributeStoreMap'
 										$begin 'MapItem'
-											ItemID=6
+											ItemID=15
 											$begin 'PlotAttributeStoreMap'
 												$begin 'MainMapItem'
 													$begin 'SubMapItem'
@@ -71697,7 +71926,7 @@ $begin 'AnsoftProject'
 																Top=75
 																Left=75
 																Bottom=9925
-																Right=852
+																Right=775
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -71716,6 +71945,19 @@ $begin 'AnsoftProject'
 															ModifyPosition=false
 														$end 'OverlayLayoutAttribute'
 													$end 'SubMapItem'
+													$begin 'SubMapItem'
+														DataSourceID=14
+														$begin 'OverlayLayoutAttribute'
+															$begin 'BoundingRect'
+																Top=225
+																Left=950
+																Bottom=9775
+																Right=9775
+															$end 'BoundingRect'
+															ModifySize=false
+															ModifyPosition=false
+														$end 'OverlayLayoutAttribute'
+													$end 'SubMapItem'
 												$end 'MainMapItem'
 											$end 'PlotAttributeStoreMap'
 											PlotType=25
@@ -71724,9 +71966,9 @@ $begin 'AnsoftProject'
 									IsViewAttribServer=false
 									ViewID=-1
 									$begin 'SourceIDMap'
-										IDMapItem(7, 0, -1, 7)
-										IDMapItem(8, 0, -1, 9)
-										IDMapItem(9, 0, -1, 11)
+										IDMapItem(20, 0, -1, 7)
+										IDMapItem(21, 0, -1, 9)
+										IDMapItem(22, 0, -1, 11)
 									$end 'SourceIDMap'
 									$begin 'TraceCharacteristicsMgr'
 									$end 'TraceCharacteristicsMgr'
@@ -71750,27 +71992,32 @@ $begin 'AnsoftProject'
 								$end 'PlotDisplayDataManager'
 							$end 'Report2D'
 						$end '4_S21_seichas_tablica'
-						$begin '5_KSVN_flanca'
-							ReportID=12
+						$begin '5_KSVN_flanca_seichas'
+							ReportID=26
 							$begin 'Report2D'
-								name='5_KSVN_flanca'
-								ReportID=12
+								name='5_KSVN_flanca_seichas'
+								ReportID=26
 								ReportType=0
 								DisplayType=1
 								Title=''
 								Domain=''
 								$begin 'Migration'
-									MigVersion(0, 0, 'mig(0.0)')
+									MigVersion(1, 0, '2021R1 mig(1.0)')
 								$end 'Migration'
 								$begin 'Graph2DsV2'
 									$begin 'Graph2D'
-										TraceDefID=11
+										TraceDefID=24
+										Type='Continuous'
+										Axis='Y1'
+									$end 'Graph2D'
+									$begin 'Graph2D'
+										TraceDefID=25
 										Type='Continuous'
 										Axis='Y1'
 									$end 'Graph2D'
 								$end 'Graph2DsV2'
 								$begin 'PlotDisplayDataManager'
-									NextUniqueID=39
+									NextUniqueID=47
 									MoveBackwards=false
 									$begin 'PlotHeaderDataSource'
 										CompanyName=''
@@ -71838,13 +72085,13 @@ $begin 'AnsoftProject'
 												$begin 'SubMapItem'
 													DataSourceID=2
 													$begin 'LineAxisRenderAttribute'
-														DecimalFieldWidth=4
-														DecimalFieldPrecision=3
+														DecimalFieldWidth=2
+														DecimalFieldPrecision=1
 														ManualTitle=''
 														ColorVersion=1
 														MinScale=1
-														MaxScale=1.75
-														TickSpacing=0.125
+														MaxScale=1.8
+														TickSpacing=0.1
 														ManualUnits=false
 														Units=''
 														AxisScale='Linear'
@@ -71871,7 +72118,7 @@ $begin 'AnsoftProject'
 															$end 'FontAttribute'
 														$end 'TextFont'
 														InfMapMode=false
-														InfMapValue=3.5
+														InfMapValue=3.6
 														AutoRangeMin=true
 														AutoRangeMax=true
 														AutoSpacing=true
@@ -71910,6 +72157,12 @@ $begin 'AnsoftProject'
 														YAxis='Y1'
 													$end 'CurveCartesianAttribute'
 												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=39
+													$begin 'CurveCartesianAttribute'
+														YAxis='Y1'
+													$end 'CurveCartesianAttribute'
+												$end 'SubMapItem'
 											$end 'MainMapItem'
 											$begin 'MainMapItem'
 												$begin 'SubMapItem'
@@ -71924,6 +72177,23 @@ $begin 'AnsoftProject'
 														TraceType='Continuous'
 														SymbolType='HollowHorizontalLeftTriangle'
 														SymbolColor(R=155, G=93, B=112)
+														ShowSymbols=false
+														SymbolFrequency=15
+														ShowArrows=false
+													$end 'CurveRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=39
+													$begin 'CurveRenderAttribute'
+														$begin 'LineRenderAttribute'
+															LineStyle='Solid'
+															LineWidth=3
+															ColorVersion=1
+															LineColor(R=0, G=255, B=0)
+														$end 'LineRenderAttribute'
+														TraceType='Continuous'
+														SymbolType='Circle'
+														SymbolColor(R=128, G=158, B=173)
 														ShowSymbols=false
 														SymbolFrequency=15
 														ShowArrows=false
@@ -73125,17 +73395,17 @@ $begin 'AnsoftProject'
 									$end 'DocDefaultAttributes'
 									$begin 'PerViewPlotAttributeStoreMap'
 										$begin 'MapItem'
-											ItemID=36
+											ItemID=46
 											$begin 'PlotAttributeStoreMap'
 												$begin 'MainMapItem'
 													$begin 'SubMapItem'
 														DataSourceID=4
 														$begin 'BasicLayoutAttribute'
 															$begin 'LayoutRect'
-																Top=936
-																Left=1099
-																Bottom=9763
-																Right=8948
+																Top=1175
+																Left=1000
+																Bottom=9665
+																Right=9045
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -73143,10 +73413,10 @@ $begin 'AnsoftProject'
 														DataSourceID=28
 														$begin 'BasicLayoutAttribute'
 															$begin 'LayoutRect'
-																Top=936
-																Left=1099
-																Bottom=9763
-																Right=8948
+																Top=1175
+																Left=1000
+																Bottom=9665
+																Right=9045
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -73157,7 +73427,7 @@ $begin 'AnsoftProject'
 																Top=75
 																Left=75
 																Bottom=9925
-																Right=852
+																Right=775
 															$end 'LayoutRect'
 														$end 'BasicLayoutAttribute'
 													$end 'SubMapItem'
@@ -73168,15 +73438,15 @@ $begin 'AnsoftProject'
 														$begin 'CartesianAxisLayoutAttribute'
 															$begin 'AxisRect'
 																Top=75
-																Left=8948
+																Left=9045
 																Bottom=9925
 																Right=9925
 															$end 'AxisRect'
 															$begin 'GridRect'
-																Top=936
-																Left=1099
-																Bottom=9763
-																Right=8948
+																Top=1175
+																Left=1000
+																Bottom=9665
+																Right=9045
 															$end 'GridRect'
 															AxisCollapsed=false
 															AxisExpandCollapseByUser=false
@@ -73187,15 +73457,15 @@ $begin 'AnsoftProject'
 														$begin 'CartesianAxisLayoutAttribute'
 															$begin 'AxisRect'
 																Top=75
-																Left=1099
-																Bottom=936
-																Right=8948
+																Left=1000
+																Bottom=1175
+																Right=9045
 															$end 'AxisRect'
 															$begin 'GridRect'
-																Top=936
-																Left=1099
-																Bottom=9763
-																Right=8948
+																Top=1175
+																Left=1000
+																Bottom=9665
+																Right=9045
 															$end 'GridRect'
 															AxisCollapsed=false
 															AxisExpandCollapseByUser=false
@@ -73212,14 +73482,38 @@ $begin 'AnsoftProject'
 																$begin 'OverlayLayoutAttribute'
 																	$begin 'BoundingRect'
 																		Top=4850
-																		Left=952
+																		Left=875
 																		Bottom=9850
-																		Right=8452
+																		Right=8375
 																	$end 'BoundingRect'
 																	ModifySize=false
 																	ModifyPosition=false
 																$end 'OverlayLayoutAttribute'
 															$end 'Dock_0'
+															$begin 'Dock_1'
+																$begin 'OverlayLayoutAttribute'
+																	$begin 'BoundingRect'
+																		Top=5000
+																		Left=0
+																		Bottom=10000
+																		Right=10000
+																	$end 'BoundingRect'
+																	ModifySize=false
+																	ModifyPosition=false
+																$end 'OverlayLayoutAttribute'
+															$end 'Dock_1'
+															$begin 'Dock_2'
+																$begin 'OverlayLayoutAttribute'
+																	$begin 'BoundingRect'
+																		Top=0
+																		Left=0
+																		Bottom=5000
+																		Right=10000
+																	$end 'BoundingRect'
+																	ModifySize=false
+																	ModifyPosition=false
+																$end 'OverlayLayoutAttribute'
+															$end 'Dock_2'
 														$end 'DockableOverlayLayoutAttribute'
 													$end 'SubMapItem'
 												$end 'MainMapItem'
@@ -73230,7 +73524,8 @@ $begin 'AnsoftProject'
 									IsViewAttribServer=false
 									ViewID=-1
 									$begin 'SourceIDMap'
-										IDMapItem(11, 0, -1, 37)
+										IDMapItem(24, 0, -1, 37)
+										IDMapItem(25, 0, -1, 39)
 									$end 'SourceIDMap'
 									$begin 'TraceCharacteristicsMgr'
 									$end 'TraceCharacteristicsMgr'
@@ -73246,7 +73541,7 @@ $begin 'AnsoftProject'
 									$begin 'AllTransSrcDwg'
 										$begin 'PT'
 											ID=1
-											TransSrcDwg(-1, 0, 35, 1, 31, 2, 32, 5, 6, 27, 28, 37, 38)
+											TransSrcDwg(-1, 0, 35, 1, 31, 2, 32, 5, 6, 27, 28, 37, 38, 39, 40)
 										$end 'PT'
 									$end 'AllTransSrcDwg'
 									$begin 'AllPtSVID'
@@ -73254,34 +73549,1616 @@ $begin 'AnsoftProject'
 									$end 'AllPtSVID'
 								$end 'PlotDisplayDataManager'
 							$end 'Report2D'
-						$end '5_KSVN_flanca'
+						$end '5_KSVN_flanca_seichas'
+						$begin '6_KSVN_krugovoi_volny_ot_Tp'
+							ReportID=28
+							$begin 'Report2D'
+								name='6_KSVN_krugovoi_volny_ot_Tp'
+								ReportID=28
+								ReportType=0
+								DisplayType=1
+								Title=''
+								Domain=''
+								$begin 'Migration'
+									MigVersion(1, 0, '2021R1 mig(1.0)')
+								$end 'Migration'
+								$begin 'Graph2DsV2'
+									$begin 'Graph2D'
+										TraceDefID=27
+										Type='Continuous'
+										Axis='Y1'
+									$end 'Graph2D'
+								$end 'Graph2DsV2'
+								$begin 'PlotDisplayDataManager'
+									NextUniqueID=49
+									MoveBackwards=false
+									$begin 'PlotHeaderDataSource'
+										CompanyName=''
+										ShowDesignName=true
+										ProjectFileName=''
+									$end 'PlotHeaderDataSource'
+									StockNameIDMap(AxisX=1, AxisY1=2, AxisY10=16, AxisY11=17, AxisY12=18, AxisY13=19, AxisY14=20, AxisY15=21, AxisY16=22, AxisY17=23, AxisY18=24, AxisY19=25, AxisY2=8, AxisY20=26, AxisY3=9, AxisY4=10, AxisY5=11, AxisY6=12, AxisY7=13, AxisY8=14, AxisY9=15, Grid=27, Header=0, Legend=5, XYHorizScroller=7)
+									$begin 'SourceList'
+									$end 'SourceList'
+									Version='17.0:20150830'
+									$begin 'DocAttributes'
+										$begin 'PlotAttributeStoreMap'
+											$begin 'MainMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=1
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=1
+														DecimalFieldPrecision=0
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=6
+														TickSpacing=1
+														ManualUnits=false
+														Units=''
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=12
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=2
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=4
+														DecimalFieldPrecision=3
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=1
+														MaxScale=2.125
+														TickSpacing=0.2
+														ManualUnits=false
+														Units=''
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=4.25
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+											$end 'MainMapItem'
+										$end 'PlotAttributeStoreMap'
+									$end 'DocAttributes'
+									$begin 'DisplayTypeAttributes'
+										$begin 'PlotAttributeStoreMap'
+											$begin 'MainMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=27
+													$begin 'CartesianGridDescAttribute'
+														ShowXMinor=true
+														ShowYMinor=true
+														ShowXMajor=true
+														ShowYMajor=true
+														ShowBorder=true
+													$end 'CartesianGridDescAttribute'
+												$end 'SubMapItem'
+											$end 'MainMapItem'
+											$begin 'MainMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=37
+													$begin 'CurveCartesianAttribute'
+														YAxis='Y1'
+													$end 'CurveCartesianAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=39
+													$begin 'CurveCartesianAttribute'
+														YAxis='Y1'
+													$end 'CurveCartesianAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=41
+													$begin 'CurveCartesianAttribute'
+														YAxis='Y1'
+													$end 'CurveCartesianAttribute'
+												$end 'SubMapItem'
+											$end 'MainMapItem'
+											$begin 'MainMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=37
+													$begin 'CurveRenderAttribute'
+														$begin 'LineRenderAttribute'
+															LineStyle='Solid'
+															LineWidth=3
+															ColorVersion=1
+															LineColor(R=237, G=28, B=36)
+														$end 'LineRenderAttribute'
+														TraceType='Continuous'
+														SymbolType='HollowHorizontalLeftTriangle'
+														SymbolColor(R=155, G=93, B=112)
+														ShowSymbols=false
+														SymbolFrequency=15
+														ShowArrows=false
+													$end 'CurveRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=39
+													$begin 'CurveRenderAttribute'
+														$begin 'LineRenderAttribute'
+															LineStyle='Solid'
+															LineWidth=3
+															ColorVersion=1
+															LineColor(R=0, G=255, B=0)
+														$end 'LineRenderAttribute'
+														TraceType='Continuous'
+														SymbolType='Circle'
+														SymbolColor(R=128, G=158, B=173)
+														ShowSymbols=false
+														SymbolFrequency=15
+														ShowArrows=false
+													$end 'CurveRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=41
+													$begin 'CurveRenderAttribute'
+														$begin 'LineRenderAttribute'
+															LineStyle='Solid'
+															LineWidth=3
+															ColorVersion=1
+															LineColor(R=0, G=181, B=255)
+														$end 'LineRenderAttribute'
+														TraceType='Continuous'
+														SymbolType='HollowVerticalDownTriangle'
+														SymbolColor(R=79, G=17, B=25)
+														ShowSymbols=false
+														SymbolFrequency=15
+														ShowArrows=false
+													$end 'CurveRenderAttribute'
+												$end 'SubMapItem'
+											$end 'MainMapItem'
+											$begin 'MainMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=0
+													$begin 'HeaderRenderAttribute'
+														$begin 'TitleFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=14
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TitleFont'
+														$begin 'SubtitleFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=10
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'SubtitleFont'
+													$end 'HeaderRenderAttribute'
+												$end 'SubMapItem'
+											$end 'MainMapItem'
+											$begin 'MainMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=5
+													$begin 'LegendRenderAttribute'
+														$begin 'LegendTableAttrib'
+															$begin 'TableRenderAttribute'
+																$begin 'TableFontAttrib'
+																	$begin 'FontAttribute'
+																		$begin 'Font'
+																			HeightInPts=8
+																			Width=0
+																			Escapement=0
+																			Orientation=0
+																			Weight=400
+																			Italic=0
+																			Underline=0
+																			StrikeOut=0
+																			CharSet=0
+																			OutPrecision=7
+																			ClipPrecision=48
+																			Quality=6
+																			PitchAndFamily=0
+																			FaceName='Arial'
+																		$end 'Font'
+																		ColorVersion=1
+																	$end 'FontAttribute'
+																$end 'TableFontAttrib'
+																$begin 'TableTitleFontAttrib'
+																	$begin 'FontAttribute'
+																		$begin 'Font'
+																			HeightInPts=8
+																			Width=0
+																			Escapement=0
+																			Orientation=0
+																			Weight=400
+																			Italic=0
+																			Underline=0
+																			StrikeOut=0
+																			CharSet=0
+																			OutPrecision=7
+																			ClipPrecision=48
+																			Quality=6
+																			PitchAndFamily=0
+																			FaceName='Arial'
+																		$end 'Font'
+																		ColorVersion=1
+																	$end 'FontAttribute'
+																$end 'TableTitleFontAttrib'
+																TableBorderLineWidth=1
+																ColorVersion=1
+																TableGridLineWidth=1
+																TableGridLineColor=12632256
+																ColorVersion=1
+																TableHeaderBackgroundColor=14408667
+															$end 'TableRenderAttribute'
+														$end 'LegendTableAttrib'
+														LegendName=''
+														ShowTraceName=true
+														ShowSolutionName=true
+														ShowVariationKey=true
+														FileNameDisplayModeInVariationKey=0
+														DockMode='None'
+													$end 'LegendRenderAttribute'
+												$end 'SubMapItem'
+											$end 'MainMapItem'
+											$begin 'MainMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=1
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=2
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=8
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=9
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=10
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=11
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=12
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=13
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=14
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=15
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=16
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=17
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=18
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=19
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=20
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=21
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=22
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=23
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=24
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=25
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+												$begin 'SubMapItem'
+													DataSourceID=26
+													$begin 'LineAxisRenderAttribute'
+														DecimalFieldWidth=3
+														DecimalFieldPrecision=2
+														ManualTitle=''
+														ColorVersion=1
+														MinScale=0
+														MaxScale=1
+														TickSpacing=1
+														ManualUnits=false
+														Units='mm'
+														AxisScale='Linear'
+														NumberFormat='Auto'
+														$begin 'TextFont'
+															$begin 'FontAttribute'
+																$begin 'Font'
+																	HeightInPts=9
+																	Width=0
+																	Escapement=0
+																	Orientation=0
+																	Weight=400
+																	Italic=0
+																	Underline=0
+																	StrikeOut=0
+																	CharSet=0
+																	OutPrecision=7
+																	ClipPrecision=48
+																	Quality=6
+																	PitchAndFamily=0
+																	FaceName='Arial'
+																$end 'Font'
+																ColorVersion=1
+															$end 'FontAttribute'
+														$end 'TextFont'
+														InfMapMode=false
+														InfMapValue=1.79769313486232e+306
+														AutoRangeMin=true
+														AutoRangeMax=true
+														AutoSpacing=true
+														kNumMinorDivisions=5
+														ShowAxisTitle=true
+														ShowAxisUnits=true
+														vwm='FullWnd'
+														viewWndWd=#nan
+														ActivateMargins=true
+														MarginPercent=0
+														NeverCollapse=false
+														AxisStripes=true
+													$end 'LineAxisRenderAttribute'
+												$end 'SubMapItem'
+											$end 'MainMapItem'
+										$end 'PlotAttributeStoreMap'
+									$end 'DisplayTypeAttributes'
+									$begin 'DocDefaultAttributes'
+										$begin 'PlotAttributeStoreMap'
+										$end 'PlotAttributeStoreMap'
+									$end 'DocDefaultAttributes'
+									$begin 'PerViewPlotAttributeStoreMap'
+										$begin 'MapItem'
+											ItemID=48
+											$begin 'PlotAttributeStoreMap'
+												$begin 'MainMapItem'
+													$begin 'SubMapItem'
+														DataSourceID=4
+														$begin 'BasicLayoutAttribute'
+															$begin 'LayoutRect'
+																Top=1455
+																Left=1000
+																Bottom=9845
+																Right=9045
+															$end 'LayoutRect'
+														$end 'BasicLayoutAttribute'
+													$end 'SubMapItem'
+													$begin 'SubMapItem'
+														DataSourceID=28
+														$begin 'BasicLayoutAttribute'
+															$begin 'LayoutRect'
+																Top=1455
+																Left=1000
+																Bottom=9845
+																Right=9045
+															$end 'LayoutRect'
+														$end 'BasicLayoutAttribute'
+													$end 'SubMapItem'
+													$begin 'SubMapItem'
+														DataSourceID=35
+														$begin 'BasicLayoutAttribute'
+															$begin 'LayoutRect'
+																Top=75
+																Left=75
+																Bottom=9925
+																Right=775
+															$end 'LayoutRect'
+														$end 'BasicLayoutAttribute'
+													$end 'SubMapItem'
+												$end 'MainMapItem'
+												$begin 'MainMapItem'
+													$begin 'SubMapItem'
+														DataSourceID=31
+														$begin 'CartesianAxisLayoutAttribute'
+															$begin 'AxisRect'
+																Top=75
+																Left=9045
+																Bottom=9925
+																Right=9925
+															$end 'AxisRect'
+															$begin 'GridRect'
+																Top=1455
+																Left=1000
+																Bottom=9845
+																Right=9045
+															$end 'GridRect'
+															AxisCollapsed=false
+															AxisExpandCollapseByUser=false
+														$end 'CartesianAxisLayoutAttribute'
+													$end 'SubMapItem'
+													$begin 'SubMapItem'
+														DataSourceID=32
+														$begin 'CartesianAxisLayoutAttribute'
+															$begin 'AxisRect'
+																Top=75
+																Left=1000
+																Bottom=1455
+																Right=9045
+															$end 'AxisRect'
+															$begin 'GridRect'
+																Top=1455
+																Left=1000
+																Bottom=9845
+																Right=9045
+															$end 'GridRect'
+															AxisCollapsed=false
+															AxisExpandCollapseByUser=false
+														$end 'CartesianAxisLayoutAttribute'
+													$end 'SubMapItem'
+												$end 'MainMapItem'
+												$begin 'MainMapItem'
+												$end 'MainMapItem'
+												$begin 'MainMapItem'
+													$begin 'SubMapItem'
+														DataSourceID=6
+														$begin 'DockableOverlayLayoutAttribute'
+															$begin 'Dock_0'
+																$begin 'OverlayLayoutAttribute'
+																	$begin 'BoundingRect'
+																		Top=4850
+																		Left=875
+																		Bottom=9850
+																		Right=8375
+																	$end 'BoundingRect'
+																	ModifySize=false
+																	ModifyPosition=false
+																$end 'OverlayLayoutAttribute'
+															$end 'Dock_0'
+															$begin 'Dock_1'
+																$begin 'OverlayLayoutAttribute'
+																	$begin 'BoundingRect'
+																		Top=5000
+																		Left=0
+																		Bottom=10000
+																		Right=10000
+																	$end 'BoundingRect'
+																	ModifySize=false
+																	ModifyPosition=false
+																$end 'OverlayLayoutAttribute'
+															$end 'Dock_1'
+															$begin 'Dock_2'
+																$begin 'OverlayLayoutAttribute'
+																	$begin 'BoundingRect'
+																		Top=0
+																		Left=0
+																		Bottom=5000
+																		Right=10000
+																	$end 'BoundingRect'
+																	ModifySize=false
+																	ModifyPosition=false
+																$end 'OverlayLayoutAttribute'
+															$end 'Dock_2'
+														$end 'DockableOverlayLayoutAttribute'
+													$end 'SubMapItem'
+												$end 'MainMapItem'
+											$end 'PlotAttributeStoreMap'
+											PlotType=1
+										$end 'MapItem'
+									$end 'PerViewPlotAttributeStoreMap'
+									IsViewAttribServer=false
+									ViewID=-1
+									$begin 'SourceIDMap'
+										IDMapItem(27, 0, -1, 37)
+										IDMapItem(27, 1, -1, 39)
+										IDMapItem(27, 2, -1, 41)
+									$end 'SourceIDMap'
+									$begin 'TraceCharacteristicsMgr'
+									$end 'TraceCharacteristicsMgr'
+									$begin 'CartesianXMarkerManager'
+										RefMarkerID=-1
+										CurrentMarkerID=-1
+										$begin 'ReferenceCurves'
+										$end 'ReferenceCurves'
+									$end 'CartesianXMarkerManager'
+									$begin 'CartesianYMarkerManager'
+									$end 'CartesianYMarkerManager'
+									XAxisStackID=-1
+									$begin 'AllTransSrcDwg'
+										$begin 'PT'
+											ID=1
+											TransSrcDwg(-1, 0, 35, 1, 31, 2, 32, 5, 6, 27, 28, 37, 38, 39, 40, 41, 42)
+										$end 'PT'
+									$end 'AllTransSrcDwg'
+									$begin 'AllPtSVID'
+										PtID(1, -1, 4)
+									$end 'AllPtSVID'
+								$end 'PlotDisplayDataManager'
+							$end 'Report2D'
+						$end '6_KSVN_krugovoi_volny_ot_Tp'
 					$end 'Reports'
 					$begin 'ReportsWindowInfoList'
 						$begin '1_Povorot_polyarizacii_S21_ot_Tp_34GHz'
-							ReportID=2
+							ReportID=15
 							$begin 'WindowInfoList'
 							$end 'WindowInfoList'
 						$end '1_Povorot_polyarizacii_S21_ot_Tp_34GHz'
 						$begin '2_Nabeg_fazy_krugovoi_volny_ot_Tp'
-							ReportID=4
+							ReportID=17
 							$begin 'WindowInfoList'
 							$end 'WindowInfoList'
 						$end '2_Nabeg_fazy_krugovoi_volny_ot_Tp'
 						$begin '3_Nabeg_fazy_seichas_tablica'
-							ReportID=6
+							ReportID=19
 							$begin 'WindowInfoList'
 							$end 'WindowInfoList'
 						$end '3_Nabeg_fazy_seichas_tablica'
 						$begin '4_S21_seichas_tablica'
-							ReportID=10
+							ReportID=23
 							$begin 'WindowInfoList'
 							$end 'WindowInfoList'
 						$end '4_S21_seichas_tablica'
-						$begin '5_KSVN_flanca'
-							ReportID=12
+						$begin '5_KSVN_flanca_seichas'
+							ReportID=26
 							$begin 'WindowInfoList'
 							$end 'WindowInfoList'
-						$end '5_KSVN_flanca'
+						$end '5_KSVN_flanca_seichas'
+						$begin '6_KSVN_krugovoi_volny_ot_Tp'
+							ReportID=28
+							$begin 'WindowInfoList'
+							$end 'WindowInfoList'
+						$end '6_KSVN_krugovoi_volny_ot_Tp'
 					$end 'ReportsWindowInfoList'
 				$end 'ReportSetup'
 				$begin 'Properties'
@@ -73293,6 +75170,14 @@ $begin 'AnsoftProject'
 			$end 'HfssDesignInstance'
 		$end 'Instance'
 		$begin 'SODInfo'
+			$begin 'FV_krug_flanec'
+				$begin 'CosimDefinition'
+					CosimDefName='DefaultNetlist'
+					$begin 'SODInstanceMap'
+					$end 'SODInstanceMap'
+					SODComponentList()
+				$end 'CosimDefinition'
+			$end 'FV_krug_flanec'
 		$end 'SODInfo'
 	$end 'DataInstances'
 	$begin 'WBSystemIDToDesignInstanceIDMap'

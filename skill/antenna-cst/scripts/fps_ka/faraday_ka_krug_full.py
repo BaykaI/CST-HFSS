@@ -32,6 +32,12 @@ BODY, BORE = 13.0, 3.8
 Sp = lambda a, i, b, j: "S(P%d:%d,P%d:%d)" % (a, i, b, j)
 TRE = "0.5*(re(%s)+re(%s)+im(%s)-im(%s))" % (Sp(2, 1, 1, 1), Sp(2, 2, 1, 2), Sp(2, 1, 1, 2), Sp(2, 2, 1, 1))
 TIM = "0.5*(im(%s)+im(%s)-re(%s)+re(%s))" % (Sp(2, 1, 1, 1), Sp(2, 2, 1, 2), Sp(2, 1, 1, 2), Sp(2, 2, 1, 1))
+# полное отражение круговой волны на фланце P1: |R·(1, −j)/√2|, R = [[S11xx, S11xy], [S11yx, S11yy]]
+G2CP = "0.5*((re({a})+im({b}))^2+(im({a})-re({b}))^2+(re({c})+im({d}))^2+(im({c})-re({d}))^2)".format(
+    a=Sp(1, 1, 1, 1), b=Sp(1, 1, 1, 2), c=Sp(1, 2, 1, 1), d=Sp(1, 2, 1, 2))
+OVARS = (("TRR_re", TRE), ("TRR_im", TIM), ("Poteri_krug_dB", "-10*log10(TRR_re^2+TRR_im^2)"),
+         ("KSVN_vhod", "(1+mag(S(P1:1,P1:1)))/(1-mag(S(P1:1,P1:1)))"),
+         ("KSVN_krug", "(1+sqrt(%s))/(1-sqrt(%s))" % (G2CP, G2CP)))
 
 
 _H = []
@@ -206,8 +212,7 @@ def build():
     st.props["Frequency"] = "34GHz"; st.props["MaximumPasses"] = 12; st.props["MaxDeltaS"] = 0.01
     st.props["MinimumConvergedPasses"] = 2; st.update()
     h.create_linear_count_sweep("Setup1", "GHz", 32, 36, 9, name="Sweep", sweep_type="Discrete", save_fields=False)
-    for nm, e in (("TRR_re", TRE), ("TRR_im", TIM), ("Poteri_krug_dB", "-10*log10(TRR_re^2+TRR_im^2)"),
-                  ("KSVN_vhod", "(1+mag(S(P1:1,P1:1)))/(1-mag(S(P1:1,P1:1)))")):
+    for nm, e in OVARS:
         h.create_output_variable(nm, e)
     h.save_project()
     json.dump(dict(z_end=z_end, zs=zs, D=Dst, L=Lst), open(os.path.join(OUT, "full_build.json"), "w"), indent=1)
@@ -237,15 +242,15 @@ def reports():
             dd = h.design_datasets[nm]; dd.x = f; dd.y = y; dd.update()
         else:
             h.create_dataset(nm, f, y, is_project_dataset=False, x_unit="GHz")
-    for nm, e in (("dphi", "atan2(TRR_im*pwl(ds_ref_re,Freq)-TRR_re*pwl(ds_ref_im,Freq), TRR_re*pwl(ds_ref_re,Freq)+TRR_im*pwl(ds_ref_im,Freq))"),
+    for r in list(h.post.all_report_names):
+        h.post.delete_report(r)
+    for nm, e in OVARS[3:] + (("dphi", "atan2(TRR_im*pwl(ds_ref_re,Freq)-TRR_re*pwl(ds_ref_im,Freq), TRR_re*pwl(ds_ref_re,Freq)+TRR_im*pwl(ds_ref_im,Freq))"),
                   ("Nabeg_fazy_grad", "if(dphi<-0.001, dphi+2*pi, dphi)*180/pi")):
         try:
             h.ooutput_variable.DeleteOutputVariable(nm)
         except Exception:
             pass
         h.create_output_variable(nm, e)
-    for r in list(h.post.all_report_names):
-        h.post.delete_report(r)
     nom = {"$Tp": ["Nominal"]}
     allt = {"$Tp": ["All"], "Freq": ["34GHz"]}
     h.post.create_report(["mag(S(P2:1,P1:1))", "mag(S(P2:2,P1:1))"], setup_sweep_name=sw, variations=allt,
@@ -257,16 +262,18 @@ def reports():
     h.post.create_report(["mag(S(P2:1,P1:1))", "mag(S(P2:2,P1:1))", "Poteri_krug_dB"], setup_sweep_name=sw,
                          variations=dict(nom, Freq=["34GHz"]), primary_sweep_variable="Freq", plot_type="Data Table",
                          plot_name="4_S21_seichas_tablica")
-    h.post.create_report(["KSVN_vhod"], setup_sweep_name=sw, variations=dict(nom, Freq=["All"]), primary_sweep_variable="Freq",
-                         plot_name="5_KSVN_flanca")
+    h.post.create_report(["KSVN_krug", "KSVN_vhod"], setup_sweep_name=sw, variations=dict(nom, Freq=["All"]),
+                         primary_sweep_variable="Freq", plot_name="5_KSVN_flanca_seichas")
+    h.post.create_report(["KSVN_krug"], setup_sweep_name=sw, variations={"$Tp": ["All"], "Freq": ["32GHz", "34GHz", "36GHz"]},
+                         primary_sweep_variable="$Tp", plot_name="6_KSVN_krugovoi_volny_ot_Tp")
     res = {}
     for fr in (32, 34, 36):
-        sd = h.post.get_solution_data(["Nabeg_fazy_grad", "mag(S(P2:1,P1:1))", "mag(S(P2:2,P1:1))", "KSVN_vhod", "Poteri_krug_dB"],
+        sd = h.post.get_solution_data(["Nabeg_fazy_grad", "mag(S(P2:1,P1:1))", "mag(S(P2:2,P1:1))", "KSVN_vhod", "KSVN_krug", "Poteri_krug_dB"],
                                       setup_sweep_name=sw, variations={"$Tp": ["All"], "Freq": ["%gGHz" % fr]},
                                       primary_sweep_variable="$Tp")
         tp = [float(x) for x in sd.primary_sweep_values]
         res[fr] = {k: [float(v) for v in sd.get_expression_data(k)[1]] for k in
-                   ("Nabeg_fazy_grad", "mag(S(P2:1,P1:1))", "mag(S(P2:2,P1:1))", "KSVN_vhod", "Poteri_krug_dB")}
+                   ("Nabeg_fazy_grad", "mag(S(P2:1,P1:1))", "mag(S(P2:2,P1:1))", "KSVN_vhod", "KSVN_krug", "Poteri_krug_dB")}
         res[fr]["tp"] = tp
     json.dump(res, open(os.path.join(OUT, "faza_krug.json"), "w"), indent=1)
     for r in h.post.all_report_names:
@@ -274,8 +281,8 @@ def reports():
     h.save_project()
     r34 = res[34]
     for i, t in enumerate(r34["tp"]):
-        print("Tp %4.1f: |S21 xx| %.3f |S21 yx| %.3f  набег %5.0f°  КСВН %.2f" % (t, r34["mag(S(P2:1,P1:1))"][i],
-              r34["mag(S(P2:2,P1:1))"][i], r34["Nabeg_fazy_grad"][i], r34["KSVN_vhod"][i]), flush=True)
+        print("Tp %4.1f: |S21 xx| %.3f |S21 yx| %.3f  набег %5.0f°  КСВН лин. %.2f круг. %.2f" % (t, r34["mag(S(P2:1,P1:1))"][i],
+              r34["mag(S(P2:2,P1:1))"][i], r34["Nabeg_fazy_grad"][i], r34["KSVN_vhod"][i], r34["KSVN_krug"][i]), flush=True)
 
 
 if __name__ == "__main__":
