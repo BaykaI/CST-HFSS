@@ -32,11 +32,17 @@ TRE = "0.5*(re(%s)+re(%s)+im(%s)-im(%s))" % (Sp(2, 1, 1, 1), Sp(2, 2, 1, 2), Sp(
 TIM = "0.5*(im(%s)+im(%s)-re(%s)+re(%s))" % (Sp(2, 1, 1, 1), Sp(2, 2, 1, 2), Sp(2, 1, 1, 2), Sp(2, 2, 1, 1))
 
 
+_H = []
+
+
 def connect():
+    if _H:
+        return _H[0]
     pid = int(os.environ.get("KR_PID", "0"))
-    return Hfss(project=PROJ, design=DES, solution_type="Modal", version="2024.2", new_desktop=not pid,
+    _H.append(Hfss(project=PROJ, design=DES, solution_type="Modal", version="2024.2", new_desktop=not pid,
                 non_graphical=os.environ.get("KR_NG", "1") == "1", close_on_exit=False, aedt_process_id=pid or None,
-                remove_lock=True)
+                remove_lock=True))
+    return _H[0]
 
 
 def nonmodel(md, names):
@@ -67,7 +73,10 @@ def dataset(h):
 
 def build():
     opt = json.load(open(os.path.join(OUT, "perehod_opt.json")))
-    Dst, Lst = [round(v, 3) for v in opt["x"][:3]], [round(v, 3) for v in opt["x"][3:]]
+    MT = {m[0]: m for m in MATS + [("tmm44", 4.4, 2e-3), ("al2o3_98", 9.8, 1e-4)]}
+    mats = [MT[n] for n in opt.get("mats", [m[0] for m in MATS])]
+    N = len(mats)
+    Dst, Lst = [round(v, 3) for v in opt["x"][:N]], [round(v, 3) for v in opt["x"][N:]]
     h = connect()
     md = h.modeler; md.model_units = "mm"
     names = []
@@ -83,7 +92,7 @@ def build():
         h.oboundary.DeleteBoundaries([b.name])
     for sn in h.setup_names:
         h.delete_setup(sn)
-    for nm, e, tg in MATS + [("ceramic15", 15.0, 5e-4), ("buf15", F.P["eps_f"], F.P["tgd_f"])]:
+    for nm, e, tg in mats + [("ceramic15", 15.0, 5e-4), ("buf15", F.P["eps_f"], F.P["tgd_f"])]:
         if not h.materials.exists_material(nm):
             m = h.materials.add_material(nm); m.permittivity = e; m.dielectric_loss_tangent = tg
     dataset(h)
@@ -105,14 +114,14 @@ def build():
         zs[nm] = (z, z + L); z += L
         return o
     cyl("krug1", D0, L_AIR, "vacuum")
-    for i, ((nm, _, _), D, L) in enumerate(zip(MATS, Dst, Lst), 1):
+    for i, ((nm, _, _), D, L) in enumerate(zip(mats, Dst, Lst), 1):
         cyl("st1_%d" % i, D, L, nm)
     box("vstavka1", L_V, "ceramic15"); box("opora_a", L_OP, "buf15")
     box("ferrite", LF, "LiFerritePS")
     md["ferrite"].material_name = "LiFerritePS"
     box("opora_b", L_OP, "buf15"); box("vstavka2", L_V, "ceramic15")
-    for i in (3, 2, 1):
-        cyl("st2_%d" % i, Dst[i - 1], Lst[i - 1], MATS[i - 1][0])
+    for i in range(N, 0, -1):
+        cyl("st2_%d" % i, Dst[i - 1], Lst[i - 1], mats[i - 1][0])
     cyl("krug2", D0, L_AIR, "vacuum")
     z_end = z
     # металлизация стержня в расчёте: медь 3 мкм на боковых гранях от хвостовика до хвостовика
@@ -186,7 +195,7 @@ def build():
         md[nm].color = c
     for nm in zs:
         if nm.startswith("st"):
-            md[nm].color = {"1": (235, 235, 235), "2": (190, 215, 235), "3": (150, 190, 225)}[nm[-1]]
+            md[nm].color = {"1": (235, 235, 235), "2": (205, 225, 240), "3": (170, 200, 230), "4": (140, 180, 220)}[nm[-1]]
         if nm.startswith("krug"):
             md[nm].transparency = 0.85
     for sn in h.setup_names:
@@ -268,4 +277,5 @@ def reports():
 
 
 if __name__ == "__main__":
-    {"build": build, "sweep": sweep, "reports": reports}[sys.argv[1]]()
+    for cmd in sys.argv[1:]:
+        {"build": build, "sweep": sweep, "reports": reports}[cmd]()

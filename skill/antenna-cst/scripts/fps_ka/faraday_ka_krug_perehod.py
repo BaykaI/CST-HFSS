@@ -17,8 +17,9 @@ PROJ = os.path.join(ROOT, "FV_Faraday_Ka34_krug.aedt")
 OUT = os.path.join(ROOT, "results_faraday_ka", "krug")
 os.makedirs(OUT, exist_ok=True)
 D0, S, EPS_R = 6.0, 1.45, 15.0
-MATS = [("ptfe21", 2.1, 2e-4), ("ro615", 6.15, 2e-3), ("ceramic15", 15.0, 5e-4)]
-LTOT, LV, LR = 12.0, 1.0, 3.0       # воздух + ступени (постоянная длина), хвостовик ε15, участок стержня до порта 2
+MATS = [("ptfe21", 2.1, 2e-4), ("tmm44", 4.4, 2e-3), ("ro615", 6.15, 2e-3), ("ceramic15", 15.0, 5e-4)]
+N = len(MATS)
+LTOT, LV, LR = 20.0, 1.0, 3.0       # воздух + ступени (постоянная длина), хвостовик ε15, участок стержня до порта 2
 F0 = 34e9
 C = 299792458.0
 
@@ -32,7 +33,8 @@ def lq(D, eps, f=F0):
 
 
 def x0():
-    return np.array([4.17, 2.76, 1.64, 2.95, 1.36, 0.98])
+    # от трёхступенчатого решения (PTFE/RO3006/ε15, −11,7 дБ) + короткая ступень TMM4 между PTFE и RO3006
+    return np.array([4.30, 3.40, 2.77, 1.60, 2.96, 0.40, 1.41, 0.96])
 
 
 def connect():
@@ -58,10 +60,10 @@ def build(h, x):
     for nm, e, tg in MATS + [("ceramic15", 15.0, 5e-4), ("buf15", EPS_R, 3e-4)]:
         if not h.materials.exists_material(nm):
             m = h.materials.add_material(nm); m.permittivity = e; m.dielectric_loss_tangent = tg
-    for i in range(3):
-        h["D%d" % (i + 1)] = "%gmm" % x[i]; h["L%d" % (i + 1)] = "%gmm" % x[3 + i]
-    md.create_cylinder("Z", [0, 0, 0], D0 / 2, "%gmm-L1-L2-L3" % LTOT, name="krug", material="vacuum")
-    z = "%gmm-L1-L2-L3" % LTOT
+    for i in range(N):
+        h["D%d" % (i + 1)] = "%gmm" % x[i]; h["L%d" % (i + 1)] = "%gmm" % x[N + i]
+    md.create_cylinder("Z", [0, 0, 0], D0 / 2, "%gmm-" % LTOT + "-".join("L%d" % (i + 1) for i in range(N)), name="krug", material="vacuum")
+    z = "%gmm-" % LTOT + "-".join("L%d" % (i + 1) for i in range(N))
     for i, (nm, _, _) in enumerate(MATS, 1):
         md.create_cylinder("Z", [0, 0, z], "D%d/2" % i, "L%d" % i, name="st%d" % i, material=nm)
         z = z + "+L%d" % i
@@ -82,8 +84,8 @@ def build(h, x):
 
 
 def evaluate(h, x):
-    for i in range(3):
-        h["D%d" % (i + 1)] = "%gmm" % x[i]; h["L%d" % (i + 1)] = "%gmm" % x[3 + i]
+    for i in range(N):
+        h["D%d" % (i + 1)] = "%gmm" % x[i]; h["L%d" % (i + 1)] = "%gmm" % x[N + i]
     h.analyze_setup("Setup1", cores=8, tasks=1, use_auto_settings=False)
     sd = h.post.get_solution_data(["dB(S(P1:1,P1:1))", "dB(S(P1:2,P1:2))", "dB(S(P2:1,P1:1))"], setup_sweep_name=[n for n in h.existing_analysis_sweeps if n.startswith("Setup1 : Sweep")][0])
     a = np.array(sd.get_expression_data("dB(S(P1:1,P1:1))")[1], float)
@@ -103,7 +105,7 @@ def opt():
         for sn in h.setup_names:
             h.delete_setup(sn)
         build(h, x)
-    lo = np.array([3.6, 2.2, 1.45, 0.4, 0.4, 0.3]); hi = np.array([5.6, 3.6, 2.2, 4.5, 3.0, 2.5])
+    lo = np.array([3.9, 2.8, 2.3, 1.45, 0.3, 0.2, 0.3, 0.3]); hi = np.array([5.6, 4.2, 3.4, 2.1, 4.0, 3.0, 3.0, 2.5])
     log = []
     best = [1e9, None]
 
@@ -115,7 +117,7 @@ def opt():
             best[0], best[1] = c, xx.copy()
             json.dump(dict(x=best[1].tolist(), c=c, s11=a.tolist(), f=f.tolist(), log=log, mats=[m[0] for m in MATS]),
                       open(os.path.join(OUT, "perehod_opt.json"), "w"), indent=1)
-        print("%3d  max|S11| %6.1f дБ  D %s  L %s  (лучший %.1f)" % (len(log), c, xx[:3].round(2), xx[3:].round(2), best[0]), flush=True)
+        print("%3d  max|S11| %6.1f дБ  D %s  L %s  (лучший %.1f)" % (len(log), c, xx[:N].round(2), xx[N:].round(2), best[0]), flush=True)
         return c
     c0 = cost(x)
     r = minimize(cost, x, method="Nelder-Mead", options=dict(maxfev=int(os.environ.get("KR_MAXFEV", "90")), xatol=0.02, fatol=0.2,
