@@ -33,18 +33,49 @@ def git(*a, check=True, **kw):
     return subprocess.run(["git", "-C", str(REPO), *a], check=check, capture_output=True, text=True, encoding="utf-8", **kw)
 
 
-def copy_new(src_dir, patterns, dst):
-    dst.mkdir(parents=True, exist_ok=True)
+NOSYNC = ("secrets", "credentials", ".env", ".local.", "wifi_local", "channel_key")   # пароли Wi-Fi, ключи каналов - никогда
+NEVER = {n.lower() for n in EXCLUDE} | {"ref.docx"}                                    # документы, которые не выгружаются
+LIMIT_MB = 95.0                                                                      # лимит GitHub 100 МБ на файл
+
+
+def blocked(name):
+    n = name.lower()
+    return n in NEVER or any(k in n for k in NOSYNC)
+
+
+def copy_new(src_dir, patterns, dst, max_mb=LIMIT_MB):
+    """Только добавление/обновление (новее на 1 с); имена из NOSYNC/NEVER и файлы крупнее max_mb пропускаются;
+    занятый другим процессом файл пропускается с сообщением (параллельные расчёты и агенты не мешают выгрузке)."""
     for p in patterns:
         for f in src_dir.glob(p):
-            t = dst / f.name
-            if f.is_file() and (not t.exists() or f.stat().st_mtime > t.stat().st_mtime + 1):
-                shutil.copy2(f, t)
+            try:
+                if not f.is_file() or blocked(f.name) or f.stat().st_size > max_mb * 1e6:
+                    continue
+                t = dst / f.name
+                if not t.exists() or f.stat().st_mtime > t.stat().st_mtime + 1:
+                    dst.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(f, t)
+            except OSError as e:
+                print("пропущен (занят?):", f, e)
+
+
+HEAVY = {"runs", "result", "temp", "__pycache__", "claims", "pkg_test_out", "pkg_test", ".git", "target", "arr", "shots",
+         "export_3d"}
+
+
+def copy_tree(src, patterns, dst, max_mb=2.0):
+    """Рекурсивный copy_new: без папок расчётов (HEAVY) и без папок проектов CST (папка рядом с одноимённым .cst)."""
+    if not src.exists():
+        return
+    for d, dirs, _ in os.walk(src):
+        d = Path(d)
+        dirs[:] = [x for x in dirs if x.lower() not in HEAVY and not (d / (x + ".cst")).exists()]
+        copy_new(d, patterns, dst / d.relative_to(src), max_mb)
 
 
 def robo(src, dst):
     r = subprocess.run(["robocopy", str(src), str(dst), "/E", "/XO", "/XD", "Result", "Temp", "/XF", "*.lok", *EXCLUDE,
-                        "/NFL", "/NDL", "/NJH", "/NJS", "/NP"], capture_output=True, text=True, encoding="cp866", errors="replace")
+                        "/R:2", "/W:2", "/NFL", "/NDL", "/NJH", "/NJS", "/NP"], capture_output=True, text=True, encoding="cp866", errors="replace")
     if r.returncode >= 8:
         sys.exit("robocopy %s -> %s: ошибка %d" % (src, dst, r.returncode))
 
@@ -145,8 +176,10 @@ EXTRA = ["bilet15", "reshetca7", "reshetca7/package", "reshetca7/paper", "reshet
          "esp-rs/hello", "esp-rs/hello/src", "esp-rs/hello/src/bin", "daplink_build",
          "watch_lh710/hw/gen", "watch_lh710/tools", "shirma", "pres_claude_cst", "practice_report",
          "au3cal", "netlog", "piere_pres", "rusov_review", "clover4_review",
-         "viv20", "viv20/pkg", "starlink_mini", "starlink_mini/cst", "starlink_mini/cst/results"]
-NOSYNC = ("secrets", "credentials", ".env", ".local.", "wifi_local", "channel_key")   # пароли Wi-Fi, ключи каналов - никогда
+         "viv20", "viv20/pkg", "starlink_mini", "starlink_mini/cst", "starlink_mini/cst/results",
+         # 24.11.2026: метаповерхности к патчу 2,45, микростатья, вырезание фона на фото, проверка ячейки Starlink, макросы viv20
+         "patch24/meta", "patch24/meta/pkg", "patch24/paper_air", "patch24/photo_2026-11", "patch24/photo_2026-11/digitize",
+         "starlink_mini/cst/audit_23nov", "starlink_mini/cst/research", "viv20/pkg/bascheck"]
 for rel in EXTRA:
     src = WORK / rel
     if src.exists():
@@ -155,6 +188,22 @@ for rel in EXTRA:
         for f in dst.glob("*"):
             if any(k in f.name.lower() for k in NOSYNC):
                 f.unlink()
+# 24.11.2026: папки со своим набором шаблонов (данные вариантов, отчёты, рисунки, готовая статья) - (папка, шаблоны, предел МБ);
+# папки расчётов runs/claims/pkg_test_out/arr/shots/export_3d и проекты CST сюда не идут
+EXTRA_PAT = [("patch24/meta", ["*.json", "*.txt"], 1.0),                       # стартовые и лучшие точки, итоги, отчёты
+             ("patch24/meta/pkg", ["*.json", "*.txt"], 1.0),                   # kit_*.json и отчёты генераторов пакета
+             ("patch24/meta/pkg_test_out/final", ["*.json", "*.txt"], 1.0),    # только отчёты проверок верхнего уровня
+             ("patch24/paper_air/data", ["facts.json", "МЕРИТЬ_ДН_README.txt"], 1.0),
+             ("patch24/paper_air/figs", ["*.png"], 5.0),
+             ("patch24/paper_air/out", ["*.docx", "*.pdf"], 20.0),
+             ("patch24/photo_2026-11", ["*.json"], 1.0),
+             ("starlink_mini/cst/results", ["*.json"], 1.0),
+             ("starlink_mini/cst/slides_preview", ["*.png"], 5.0)]
+for rel, pats, mb in EXTRA_PAT:
+    if (WORK / rel).exists():
+        copy_new(WORK / rel, pats, SKILL / "scripts" / rel, mb)
+copy_tree(WORK / "patch24" / "meta" / "panel", SRC + ["*.json", "*.txt", "*.png"], SKILL / "scripts" / "patch24" / "meta" / "panel")
+copy_tree(WORK / "lange", SRC + ["*.json"], SKILL / "scripts" / "lange")    # мост Ланге (начат 24.11), без проектов CST
 # 3) библиотека — сначала перемещения/удаления из library_moves.json (общие для всех устройств), затем в обе стороны
 dst = REPO / "Антенны в продакшн"
 apply_moves(dst)
@@ -166,6 +215,14 @@ msg = sys.argv[1] if len(sys.argv) > 1 else "Обновление %s" % datetime
 git("add", "-A")
 if git("diff", "--cached", "--quiet", check=False).returncode == 0:
     print("изменений нет")
+    sys.exit(0)
+staged = [n for n in git("diff", "--cached", "--name-only", "-z", "--diff-filter=AM").stdout.split("\0") if n]
+bad = [n for n in staged if blocked(Path(n).name) or ((REPO / n).is_file() and (REPO / n).stat().st_size > LIMIT_MB * 1e6)]
+if bad:                                                # запрещённое имя или файл крупнее лимита GitHub: не отправлять
+    git("reset", "-q")
+    sys.exit("в индекс попали запрещённые или слишком большие файлы, коммит отменён (файлы убрать вручную):\n" + "\n".join(bad))
+if os.environ.get("UPDATE_REPO_STAGE_ONLY") == "1":    # проверка перед отправкой: git diff --cached, затем обычный запуск
+    print("в индексе %d файлов, коммит и отправка не выполнялись (UPDATE_REPO_STAGE_ONLY=1)" % len(staged))
     sys.exit(0)
 git("-c", "user.name=Константин", "-c", "user.email=noreply@local", "commit", "-q", "-m",
     msg + "\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>")

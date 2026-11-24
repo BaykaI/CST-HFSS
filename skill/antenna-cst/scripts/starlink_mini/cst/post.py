@@ -1,8 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Обработка ячейки: K_стU линейных портов, идеальный мост 90° (Г_R, Г_L, развязка), эллиптичность и потери.
-  post.py tag [tag2 ...] [png=путь]
-Мост взаимный: a_R = (1, -j)/√2, Г_R = a_Rᵀ S a_R. Поле из мод Флоке: Eθ ∝ S_TM, Eφ ∝ S_TE (TE - мода 1, TM - мода 2,
-порядок сверить по Port Information). E_R = (Eθ + jEφ)/√2, E_L = (Eθ - jEφ)/√2."""
+"""Обработка ячейки: линейные порты, идеальный мост 90° (полное отражение, утечка), эллиптичность, потери.
+  post.py tag [tag2 ...]
+
+2 порта (раскладки T, G, G2, X): порт 1 - щель A, порт 2 - щель B.
+4 порта (раскладка XD): порты 1, 2 - щель A (противофазная пара), 3, 4 - щель B. Идеальные делители 180°:
+  v_A = (1, -1, 0, 0)/√2, v_B = (0, 0, 1, -1)/√2; синфазная составляющая пары считается поглощённой в нагрузке делителя
+  и входит в полное отражение (консервативно).
+Мост взаимный: возбуждение a = (v_A + s·j·v_B)/√2, s = ±1. Отражённая волна b = S·a, полное e = |b| (точно, без условия
+S12 = S21). Какой знак s даёт RHCP, определяется по излучённому полю (E_R = (Eθ + jEφ)/√2, IEEE, e^{jωt}, волна от решётки;
+Eθ ∝ S_TM, Eφ ∝ S_TE). Для 2-портовых раскладок это s = +1 (проверено по ДН фрагмента решётки)."""
 import json
 import sys
 from pathlib import Path
@@ -38,42 +44,110 @@ def vs(x):
     return (1 + x) / (1 - np.minimum(x, 0.999))
 
 
-def analyze(tag):
+def nports(z):
+    try:
+        g(z, 3, 3)
+        return 4
+    except KeyError:
+        return 2
+
+
+F0NET = 12.6
+
+
+def net_s(net, f):
+    """S-параметры (50 Ом) цепи из отрезков линий net = [(z, θ° на F0NET), ...] от нагрузки к источнику.
+    Возвращает n11 (со стороны источника), n21 = n12, n22 (со стороны нагрузки) - массивы по частоте."""
+    A = np.ones_like(f, dtype=complex); B = np.zeros_like(f, dtype=complex)
+    C = np.zeros_like(f, dtype=complex); D = np.ones_like(f, dtype=complex)
+    for z0, th in reversed(list(net)):               # от источника к нагрузке: последняя секция первая
+        t = np.radians(th) * f / F0NET
+        a, b_, c, d = np.cos(t), 1j * z0 * np.sin(t), 1j * np.sin(t) / z0, np.cos(t)
+        A, B, C, D = A * a + B * c, A * b_ + B * d, C * a + D * c, C * b_ + D * d
+    den = A + B / 50 + C * 50 + D
+    return (A + B / 50 - C * 50 - D) / den, 2 / den, (-A + B / 50 - C * 50 + D) / den
+
+
+def embed(S, T, net, f):
+    """Одинаковая цепь на каждом порту: S' = n11·I + n21²·S·(I - n22·S)^-1, T' = n21·T·(I - n22·S)^-1."""
+    n = len(S)
+    n11, n21, n22 = net_s(net, f)
+    Sm = np.array([[S[i][j] for j in range(n)] for i in range(n)]).transpose(2, 0, 1)      # [f, i, j]
+    I = np.eye(n)[None, :, :]
+    M = np.linalg.inv(I - n22[:, None, None] * Sm)
+    S2 = n11[:, None, None] * I + (n21 ** 2)[:, None, None] * np.matmul(Sm, M)
+    out_s = [[S2[:, i, j] for j in range(n)] for i in range(n)]
+    out_t = []
+    for Tm in T:
+        Tv = np.array(Tm).T[:, None, :]                                                       # [f, 1, k]
+        out_t.append([np.matmul(Tv, M)[:, 0, k] * n21 for k in range(n)])
+    return out_s, out_t
+
+
+def analyze(tag, net=None):
     z, m = load(tag)
     f = z["f"]
-    s11, s22, s12, s21 = g(z, 1, 1), g(z, 2, 2), g(z, 1, 2), g(z, 2, 1)
-    # Идеальный взаимный мост. Вход RHCP: a_R = (1, +j)/√2 (порт A = 1, порт B = 2; согласовано с решёткой arr.py,
-    # проверено по ДН фрагмента), вход LHCP: a_L = (1, -j)/√2. Отражённая волна b = S·a (точно, без условия S12 = S21):
-    #   на свой вход моста  Г_свой = aᵀ·b,  в соседний вход  утечка = a_другойᵀ·b,  полное e = |b| = √(|Г_свой|² + |утечка|²).
-    # (17.11 до исправления метки R/L были обратными, а утечка считалась как (S11+S22)/2 - это верно только при S12 = S21.)
-    b1R, b2R = (s11 + 1j * s12) / np.sqrt(2), (s21 + 1j * s22) / np.sqrt(2)
-    b1L, b2L = (s11 - 1j * s12) / np.sqrt(2), (s21 - 1j * s22) / np.sqrt(2)
-    gR, isoR = (b1R + 1j * b2R) / np.sqrt(2), (b1R - 1j * b2R) / np.sqrt(2)
-    gL, isoL = (b1L - 1j * b2L) / np.sqrt(2), (b1L + 1j * b2L) / np.sqrt(2)
-    eR = np.sqrt(np.abs(b1R) ** 2 + np.abs(b2R) ** 2)
-    eL = np.sqrt(np.abs(b1L) ** 2 + np.abs(b2L) ** 2)
-    out = dict(f=f, s11=s11, s22=s22, s12=s12, s21=s21, gR=gR, gL=gL, isoR=isoR, isoL=isoL, iso=isoR, eR=eR, eL=eL,
-               kA_R=np.abs(b1R) * np.sqrt(2), kB_R=np.abs(b2R) * np.sqrt(2), kA_L=np.abs(b1L) * np.sqrt(2), kB_L=np.abs(b2L) * np.sqrt(2))
+    n = nports(z)
+    S = [[g(z, i + 1, j + 1) for j in range(n)] for i in range(n)]          # S[i][j]: выход i, вход j
+    if net is not None and len(net):
+        try:
+            T0 = [[fl(z, 1, k + 1) for k in range(n)], [fl(z, 2, k + 1) for k in range(n)]]
+        except KeyError:
+            T0 = []
+        S, T1 = embed(S, T0, net, f)
+        z = dict(z)
+        for k in range(n):
+            if T1:
+                z["SZmax1_%d1" % (k + 1)], z["SZmax2_%d1" % (k + 1)] = T1[0][k], T1[1][k]
+    r2 = np.sqrt(2)
+    V = [[1 / r2, -1 / r2, 0, 0], [0, 0, 1 / r2, -1 / r2]] if n == 4 else [[1, 0], [0, 1]]
+    Se = [[sum(V[i][k] * S[k][l] * V[j][l] for k in range(n) for l in range(n)) for j in range(2)] for i in range(2)]
+    out = dict(f=f, s11=Se[0][0], s22=Se[1][1], s12=Se[0][1], s21=Se[1][0], nports=n)
     try:
-        te1, tm1, te2, tm2 = fl(z, 1, 1), fl(z, 2, 1), fl(z, 1, 2), fl(z, 2, 2)
-        for nm, a2 in (("R", 1j), ("L", -1j)):
-            Et = (tm1 + a2 * tm2) / np.sqrt(2)
-            Ep = (te1 + a2 * te2) / np.sqrt(2)
-            ER = (Et + 1j * Ep) / np.sqrt(2)
-            EL = (Et - 1j * Ep) / np.sqrt(2)
-            ar = (np.abs(ER) + np.abs(EL)) / np.maximum(np.abs(np.abs(ER) - np.abs(EL)), 1e-12)
-            out["AR_" + nm] = 20 * np.log10(ar)
-            out["co_" + nm] = ER if nm == "R" else EL
-            out["x_" + nm] = EL if nm == "R" else ER
-            out["xpol_" + nm] = 20 * np.log10(np.abs(out["x_" + nm]) / np.maximum(np.abs(out["co_" + nm]), 1e-12))
-            pin = 1.0
-            refl = (eR if nm == "R" else eL) ** 2
-            out["loss_" + nm] = pin - refl - np.abs(Et) ** 2 - np.abs(Ep) ** 2
-        for i in (1, 2):
-            others = sum(np.abs(fl(z, k, i)) ** 2 for k in (1, 2))
-            out["loss_%d" % i] = 1 - np.abs(g(z, i, i)) ** 2 - np.abs(g(z, 3 - i, i)) ** 2 - others
+        TE = [fl(z, 1, k + 1) for k in range(n)]
+        TM = [fl(z, 2, k + 1) for k in range(n)]
+        have_f = True
     except KeyError as e:
         out["err"] = str(e)
+        have_f = False
+    res = {}
+    for s in (1, -1):
+        a = [(V[0][k] + s * 1j * V[1][k]) / r2 for k in range(n)]
+        b = [sum(S[i][k] * a[k] for k in range(n)) for i in range(n)]
+        e = np.sqrt(sum(np.abs(q) ** 2 for q in b))
+        own = sum(a[i] * b[i] for i in range(n))                               # на свой вход моста
+        ao = [(V[0][k] - s * 1j * V[1][k]) / r2 for k in range(n)]
+        leak = sum(ao[i] * b[i] for i in range(n))                             # в соседний вход моста
+        d = dict(s=s, e=e, own=own, leak=leak, sig=np.maximum(e ** 2 - np.abs(own) ** 2 - np.abs(leak) ** 2, 0.0))
+        if have_f:
+            Et = sum(a[k] * TM[k] for k in range(n))
+            Ep = sum(a[k] * TE[k] for k in range(n))
+            ER, EL = (Et + 1j * Ep) / r2, (Et - 1j * Ep) / r2
+            d.update(ER=ER, EL=EL, rad=np.abs(Et) ** 2 + np.abs(Ep) ** 2)
+        res[s] = d
+    sR = 1
+    if have_f:
+        band = (f >= 10.7) & (f <= 14.5)
+        sR = 1 if np.mean(np.abs(res[1]["ER"][band]) ** 2 - np.abs(res[1]["EL"][band]) ** 2) >= 0 else -1
+    out["sR"] = sR
+    for nm, s in (("R", sR), ("L", -sR)):
+        d = res[s]
+        out["e" + nm], out["g" + nm], out["iso" + nm], out["sig" + nm] = d["e"], d["own"], d["leak"], d["sig"]
+        if have_f:
+            co, xp = (d["ER"], d["EL"]) if nm == "R" else (d["EL"], d["ER"])
+            ar = (np.abs(co) + np.abs(xp)) / np.maximum(np.abs(np.abs(co) - np.abs(xp)), 1e-12)
+            out["AR_" + nm] = 20 * np.log10(ar)
+            out["KE_" + nm] = 1 / ar
+            out["co_" + nm], out["x_" + nm] = co, xp
+            out["xpol_" + nm] = 20 * np.log10(np.abs(xp) / np.maximum(np.abs(co), 1e-12))
+            out["loss_" + nm] = 1 - d["e"] ** 2 - d["rad"]
+    out["iso"] = out["isoR"]
+    if have_f:
+        for i in (0, 1):
+            a = V[i]
+            b = [sum(S[q][k] * a[k] for k in range(n)) for q in range(n)]
+            rad = np.abs(sum(a[k] * TM[k] for k in range(n))) ** 2 + np.abs(sum(a[k] * TE[k] for k in range(n))) ** 2
+            out["loss_%d" % (i + 1)] = 1 - sum(np.abs(q) ** 2 for q in b) - rad
     return out, m
 
 
@@ -82,20 +156,19 @@ def summary(tag):
     f = o["f"]
     rx = (f >= 10.7) & (f <= 12.7)
     tx = (f >= 14.0) & (f <= 14.5)
-    eR, eL = o["eR"], o["eL"]
-    s = "%-10s полное: R(Rx) %.2f L(Tx) %.2f | " % (tag, vs(eR)[rx].max(), vs(eL)[tx].max())
-    s += "A %.2f B %.2f | R(Rx) %.2f L(Tx) %.2f | R весь %.2f L весь %.2f | развязка Rx %.1f Tx %.1f дБ | S12 ≤ %.1f" % (
-        vs(o["s11"])[rx | tx].max(), vs(o["s22"])[rx | tx].max(), vs(o["gR"])[rx].max(), vs(o["gL"])[tx].max(),
-        vs(o["gR"])[(f >= 10.7) & (f <= 14.5)].max(), vs(o["gL"])[(f >= 10.7) & (f <= 14.5)].max(),
-        20 * np.log10(np.abs(o["iso"][rx]).max()), 20 * np.log10(np.abs(o["iso"][tx]).max()),
-        20 * np.log10(np.abs(o["s12"][(f >= 10.7) & (f <= 14.5)]).max()))
-    if "AR_R" in o:
-        s += " | AR R(Rx) ≤ %.1f, L(Tx) ≤ %.1f дБ" % (o["AR_R"][rx].max(), o["AR_L"][tx].max())
-        s += " | потери ≤ %.1f %%" % (100 * max(o["loss_1"][rx | tx].max(), o["loss_2"][rx | tx].max()))
+    al = rx | tx
+    db = lambda x: 20 * np.log10(np.abs(x).max() + 1e-12)
+    s = "%-12s полное K: приём %.2f, передача %.2f | линейные A %.2f B %.2f | S21 %.1f / %.1f дБ | утечка %.1f / %.1f дБ" % (
+        tag, vs(o["eR"])[rx].max(), vs(o["eL"])[tx].max(), vs(o["s11"])[al].max(), vs(o["s22"])[al].max(),
+        db(o["s12"][rx]), db(o["s12"][tx]), db(o["isoR"][rx]), db(o["isoL"][tx]))
+    if "KE_R" in o:
+        s += " | КЭ приём %.2f, передача %.2f | потери до %.1f %%" % (
+            o["KE_R"][rx].min(), o["KE_L"][tx].min(), 100 * max(o["loss_R"][rx].max(), o["loss_L"][tx].max()))
+    if o["nports"] == 4:
+        s += " | в нагрузках делителей до %.1f %%" % (100 * max(o["sigR"][rx].max(), o["sigL"][tx].max()))
     return s
 
 
 if __name__ == "__main__":
     for t in sys.argv[1:]:
-        if not t.startswith("png="):
-            print(summary(t))
+        print(summary(t))

@@ -52,6 +52,8 @@ MESH = dict(
     fd=dict(cpw=6, cpb=8, minp=3, maxp=10, dS=0.02, adapt=[11.7, 14.25]),
     fdw=dict(cpw=6, cpb=8, minp=3, maxp=10, dS=0.02, adapt=[11.7, 14.5, 17.3]),
     fdx=dict(cpw=8, cpb=10, minp=4, maxp=14, dS=0.01, adapt=[10.7, 12.6, 14.5]),
+    # fdo - ускоренный режим для оптимизатора: меньше проходов адаптации и выборок развёртки; итог проверять на fd/fdx
+    fdo=dict(cpw=6, cpb=8, minp=3, maxp=6, dS=0.03, adapt=[11.7, 14.25], smin=9),
     td12=dict(td=1, spw=12, spb=20, gpu=1), td20=dict(td=1, spw=20, spb=30, gpu=1),
 )
 
@@ -138,6 +140,46 @@ def geometry(P):
         clash = min(_rdist(a, q) for a in gA for q in gB) < 0.3
         clash = clash or min(_rdist(lines[0], q) for q in gB) < 0.15 or min(_rdist(lines[1], q) for q in gA) < 0.15
         clash = clash or _rdist(lines[0], lines[1]) < 0.15
+    elif P["lay"] == "X":
+        # «крест»: щели A (вдоль x) и B (вдоль y) пересекаются в центре элемента, перекладины h на концах.
+        # Линии на одном слое со смещением xo от центра, зеркально относительно y = x:
+        # линия A вдоль y при x = xo (снизу, шлейф до y = lst), линия B вдоль x при y = xo (слева, шлейф до x = lst).
+        xo, lst, h = P.get("xo", 2.0), P["lstA"], P.get("hA", 0.0)
+        slots = [(-Ls / 2, Ls / 2, -Ws / 2, Ws / 2), (-Ws / 2, Ws / 2, -Ls / 2, Ls / 2)]
+        if h > 0:
+            for e in (-1, 1):
+                x1 = e * Ls / 2
+                slots.append((min(x1, x1 - e * Ws), max(x1, x1 - e * Ws), -h / 2, h / 2))
+                slots.append((-h / 2, h / 2, min(x1, x1 - e * Ws), max(x1, x1 - e * Ws)))
+        yp = math.sqrt(max(rp ** 2 - xo ** 2, 0.0))
+        pA, pB = (xo, -yp), (-yp, xo)
+        lines = [(xo - wf / 2, xo + wf / 2, -yp, lst), (-yp, lst, xo - wf / 2, xo + wf / 2)]
+        gA = [slots[0]] + slots[2::2]
+        gB = [slots[1]] + slots[3::2]
+        # линия не ближе 0,15 к чужой щели (и её перекладинам); линии не встречаются; шлейф выходит за свою щель
+        clash = min(_rdist(lines[0], q) for q in gB) < 0.15 or min(_rdist(lines[1], q) for q in gA) < 0.15
+        clash = clash or _rdist(lines[0], lines[1]) < 0.15 or lst < Ws / 2 + 0.2 or xo > Ls / 2 - 0.5
+    elif P["lay"] == "XD":
+        # «крест» с противофазным питанием: каждая щель питается двумя линиями с противоположных сторон («вертушка»),
+        # порты 1, 2 - щель A (линии x = +xo снизу и x = -xo сверху), порты 3, 4 - щель B (y = +xo справа и y = -xo слева).
+        # Возбуждение пары (1, -1)/√2: квадрупольная мода креста не возбуждается. Все 4 линии на одном слое без пересечений.
+        xo, lst, h = P.get("xo", 2.0), P["lstA"], P.get("hA", 0.0)
+        slots = [(-Ls / 2, Ls / 2, -Ws / 2, Ws / 2), (-Ws / 2, Ws / 2, -Ls / 2, Ls / 2)]
+        if h > 0:
+            for e in (-1, 1):
+                x1 = e * Ls / 2
+                slots.append((min(x1, x1 - e * Ws), max(x1, x1 - e * Ws), -h / 2, h / 2))
+                slots.append((-h / 2, h / 2, min(x1, x1 - e * Ws), max(x1, x1 - e * Ws)))
+        yp = math.sqrt(max(rp ** 2 - xo ** 2, 0.0))
+        lines = [(xo - wf / 2, xo + wf / 2, -yp, lst), (-xo - wf / 2, -xo + wf / 2, -lst, yp),
+                 (-lst, yp, xo - wf / 2, xo + wf / 2), (-yp, lst, -xo - wf / 2, -xo + wf / 2)]
+        pA, pB = (xo, -yp), (yp, xo)
+        ports4 = [(xo, -yp), (-xo, yp), (yp, xo), (-yp, -xo)]
+        gA = [slots[0]] + slots[2::2]
+        gB = [slots[1]] + slots[3::2]
+        clash = min(_rdist(l, q) for l in lines[:2] for q in gB) < 0.15 or min(_rdist(l, q) for l in lines[2:] for q in gA) < 0.15
+        clash = clash or min(_rdist(lines[i], lines[j]) for i in range(4) for j in range(i + 1, 4)) < 0.15
+        clash = clash or lst < Ws / 2 + 0.2 or xo > Ls / 2 - 0.5
     else:
         b = P["b"]
         slots = [(-Ls / 2, Ls / 2, -b - Ws / 2, -b + Ws / 2), (-b - Ws / 2, -b + Ws / 2, -LsB / 2, LsB / 2)]
@@ -150,12 +192,30 @@ def geometry(P):
     rin = P["rv"] - P["dv"] / 2 - 0.25
     rmax = max(math.hypot(max(abs(a), abs(b)), max(abs(c), abs(d))) for a, b, c, d in slots)
     clash = clash or rmax > rin or max(math.hypot(*p) for p in (pA, pB)) > rin + 0.1
-    return dict(slots=slots, lines=lines, ports=[pA, pB], clash=bool(clash))
+    return dict(slots=slots, lines=lines, ports=ports4 if P["lay"] == "XD" else [pA, pB], clash=bool(clash))
+
+
+def lattice_xy(P):
+    """Шаг треугольной сетки и расстояние между рядами, мм. По умолчанию P_LAT = 12,3; параметр pitch задаёт другой шаг
+    (патент допускает 11-13 мм). Ячейка расчёта: прямоугольник шаг x шаг·√3/2, Ds1 = Ds2 = шаг, угол 60°."""
+    pl = float(P.get("pitch", P_LAT) or P_LAT)
+    return pl, pl * math.sqrt(3) / 2
+
+
+def puck_diameter(P):
+    """Диаметр шайбы под нижней накладкой, мм; 0 - сплошная прокладка. Задаётся либо запасом pkm (диаметр = D1 + 2·pkm,
+    шайба следует за патчем при оптимизации), либо числом puck. Ограничен вписыванием в ячейку (зазор до соседей 0,3)."""
+    if P.get("pkm") is not None:
+        d = float(P["D1"]) + 2 * float(P["pkm"])
+    else:
+        d = float(P.get("puck", 0) or 0)
+    return min(d, lattice_xy(P)[1] - 0.3) if d > 0 else 0.0
 
 
 def build(prj, P, mesh):
     G = geometry(P)
-    X, Y = P_LAT / 2, DY / 2
+    PL, PDY = lattice_xy(P)
+    X, Y = PL / 2, PDY / 2
     H = prj.model3d.add_to_history
     prj.schematic.execute_vba_code(
         "Sub Main()\n" + "\n".join('  StoreParameter "%s", "%s"' % (k, repr(float(P[k]))) for k in ("theta", "phi"))
@@ -164,6 +224,7 @@ def build(prj, P, mesh):
     H("materials",
       _mat("Board", P["eps_b"], P["tand_b"], '"0.2","0.5","0.3"') +
       _mat("Spacer", P["eps_d"], P["tand_d"], '"0.15","0.15","0.15"') +
+      _mat("SpBg", P.get("eps_bg", 1.0), P.get("tand_bg", 0.0), '"0.85","0.9","1.0"') +
       _mat("Film", P["eps_f"], P["tand_f"], '"0.8","0.85","0.95"') +
       _mat("Honey", P["eps_h"], P["tand_h"], '"0.95","0.95","0.85"') +
       _mat("Wall", P["eps_w"], P["tand_w"], '"0.9","0.9","0.8"') +
@@ -190,7 +251,15 @@ def build(prj, P, mesh):
     H("pcb", s)
     # стек над L1
     z = 0.0
-    s = _brick("Spacer", "stack", "Spacer", -X, X, -Y, Y, z, z + P["t_d"])
+    pk = puck_diameter(P)
+    if pk > 0:
+        # шайба (puck) под нижней накладкой вместо сплошной прокладки: диэлектрик eps_d только под патчем,
+        # вокруг заполнение eps_bg (воздух). Нет сплошного слоя - слабее поверхностная волна, патч остаётся малым.
+        s = _brick("SpacerBg", "stack", "SpBg", -X, X, -Y, Y, z, z + P["t_d"])
+        s += _cyl("Spacer", "stack", "Spacer", pk / 2, z, z + P["t_d"])
+        s += 'Solid.Insert "stack:SpacerBg", "stack:Spacer"\n'
+    else:
+        s = _brick("Spacer", "stack", "Spacer", -X, X, -Y, Y, z, z + P["t_d"])
     z += P["t_d"]
     s += _brick("Film1", "stack", "Film", -X, X, -Y, Y, z, z + P["t_f"])
     z += P["t_f"]
@@ -213,9 +282,9 @@ def build(prj, P, mesh):
         H("grid", grid_vba(P, z1))
     if int(P["hc"]):
         # явные стенки сот: шестиугольные кольца элемента и 6 соседей, пересечённые с прямоугольником ячейки
-        r_mid = P_LAT / math.sqrt(3)
+        r_mid = PL / math.sqrt(3)
         ro, ri = r_mid + P["wall"] / math.sqrt(3), r_mid - P["wall"] / math.sqrt(3)
-        cents = [(0, 0), (P_LAT, 0), (-P_LAT, 0), (P_LAT / 2, DY), (-P_LAT / 2, DY), (P_LAT / 2, -DY), (-P_LAT / 2, -DY)]
+        cents = [(0, 0), (PL, 0), (-PL, 0), (PL / 2, PDY), (-PL / 2, PDY), (PL / 2, -PDY), (-PL / 2, -PDY)]
         for nm, za, zb in hlayers:
             s = ""
             parts = []
@@ -246,7 +315,7 @@ def build(prj, P, mesh):
               '.SetP1 "False", "%.6g", "%.6g", "%.6g"\n.SetP2 "False", "%.6g", "%.6g", "%.6g"\n'
               '.InvertDirection "False"\n.LocalCoordinates "False"\n.Monitor "True"\n.Radius "0.0"\n'
               '.Wire ""\n.Position "end1"\n.Create\nEnd With\n'
-              % (i + 1, "AB"[i], px, py, zL2, px, py, -t))
+              % (i + 1, "p%d" % (i + 1), px, py, zL2, px, py, -t))
     H("ports", s)
     H("boundaries",
       'With Boundary\n.Xmin "unit cell"\n.Xmax "unit cell"\n.Ymin "unit cell"\n.Ymax "unit cell"\n'
@@ -257,7 +326,7 @@ def build(prj, P, mesh):
       # lat="rect": прямоугольная сетка 12,3 x 10,65 по габариту (нужна TD-решателю, он не берёт косоугольную ячейку)
       + ('.UnitCellFitToBoundingBox "True"\n.UnitCellDs1 "0.0"\n.UnitCellDs2 "0.0"\n.UnitCellAngle "90.0"\n'
          if P.get("lat") == "rect" else
-         '.UnitCellFitToBoundingBox "False"\n.UnitCellDs1 "%.6g"\n.UnitCellDs2 "%.6g"\n.UnitCellAngle "60.0"\n' % (P_LAT, P_LAT)) +
+         '.UnitCellFitToBoundingBox "False"\n.UnitCellDs1 "%.6g"\n.UnitCellDs2 "%.6g"\n.UnitCellAngle "60.0"\n' % (PL, PL)) +
       'End With\n'
       'With FloquetPort\n.Reset\n.SetDialogTheta "0"\n.SetDialogPhi "0"\n'
       '.SetPolarizationIndependentOfScanAnglePhi "0.0", "False"\n.SetSortCode "+beta/pw"\n'
@@ -296,8 +365,8 @@ def build(prj, P, mesh):
       '.ResetSampleIntervals "all"\n%s'
       '.AddSampleInterval "", "", "", "Automatic", "False"\n'
       '.SetNumberOfResultDataSamples "1101"\nEnd With\n'
-      'On Error Resume Next\nFDSolver.SweepMinimumSamples "15"\nOn Error GoTo 0'
-      % (M["cpw"], M["cpw"], M["cpb"], M["minp"], M["maxp"], M["dS"], ad))
+      'On Error Resume Next\nFDSolver.SweepMinimumSamples "%d"\nOn Error GoTo 0'
+      % (M["cpw"], M["cpw"], M["cpb"], M["minp"], M["maxp"], M["dS"], ad, int(M.get("smin", 15))))
     return dict(z1=z1, z2=z2, ztop=ztop)
 
 

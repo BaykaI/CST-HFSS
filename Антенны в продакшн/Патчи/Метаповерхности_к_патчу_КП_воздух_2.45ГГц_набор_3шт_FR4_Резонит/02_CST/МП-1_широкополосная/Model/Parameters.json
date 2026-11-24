@@ -1,0 +1,200 @@
+{
+    "parameters": [
+        {
+            "expr": "8.0",
+            "name": "h",
+            "value": "8.0"
+        },
+        {
+            "expr": "55.0",
+            "name": "G",
+            "value": "55.0"
+        },
+        {
+            "expr": "55.0",
+            "name": "S",
+            "value": "55.0"
+        },
+        {
+            "expr": "0.635",
+            "name": "rp",
+            "value": "0.635"
+        },
+        {
+            "expr": "3.3",
+            "name": "rd",
+            "value": "3.3"
+        },
+        {
+            "expr": "1.5",
+            "name": "td",
+            "value": "1.5"
+        },
+        {
+            "expr": "40.1",
+            "name": "Lx",
+            "value": "40.1"
+        },
+        {
+            "expr": "40.1",
+            "name": "Ly",
+            "value": "40.1"
+        },
+        {
+            "expr": "8.9",
+            "name": "c",
+            "value": "8.9"
+        },
+        {
+            "expr": "9.0",
+            "name": "xf",
+            "value": "9.0"
+        },
+        {
+            "expr": "1.0",
+            "name": "hand",
+            "value": "1.0"
+        },
+        {
+            "expr": "4.5",
+            "name": "eps",
+            "value": "4.5"
+        },
+        {
+            "expr": "0.022",
+            "name": "tand",
+            "value": "0.022"
+        },
+        {
+            "expr": "0.035",
+            "name": "tcu",
+            "value": "0.035"
+        },
+        {
+            "expr": "0.035",
+            "name": "tgnd",
+            "value": "0.035"
+        },
+        {
+            "expr": "0.635",
+            "name": "ri",
+            "value": "0.635"
+        },
+        {
+            "expr": "2.05",
+            "name": "ro",
+            "value": "2.05"
+        },
+        {
+            "expr": "0.5",
+            "name": "tsh",
+            "value": "0.5"
+        },
+        {
+            "expr": "150.0",
+            "name": "Lcx",
+            "value": "150.0"
+        },
+        {
+            "expr": "2.0",
+            "name": "fmin",
+            "value": "2.0"
+        },
+        {
+            "expr": "2.9",
+            "name": "fmax",
+            "value": "2.9"
+        },
+        {
+            "expr": "0.0",
+            "name": "hw",
+            "value": "0.0"
+        },
+        {
+            "expr": "1.0",
+            "name": "tw",
+            "value": "1.0"
+        },
+        {
+            "expr": "1.0",
+            "name": "wdir",
+            "value": "1.0"
+        },
+        {
+            "expr": "5.0",
+            "name": "ga",
+            "value": "5.0"
+        },
+        {
+            "expr": "1.5",
+            "name": "hb",
+            "value": "1.5"
+        },
+        {
+            "expr": "0.5",
+            "name": "rsh",
+            "value": "0.5"
+        },
+        {
+            "expr": "0.0",
+            "name": "stk",
+            "value": "0.0"
+        },
+        {
+            "expr": "28.5",
+            "name": "Ld",
+            "value": "28.5"
+        },
+        {
+            "expr": "4.0",
+            "name": "cd",
+            "value": "4.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "npar",
+            "value": "0.0"
+        },
+        {
+            "expr": "30.0",
+            "name": "Lsp",
+            "value": "30.0"
+        },
+        {
+            "expr": "4.0",
+            "name": "wsp",
+            "value": "4.0"
+        },
+        {
+            "expr": "1.5",
+            "name": "gsp",
+            "value": "1.5"
+        },
+        {
+            "expr": "0.0",
+            "name": "osp",
+            "value": "0.0"
+        },
+        {
+            "expr": "0.0",
+            "name": "circ",
+            "value": "0.0"
+        },
+        {
+            "expr": "0.05",
+            "name": "ce",
+            "value": "0.05"
+        },
+        {
+            "expr": "12.7",
+            "name": "fl",
+            "value": "12.7"
+        },
+        {
+            "expr": "1.6",
+            "name": "flt",
+            "value": "1.6"
+        }
+    ],
+    "version": 1
+}

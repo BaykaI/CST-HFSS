@@ -14,7 +14,7 @@ def mins(f, s, thr=-6):
     return [f[i] for i in range(1, len(f) - 1) if d[i] < d[i - 1] and d[i] <= d[i + 1] and d[i] < thr]
 
 
-print("%-14s %6s %6s %6s %6s  %-22s %-22s" % ("вариант", "K_R", "K_L", "AR_R", "AR_L", "мин |S11|, ГГц", "мин |S22|, ГГц"))
+print("%-14s %6s %6s %6s %6s  %s" % ("вариант", "K_пр", "K_пер", "КЭ_пр", "КЭ_пер", "мин. полного отражения R, ГГц | S21 пр/пер, дБ"))
 for t in sys.argv[1:]:
     try:
         o, m = post.analyze(t)
@@ -24,6 +24,8 @@ for t in sys.argv[1:]:
     f = o["f"]
     rx, tx = (f >= 10.7) & (f <= 12.7), (f >= 14.0) & (f <= 14.5)
     eR, eL = o["eR"], o["eL"]
-    print("%-14s %6.2f %6.2f %6.1f %6.1f  %-22s %-22s" % (
-        t, post.vs(eR)[rx].max(), post.vs(eL)[tx].max(), o["AR_R"][rx].max(), o["AR_L"][tx].max(),
-        " ".join("%.2f" % v for v in mins(f, o["s11"])), " ".join("%.2f" % v for v in mins(f, o["s22"]))))
+    ke = lambda ar: 10 ** (-ar / 20)
+    print("%-14s %6.2f %6.2f %6.2f %6.2f  %s | %.1f / %.1f" % (
+        t, post.vs(eR)[rx].max(), post.vs(eL)[tx].max(), ke(o["AR_R"][rx].max()), ke(o["AR_L"][tx].max()),
+        " ".join("%.2f" % v for v in mins(f, eR, thr=-8)),
+        20 * np.log10(abs(o["s12"][rx]).max()), 20 * np.log10(abs(o["s12"][tx]).max())))

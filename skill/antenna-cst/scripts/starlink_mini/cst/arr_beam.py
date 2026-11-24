@@ -33,7 +33,7 @@ else:
 shutil.copytree(S / src, D / new, ignore=skip)
 log = lambda *a: print(time.strftime("%H:%M:%S"), *a, flush=True)
 pts = arr.lattice(A["sel"])
-w = arr.weights(pts, A)
+w = arr.weights(pts, A, info["P"])
 code = ('  With CombineResults\n    .Reset\n    .SetMonitorType "frequency"\n    .SetOffsetType "phase"\n'
         '    .SetReferenceFrequency "%g"\n    .EnableAutomaticLabeling "False"\n    .SetLabel "%s"\n    .SetNone\n' % (A["fref"], label))
 code += "".join('    .SetExcitationValues "port", "%d", 1, "%.6g", "%.4f"\n' % (i + 1, abs(c), math.degrees(math.atan2(c.imag, c.real)))

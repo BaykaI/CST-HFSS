@@ -28,16 +28,30 @@ N = len(pts)
 vs = lambda g: (1 + abs(g)) / (1 - np.minimum(abs(g), 0.999))
 res = {}
 fig, axs = plt.subplots(1, len(fq), figsize=(4.6 * len(fq), 4.4), dpi=120, squeeze=False)
+NPE = len(S) // N
+NET = info.get("net") or json.loads(sys.argv[3]) if len(sys.argv) > 3 or info.get("net") else None
+if NET:
+    import post
 for j, f0 in enumerate(fq):
     own, leak, full, gA, gB = [], [], [], [], []
     for i in range(N):
-        fa, sa = S["S%d,%s" % (2 * i + 1, label)]
-        fb, sb = S["S%d,%s" % (2 * i + 2, label)]
-        k = int(np.argmin(abs(fa - f0)))
-        a, b = sa[k], sb[k]
+        gs = []
+        for q in range(NPE):
+            fa, sa = S["S%d,%s" % (NPE * i + q + 1, label)]
+            k = int(np.argmin(abs(fa - f0)))
+            gq = sa[k]
+            if NET:
+                # одинаковая идеальная цепь на каждом порту; приближение: активное Г порта не зависит от цепей соседей
+                n11, n21, n22 = post.net_s(NET, np.array([fa[k]]))
+                gq = (n11 + n21 ** 2 * gq / (1 - n22 * gq))[0]
+            gs.append(gq)
+        if NPE == 4:
+            a, b = (gs[0] + gs[1]) / 2, (gs[2] + gs[3]) / 2          # средние по парам (для статистики по щелям A и B)
+        else:
+            a, b = gs
         gA.append(vs(a)); gB.append(vs(b))
         own.append(vs((a - b) / 2)); leak.append(20 * np.log10(abs(a + b) / 2 + 1e-12))
-        full.append(vs(np.sqrt((abs(a) ** 2 + abs(b) ** 2) / 2)))
+        full.append(vs(np.sqrt(sum(abs(q) ** 2 for q in gs) / NPE)))
     own, full = np.array(own), np.array(full)
     res["%.3f" % f0] = dict(
         K_A_median=float(np.median(gA)), K_B_median=float(np.median(gB)),

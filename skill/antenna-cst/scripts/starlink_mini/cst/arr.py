@@ -80,18 +80,26 @@ def grid_polys(P, step=4.0, npt=8):
     return out
 
 
-def weights(pts, A):
-    """Комплексные веса портов A и B каждого элемента: мост 90° (R: B = -j·A, L: B = +j·A) и фаза луча на fref."""
+def weights(pts, A, P=None):
+    """Комплексные веса портов каждого элемента: идеальный мост 90° и фаза луча на fref.
+    2 порта (A, B): RHCP это B = +j·A (щель A вдоль x излучает поле вдоль y; проверено фрагментом a7_best).
+    4 порта (раскладка XD): пары (1, 2) и (3, 4) противофазные, RHCP это пара B = sR·j·пара A, знак sR берётся
+    из обработки ячейки (post.analyze -> sR) и передаётся в A["sR"]."""
     k0 = 2 * math.pi * A["fref"] / C0
     th, ph = math.radians(A["th0"]), math.radians(A["ph0"])
+    four = bool(P) and P.get("lay") == "XD"
+    sR = A.get("sR", 1)
     w = []
     for x, y in pts:
         f = -k0 * (x * math.sin(th) * math.cos(ph) + y * math.sin(th) * math.sin(ph))
-        a = np.exp(1j * f) / math.sqrt(2)
-        # щель A (вдоль x) излучает поле вдоль y, щель B - вдоль x; RHCP (IEEE, e^{jωt}) у нормали: E ~ x - j·y
-        # -> B = +j·A (проверено фрагментом a7_best: при B = -j·A луч левый)
-        b = a * (1j if A["pol"] == "R" else -1j)
-        w += [a, b]
+        if four:
+            a = np.exp(1j * f) / 2.0
+            b = a * (1j * sR if A["pol"] == "R" else -1j * sR)
+            w += [a, -a, b, -b]
+        else:
+            a = np.exp(1j * f) / math.sqrt(2)
+            b = a * (1j if A["pol"] == "R" else -1j)
+            w += [a, b]
     return np.array(w)
 
 
@@ -106,6 +114,7 @@ def build(prj, P, pts, A):
     H("materials",
       cell._mat("Board", P["eps_b"], P["tand_b"], '"0.2","0.5","0.3"') +
       cell._mat("Spacer", P["eps_d"], P["tand_d"], '"0.15","0.15","0.15"') +
+      cell._mat("SpBg", P.get("eps_bg", 1.0), P.get("tand_bg", 0.0), '"0.85","0.9","1.0"') +
       cell._mat("Film", P["eps_f"], P["tand_f"], '"0.8","0.85","0.95"') +
       cell._mat("Honey", P["eps_h"], P["tand_h"], '"0.95","0.95","0.85"') +
       cell._mat("Radome", P["eps_r"], P["tand_r"], '"0.9","0.9","0.9"'))
@@ -156,7 +165,19 @@ def build(prj, P, pts, A):
     H("lines and fences", s)
     # стек
     z = 0.0
-    s = cell._brick("Spacer", "stack", "Spacer", X0, X1, Y0, Y1, z, z + P["t_d"])
+    pk = cell.puck_diameter(P)
+    if pk > 0:
+        # шайбы под нижними накладками вместо сплошной прокладки (как в cell.py): фон SpBg + диск Spacer у каждого элемента
+        H("spacer background", cell._brick("SpacerBg", "stack", "SpBg", X0, X1, Y0, Y1, z, z + P["t_d"]))
+        sp = head + "For i = 0 To UBound(XC)\n"
+        sp += ('With Cylinder\n.Reset\n.Name "pk" & i\n.Component "stack"\n.Material "Spacer"\n.OuterRadius %.4f\n'
+               '.InnerRadius 0\n.Axis "z"\n.Zrange %.4f, %.4f\n.Xcenter XC(i)\n.Ycenter YC(i)\n.Segments "0"\n'
+               '.Create\nEnd With\nIf i > 0 Then Solid.Add "stack:pk0", "stack:pk" & i\n' % (pk / 2, z, z + P["t_d"]))
+        sp += 'Next i\nSolid.Insert "stack:SpacerBg", "stack:pk0"\n'
+        H("pucks", sp)
+        s = ""
+    else:
+        s = cell._brick("Spacer", "stack", "Spacer", X0, X1, Y0, Y1, z, z + P["t_d"])
     z += P["t_d"]
     s += cell._brick("Film1", "stack", "Film", X0, X1, Y0, Y1, z, z + P["t_f"])
     z += P["t_f"]
@@ -200,12 +221,13 @@ def build(prj, P, pts, A):
         H("patches " + nm, s)
     # порты
     s = head + "For i = 0 To UBound(XC)\n"
+    NPE = len(G["ports"])
     for j, (px, py) in enumerate(G["ports"]):
-        s += ('With DiscretePort\n.Reset\n.PortNumber CStr(2 * i + %d)\n.Type "SParameter"\n.Label ""\n.Impedance "50"\n'
+        s += ('With DiscretePort\n.Reset\n.PortNumber CStr(%d * i + %d)\n.Type "SParameter"\n.Label ""\n.Impedance "50"\n'
               '.VoltagePortImpedance "0"\n.Voltage "1"\n.Current "1"\n'
               '.SetP1 "False", XC(i) + (%.4f), YC(i) + (%.4f), %.4f\n.SetP2 "False", XC(i) + (%.4f), YC(i) + (%.4f), %.4f\n'
               '.InvertDirection "False"\n.LocalCoordinates "False"\n.Monitor "False"\n.Radius "0.0"\n'
-              '.Wire ""\n.Position "end1"\n.Create\nEnd With\n' % (j + 1, px, py, zL2, px, py, -t))
+              '.Wire ""\n.Position "end1"\n.Create\nEnd With\n' % (NPE, j + 1, px, py, zL2, px, py, -t))
     s += "Next i\n"
     H("ports", s)
     H("boundaries", 'With Boundary\n.Xmin "expanded open"\n.Xmax "expanded open"\n.Ymin "expanded open"\n'
@@ -231,7 +253,7 @@ def solver_td(prj, P, pts, A):
               '.Set "StepsPerBoxNear", "%g"\n.Set "StepsPerBoxFar", "1"\n'
               '.Set "RatioLimitGeometry", "%g"\n.Set "EquilibrateOn", "1"\n.Set "Equilibrate", "%g"\nEnd With'
               % (s, s, A.get("spb", 20), A.get("ratio", 20), A.get("eq", 1.5)))
-    w = weights(pts, A)
+    w = weights(pts, A, P)
     s = ('With CombineResults\n.Reset\n.SetMonitorType "frequency"\n.SetOffsetType "phase"\n.SetReferenceFrequency "%g"\n'
          '.EnableAutomaticLabeling "False"\n.SetLabel "beam"\n.SetNone\n' % A["fref"])
     s += "".join('.SetExcitationValues "port", "%d", 1, "%.6g", "%.4f"\n' % (i + 1, abs(c), math.degrees(np.angle(c)))
@@ -288,7 +310,7 @@ def main():
         shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
     log = lambda *a: print(time.strftime("%H:%M:%S"), *a, flush=True)
-    log("элементов", len(pts), "портов", 2 * len(pts))
+    log("элементов", len(pts), "портов", len(cell.geometry(dict(cell.DEFAULT, **P))["ports"]) * len(pts))
     de = cell.start_de(clean=False)
     prj = de.new_mws()
     prj_path = d / (tag + ".cst")

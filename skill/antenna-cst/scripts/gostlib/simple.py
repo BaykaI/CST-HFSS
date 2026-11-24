@@ -288,7 +288,7 @@ class Simple:
         ax.add_patch(Rectangle((4, 4), W - 8, H - 8, fill=False, lw=0.9, ec="k", zorder=30))
         line(ax, [(4, 285), (W - 4, 285)], lw=0.5, z=30)
         line(ax, [(4, 12.5), (W - 4, 12.5)], lw=0.5, z=30)
-        ax.text(8, 289.2, self.head + "  -  простой чертёж-пояснение (не ГОСТ)", fontsize=9.5, va="center", zorder=30)
+        ax.text(8, 289.2, self.head + ". Простой чертёж-пояснение, не ГОСТ", fontsize=9.5, va="center", zorder=30)
         ax.text(W - 8, 289.2, "Лист %d из %d" % (n, self.ns), fontsize=9.5, ha="right", va="center", zorder=30)
         ax.text(W / 2, 279.0, title, fontsize=15, weight="bold", ha="center", va="center", zorder=30)
         ax.text(8, 8.3, foot, fontsize=7.3, va="center", zorder=30)

@@ -40,10 +40,10 @@ a1.add_patch(Polygon(cell._hexring_pts(0, 0, r_mid), closed=True, fc="none", ec=
 for (x0, x1, y0, y1) in G["slots"]:
     a1.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="white", ec="k", lw=0.8))
 for i, (x0, x1, y0, y1) in enumerate(G["lines"]):
-    a1.add_patch(Rectangle((min(x0, x1), min(y0, y1)), abs(x1 - x0), abs(y1 - y0), fc=("#1f4e8c", "#c0392b")[i], ec="none"))
+    a1.add_patch(Rectangle((min(x0, x1), min(y0, y1)), abs(x1 - x0), abs(y1 - y0), fc=("#1f4e8c", "#c0392b")[(2 * i) // len(G["lines"])], ec="none"))
 for i, (px, py) in enumerate(G["ports"]):
     a1.plot(px, py, "o", ms=8, mfc="yellow", mec="k")
-    a1.annotate("порт %d (%s)" % (i + 1, "AB"[i]), (px, py), (px + (0.6 if px >= 0 else -3.2), py - 1.0), fontsize=9)
+    a1.annotate("порт %d" % (i + 1), (px, py), (px + (0.6 if px >= 0 else -3.2), py - 1.0), fontsize=9)
 for k in range(int(P["nv"])):
     a = math.radians(P.get("va", 180.0 / P["nv"])) + 2 * math.pi * k / P["nv"]
     a1.add_patch(Circle((P["rv"] * math.cos(a), P["rv"] * math.sin(a)), P["dv"] / 2, fc="k"))
@@ -67,7 +67,7 @@ a1.set_aspect("equal")
 a1.grid(True, color="0.9")
 a1.set_xlabel("x, мм")
 a1.set_ylabel("y, мм")
-a1.set_title("План ячейки %s × %s мм (вариант щелей «%s»)" % (c(2 * X), c(2 * Y), "Т" if P["lay"] == "T" else "Г"))
+a1.set_title("План ячейки %s × %s мм (вариант щелей «%s»)" % (c(2 * X), c(2 * Y), {"T": "Т", "X": "крест", "XD": "крест, 4 линии"}.get(P["lay"], "Г")))
 txt = ("щели L1: %s × %s мм (белые)\nлинии L2: %s мм, шлейфы A %s, B %s\nзабор: %d отв. ⌀%s на r %s\n"
        "накладки: ⌀%s (оранж.), ⌀%s (фиол.)\nсоты: шестигранник по оси стенки" %
        (c(P["Ls"]), c(P["Ws"]), c(P["wf"]), c(P["lstA"]), c(P["lstB"]), P["nv"], c(P["dv"]), c(P["rv"]), c(P["D1"]), c(P["D2"])))
