@@ -105,7 +105,7 @@ def evaluate(mode, d, W=None):
         D = d["DR"].get(2.45, 7.5)
         J = (-W["wG"] * (G - 7.0) + W["wE"] * max(0, 0.7 - Ea) + W["wK"] * max(0, Kmax - 1.6))
         s.update(Eax_min=Ea, G_mean=G, D=D)
-    elif mode in ("bw2", "dir2", "lp2", "bw3", "lp3"):
+    elif mode in ("bw2", "dir2", "lp2", "bw3", "lp3", "dir3", "lp4", "lh1"):
         return evaluate2(mode, d, W)
     else:
         raise ValueError(mode)
@@ -200,6 +200,32 @@ def evaluate2(mode, d, W=None):
         J = (4.0 * Eabs + 8.0 * max(0.0, Kmax - 1.36) + 1.5 * max(0.0, 0.16 - wK) / 0.16
              + 0.5 * max(0.0, 6.6 - Gt) + 1.0 * dmin / 0.05)
         s.update(absE_max=Eabs, Gtot=Gt)
+    elif mode == "lp4":
+        # 25.11: «чтобы прям демонстрировали разные свойства»: чистая линейная поляризация (|КЭ| <= 0,1) при K_стU <= 1,4
+        Eabs = float(np.abs(inband(fa, ax)).max())
+        GT = d.get("GT") or {}
+        Gt = float(np.mean([gl(d, "GT", q) for q in (2.40, 2.45, 2.50)])) if GT else 7.0
+        J = (10.0 * Eabs + 6.0 * max(0.0, Kmax - 1.40) + 1.0 * max(0.0, 0.15 - wK) / 0.15
+             + 0.5 * max(0.0, 6.6 - Gt) + 0.5 * dmin / 0.05)
+        s.update(absE_max=Eabs, Gtot=Gt)
+    elif mode == "lh1":
+        # смена направления вращения: левая КП (КЭ на оси <= -0,7) в рабочей полосе при K_стU <= 1,4
+        Emax = float(inband(fa, ax).max())                  # ближе всего к правой
+        wE, bE = band_width(fa, ax <= -0.7)
+        J = (6.0 * max(0.0, Emax + 0.7) + 2.0 * Emax + 6.0 * max(0.0, Kmax - 1.40) - 3.0 * min(wE, 0.12)
+             + 0.5 * dmin / 0.05)
+        s.update(Eax_max=Emax, wEL=wE, E07L=bE)
+    elif mode == "dir3":
+        # наибольшее усиление правой КП при КП и согласовании как у патча (КЭ >= 0,7 в 2,42-2,48, K_стU <= 1,4)
+        G = float(np.mean([gl(d, "GR", q) for q in (2.40, 2.45, 2.50)]))
+        D = gl(d, "DR", 2.45)
+        wE, bE = band_width(fa, ax >= 0.7)
+        cE = 0.5 * (bE[0] + bE[1]) if bE else None
+        Ec = float(inband(fa, ax, 2.42, 2.48).min())
+        J = (-2.0 * (G - PATCH["G"]) + 5.0 * max(0.0, 0.70 - Ec) + 2.0 * max(0.0, 0.06 - wE) / 0.06
+             + 5.0 * max(0.0, Kmax - 1.40) + (1.5 * max(0.0, abs(cE - 2.455) - 0.02) / 0.03 if cE else 1.5)
+             + 0.5 * dmin / 0.05)
+        s.update(G_mean=G, D245=D, wE=wE, E07=bE, Ecore_min=Ec)
     else:
         raise ValueError(mode)
     s["J"] = float(J)

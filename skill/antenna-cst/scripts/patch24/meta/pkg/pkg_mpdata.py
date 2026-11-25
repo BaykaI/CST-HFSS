@@ -10,8 +10,8 @@ CST не запускает. JSON служебный (в разделе "service
 
 Код выхода: 0 без ошибок, 2 ошибки сборки: медь колец ближе HOLE_KEEP к оси стойки, check_geom не пуст, нет места
 ни под ключ, ни под метку ориентации (у рисунка без симметрии поворота на 90°), толщина FR4 не из ряда Резонита,
-параметры платы в kit.json отличаются от расчёта больше GEOM_TOL, неверное обозначение (у двухслойной МП нет
-designation_low и designation_top), нет данных прогона, винт длиннее 40 мм. При ошибках JSON не пишется, с --draft
+параметры платы в kit.json отличаются от расчёта больше GEOM_TOL, неверное обозначение (у МП из нескольких плат нет
+обозначения одной из плат), нет данных прогона, винт длиннее 40 мм. При ошибках JSON не пишется, с --draft
 пишется для просмотра пробного набора (код выхода всё равно 2).
 
 kit.json: {"base_tag": "b0", "items": [{"key", "title", "tag", "designation", "execution", "params"}, ...]}
@@ -19,13 +19,17 @@ kit.json: {"base_tag": "b0", "items": [{"key", "title", "tag", "designation", "e
   проверок: <папка>\<тег>\cuts.npz берётся раньше runs\<тег>\cuts.npz);
   у элемента: "ref_freqs" [f1, f0, f2] в ГГц (по умолчанию 2,40/2,45/2,50; f0 средняя, рабочая полоса f1...f2),
   "kind" wide | gain | tune | pol (иначе по словам title), "tol" [тег | {"tag", "label"}], "gerber_dir" (иначе key);
-  у двухслойной МП (params["low"], нижняя плата как в mslib.low_params) "designation_low" и "designation_top".
+  у МП из нескольких плат обозначение каждой платы: "designation_low" (плата params["low"]), "designation_top"
+  (основная плата, params без вложенных словарей), "designation_top2" (плата params["top2"]).
 
-Двухслойная МП: две платы, нижняя (params["low"], её gm от меди патча) и верхняя (params без low). В характеристиках
-у элемента board это верхняя плата (как раньше единственная), boards[] обе платы снизу вверх (у однослойной одна),
-у каждой role low | top | single, name «нижняя» | «верхняя» | "", designation, gerber_dir (<key>_нижняя,
-<key>_верхняя, у однослойной key), свой ключ, метка, симметрия и описание. Крепление одно на МП: ярусы втулок tiers[]
-(под нижнюю плату и между платами) и один длинный винт через обе платы в стойку патча.
+МП из одной, двух или трёх плат (mslib.sub_params): нижняя плата params["low"], основная (params без low и top2),
+третья над основной params["top2"], gm каждой от меди патча. В характеристиках у элемента board это верхняя плата
+(как раньше единственная), boards[] все платы снизу вверх, n_boards их число, two_layer истина при двух и трёх
+платах. У каждой платы role low | top | top2 | single (роль в параметрах: при трёх платах основная плата top стоит
+посередине) и name по месту в пакете (board_names): "" у одной платы, «нижняя», «верхняя» у двух, «нижняя»,
+«средняя», «верхняя» у трёх. Дальше designation, gerber_dir (<key>_<name>, у одной платы key), свой ключ, метка,
+симметрия и описание. Крепление одно на МП: ярусы втулок tiers[] (под нижнюю плату и между платами, у яруса where
+«под нижнюю плату», «между платами», «между нижней и средней платами») и один крепёж через все платы в стойку патча.
 
 Правила (одни для всех документов):
   полоса (K_стU <= 1,4 и <= 2, КЭ >= 0,7 на оси, КЭ >= 0,7 и >= 0,6 в конусе 45°) это участок всего диапазона
@@ -133,6 +137,14 @@ FF_TOL = 0.0015              # монитор дальнего поля совп
 TAU_KE_MAX = 0.9             # при |КЭ| больше этого ось эллипса не определена (эллипс почти круг)
 KEY_DEFAULT = (0.0, 23.5)    # ключ ориентации, как в ms_gerber.py
 KEY_KEEP = 1.5               # ключ ⌀1,6 ставится, если медь не ближе 1,5 мм к его оси (как ms_gerber.py, pkg_eskd.py)
+# смещённый ключ: если в штатном месте ключа медь, а рисунок платы не симметричен при повороте на 90°, ключевое
+# отверстие ⌀1,6 сдвигается вдоль кромки от штатного места к свободной от меди зоне (его сверлит завод)
+KEY_SHIFT_CU = 1.5           # от края смещённого ключа до меди не меньше, мм
+KEY_SHIFT_BUSH = 1.0         # от края смещённого ключа до края втулки ⌀5 на угловом отверстии не меньше, мм
+KEY_SHIFT_EDGE = 2.0         # от края смещённого ключа до края платы не меньше, мм
+KEY_SHIFT_STEP = 1.0         # шаг перебора смещения вдоль кромки, мм (целые миллиметры в таблице отверстий)
+KEY_SHIFT_MAX = 10.0         # наибольшее смещение от штатного места, мм (ключ остаётся рядом с ключом платы патча)
+KEY_BUSH_D = 5.0             # наружный диаметр втулки (и размер гайки М2,5 под ключ), мм
 FR4_STD = (0.5, 0.8, 1.0, 1.2, 1.5, 2.0)              # толщины FR4 Резонита, мм (иная толщина: ошибка сборки)
 GM_MIN = 0.5                 # при меньшем зазоре втулок нет, плата МП лежит на плате патча (или на нижней плате)
 SPACERS = (3, 5, 8, 10, 12, 15, 20)                    # втулки полиамидные (нейлон) ⌀5/⌀2,7 без резьбы, ходовой ряд, мм
@@ -162,8 +174,16 @@ TRIM_TOL = 0.1               # допуск укороченного винта 
 PA = "полиамид (нейлон)"     # материал крепежа одним словом во всех документах
 GEOM_TOL = 0.015             # размеры платы в наборе и в расчёте совпадают с этой точностью, мм (иначе ошибка)
 LEN_KEYS = ("am", "amy", "pm", "pmy", "wm", "cm", "Sm", "tm", "gm")   # размеры платы МП, мм
-RUN_KEYS = ("gpu", "ff", "cuts", "mesh_fine", "mesh_xf")             # настройки расчёта, не параметры платы
-ROLE_RU = {"low": "нижняя", "top": "верхняя", "single": ""}
+RUN_KEYS = ("gpu", "ff", "cuts", "mesh_fine", "mesh_xf", "gap_min")  # настройки расчёта, не параметры платы
+#                 (gap_min это порог проверки зазора между кольцами в mslib.check_geom, геометрию он не меняет)
+ROLE_RU = {"low": "нижняя", "top": "верхняя", "top2": "верхняя", "single": ""}   # старое имя: имена плат даёт
+#                                  board_names() по числу плат (при трёх платах основная плата top «средняя»)
+ROLES = ("low", "top", "top2")   # платы МП снизу вверх: нижняя (params["low"]), основная, третья (params["top2"])
+SUB_KEYS = ("low", "top2")       # вложенные словари дополнительных плат в параметрах МП
+NAME_SETS = {1: [""], 2: ["нижняя", "верхняя"], 3: ["нижняя", "средняя", "верхняя"]}
+NAME_FORMS = {"нижняя": ("нижнюю", "нижней"), "средняя": ("среднюю", "средней"), "верхняя": ("верхнюю", "верхней")}
+DES_KEY = {"low": "designation_low", "top": "designation_top", "top2": "designation_top2"}
+N_WORD = {1: "одна плата", 2: "две платы", 3: "три платы"}
 VERDICT = dict(wide_mhz=5.0, wide_kmax=2.0, gain_db=(1.0, 0.3), tune_mhz=(40.0, 15.0), pol_lin=(0.3, 0.5),
                pol_left=-0.7, hpbw_deg=2.0, joint_mhz=(20.0, 5.0))
 # wide: свойство по совместной полосе (K_стU ≤ 1,4 и КЭ ≥ 0,7 на оси одновременно, связный участок с f0): шире, чем у
@@ -177,6 +197,8 @@ KEEP = dict(
     ke_same=0.05,           # КЭ на оси на f0 и худший КЭ в конусе 45° на f0
     ke_req=0.7,             # круговая поляризация на оси на f0 сохранена, если КЭ не ниже 0,7
     g_same=0.3,             # КУ в зените, дБ
+    eff_same=0.02,          # полный КПД на опорных частотах: снижение до 0,02 (около 0,1 дБ) считается сохранением
+    kmin_same=0.05,         # глубина наименьшего минимума K_стU: ухудшение до 0,05 считается сохранением
     pol_ideal=0.2,          # поляризационная МП: |КЭ| в рабочей полосе не больше 0,2 без оговорки
     edge_mhz=5.0,           # минимум K_стU ближе этого к краю рабочей полосы называется «на краю»
     tol_joint=0.15,         # допуски: совместная полоса уже номинала больше чем на 15 %
@@ -603,7 +625,7 @@ class Run:
         self.theta_max = float(self.th.max())
         self.sign = self._cp_sign()
         # зонды дальнего поля: знаковый КЭ (+ правая)
-        self.fa = self.ke_axis = self.ke_cone = None
+        self.fa = self.ke_axis = self.ke_cone = self.ke_cone_abs = None
         self.probe45 = {}
         if "probe_0_0_f" in d.files:
             self.fa = d["probe_0_0_f"].astype(float)
@@ -614,6 +636,8 @@ class Run:
                     self.probe45[float(mm.group(1))] = self.sign * np.interp(self.fa, d[k[:-2] + "_f"], d[k])
             if self.probe45:
                 self.ke_cone = np.min(np.array(list(self.probe45.values())), axis=0)
+                # у линейной поляризации худшим считается наибольший |КЭ| по азимутам (дальше всего от линейной)
+                self.ke_cone_abs = np.max(np.abs(np.array(list(self.probe45.values()))), axis=0)
             self._probe_check()
         # полные сечения ДН
         self.cuts, self.cuts_path = None, None
@@ -735,7 +759,7 @@ class Run:
 
     # --- КЭ
     def ke_at(self, fq, which="axis"):
-        y = self.ke_axis if which == "axis" else self.ke_cone
+        y = self.ke_axis if which == "axis" else self.ke_cone_abs if which == "cone_abs" else self.ke_cone
         return None if y is None else float(np.interp(fq, self.fa, y))
 
     # --- КУ, КНД
@@ -846,6 +870,17 @@ class Run:
         b["full"] = c["full"]
         return b
 
+    def beam_sum(self, fq, p0):
+        """Ширина главного лепестка суммы правой и левой КП (полная мощность, её даёт сложение мощностей при двух
+        ортогональных положениях линейной антенны) в сечении φ = p0: словарь как у hpbw() или None."""
+        c = self.cut(fq, p0, "circ")
+        if c is None:
+            return None
+        tot = 10 ** (np.asarray(c["main"]) / 10) + 10 ** (np.asarray(c["cross"]) / 10)
+        b = hpbw(c["th"], 10 * np.log10(np.maximum(tot / tot.max(), 1e-12)))
+        b["full"] = c["full"]
+        return b
+
     def fb_db(self, fq):
         """Отношение полной мощности в зените к мощности в надире, дБ (только по cuts.npz)."""
         c = self.cuts
@@ -904,6 +939,80 @@ def key_hole():
     except OSError:
         pass
     return dict(corner=abs(mslib.HOLES[0][0]), corner_d=2.7, key=KEY_DEFAULT, key_d=1.6)
+
+
+def key_place(Pb):
+    """Место ключевого отверстия ⌀1,6 одной платы МП (параметры без вложенных low и top2). Единый источник для
+    сверловки, чертежей, наглядного листа, паспорта и методички.
+    Штатное место (как на плате патча), если медь не ближе KEY_KEEP к его оси. Иначе у рисунка, который меняется при
+    повороте на 90°, ближайшее место вдоль той же кромки с шагом KEY_SHIFT_STEP (сначала в сторону +x), где от края
+    отверстия до меди не меньше KEY_SHIFT_CU, до края втулки ⌀5 на угловом отверстии не меньше KEY_SHIFT_BUSH, до края
+    платы не меньше KEY_SHIFT_EDGE. Возвращает dict(use, xy, shift (смещение вдоль x со знаком, 0 на штатном месте),
+    std_xy, d, clearance (от оси до меди), cu_edge, bush_edge, board_edge (от края отверстия), std_clear,
+    free_corner (в сторону смещения до угла платы колец нет))."""
+    kh = key_hole()
+    Pb = {k: v for k, v in Pb.items() if k not in ("low", "top2")}
+    kx, ky = float(kh["key"][0]), float(kh["key"][1])
+    r = float(kh["key_d"]) / 2
+    Sm = float(Pb["Sm"])
+    c = float(kh["corner"])
+    rings = mslib.ring_polys(Pb)
+
+    def meas(x, y):
+        cl = float(mslib.hole_clearance(Pb, holes=[(x, y)]))
+        bush = min(math.hypot(x - sx * c, y - sy * c) for sx in (-1, 1) for sy in (-1, 1)) - r - KEY_BUSH_D / 2
+        return cl, cl - r, bush, Sm / 2 - max(abs(x), abs(y)) - r
+
+    cl0, cu0, bush0, edge0 = meas(kx, ky)
+    out = dict(use=cl0 >= KEY_KEEP, xy=(kx, ky), shift=0.0, std_xy=(kx, ky), d=float(kh["key_d"]), clearance=cl0,
+               cu_edge=cu0, bush_edge=bush0, board_edge=edge0, std_clear=cl0, free_corner=False)
+    if out["use"]:
+        return out
+    keys = {_poly_key(o) for _, o, _, _ in rings}
+    if keys == {_poly_key([(-y, x) for x, y in o]) for _, o, _, _ in rings}:
+        return out                                   # рисунок не меняется при повороте на 90°: ключ не нужен
+    n = 1
+    while n * KEY_SHIFT_STEP <= KEY_SHIFT_MAX + 1e-9:
+        for sg in (1, -1):
+            x = kx + sg * n * KEY_SHIFT_STEP
+            cl, cu, bush, edge = meas(x, ky)
+            if cu >= KEY_SHIFT_CU - 1e-9 and bush >= KEY_SHIFT_BUSH - 1e-9 and edge >= KEY_SHIFT_EDGE - 1e-9:
+                free = not any(sg * (px - x) > 0 and py > ky - r - KEY_SHIFT_CU for _, o, _, _ in rings
+                               for px, py in o)
+                out.update(use=True, xy=(float(x), ky), shift=float(x - kx), clearance=cl, cu_edge=cu,
+                           bush_edge=bush, board_edge=edge, free_corner=free)
+                return out
+        n += 1
+    return out
+
+
+def key_shift(b):
+    """Смещение ключа платы вдоль кромки со знаком, мм (0: ключ на штатном месте или его нет). b: плата из файла
+    характеристик (board_json) или словарь board_one."""
+    k = b.get("key") if isinstance(b.get("key"), dict) else None
+    if k is None:
+        k = b.get("keyplace") or {}
+    return float(k.get("shift") or 0.0) if k.get("use") else 0.0
+
+
+def key_side(dx):
+    """Сторона смещения ключа на виде со стороны колец, ключ у верхней (дальней) кромки."""
+    return "вправо" if dx > 0 else "влево"
+
+
+def key_shift_words(b, ref="ключа платы патча", full=True):
+    """«смещён на 3 мм вправо от ключа платы патча, к углу платы без колец (вид со стороны колец, ключ у дальней
+    кромки)»; пустая строка, если ключ на штатном месте."""
+    dx = key_shift(b)
+    if abs(dx) < 1e-9:
+        return ""
+    k = b.get("key") if isinstance(b.get("key"), dict) else (b.get("keyplace") or {})
+    s = "смещён на %s мм %s от %s" % (fg(abs(dx)), key_side(dx), ref)
+    if k.get("free_corner"):
+        s += ", к углу платы без колец"
+    if full:
+        s += " (вид со стороны колец, ключ у дальней кромки)"
+    return s
 
 
 def _poly_key(poly, nd=3):
@@ -1048,14 +1157,51 @@ def depth_check_text(stud=True, short=False):
                           STUD_TURNS_MIN, fc(STUD_TURNS_MIN * PITCH, 2), STUD_TURNS_MIN + 1))
 
 
+def board_names(n):
+    """Имена плат МП снизу вверх по их числу: одна «», две «нижняя», «верхняя», три «нижняя», «средняя», «верхняя»."""
+    n = int(n)
+    if n in NAME_SETS:
+        return list(NAME_SETS[n])
+    return ["%d-я снизу" % (i + 1) for i in range(n)]
+
+
+def name_acc(name):
+    """Винительный падеж имени платы: «нижнюю»."""
+    return NAME_FORMS.get(name, (name, name))[0]
+
+
+def name_gen(name):
+    """Родительный (он же дательный, творительный, предложный) падеж имени платы: «нижней»."""
+    return NAME_FORMS.get(name, (name, name))[1]
+
+
+def n_boards_text(n):
+    """«две платы», «три платы»."""
+    return N_WORD.get(int(n), "%d плат" % int(n))
+
+
+def between_text(names, n):
+    """Где стоит ярус втулок n (с нуля): «под нижнюю плату», «между платами», «между нижней и средней платами»."""
+    if len(names) == 1:
+        return "под плату МП"
+    if n == 0:
+        return "под %s плату" % name_acc(names[0])
+    if len(names) == 2:
+        return "между платами"
+    return "между %s и %s платами" % (name_gen(names[n - 1]), name_gen(names[n]))
+
+
 def board_params(P):
-    """Платы МП снизу вверх: [(role, словарь платы без вложенной low)], role low | top | single (mslib.low_params)."""
+    """Платы МП снизу вверх: [(role, словарь платы без вложенных low и top2)], role low | top | top2 | single
+    (mslib.low_params, mslib.top2_params). Основная плата (params без вложенных) при нескольких платах имеет role top.
+    Имена плат по их числу даёт board_names(): при трёх платах основная плата «средняя», третья (top2) «верхняя»."""
     P = dict(P)
-    Q = mslib.low_params(P)
-    top = {k: v for k, v in P.items() if k != "low"}
-    if Q:
-        return [("low", Q), ("top", top)]
-    return [("single", top)]
+    Q = mslib.sub_params(P, "low")
+    T = mslib.sub_params(P, "top2")
+    top = {k: v for k, v in P.items() if k not in SUB_KEYS}
+    if not Q and not T:
+        return [("single", top)]
+    return ([("low", Q)] if Q else []) + [("top", top)] + ([("top2", T)] if T else [])
 
 
 def mount_info(P):
@@ -1067,21 +1213,23 @@ def mount_info(P):
     st = float(BASEP["ga"])                                                # стойки патча М2,5×5
     errors, warnings = [], []
     boards = board_params(P)
+    names = board_names(len(boards))
     two = len(boards) > 1
     tiers, prev, stack = [], 0.0, tp
     for n, (role, B) in enumerate(boards):
         gap = round(float(B["gm"]) - prev, 3)
         sp = gap >= GM_MIN - 1e-9
         pieces, cut = (spacer_set(gap) if sp else ([], None))
-        below = "плата патча" if n == 0 else "нижняя плата"
-        above = {"low": "нижняя плата", "top": "верхняя плата"}.get(role, "плата МП")
-        t = dict(n=n + 1, role=role, gap=gap, spacer=sp, pieces=pieces, cut=cut, below=below, above=above)
+        below = "плата патча" if n == 0 else "%s плата" % names[n - 1]
+        above = ("%s плата" % names[n]) if two else "плата МП"
+        t = dict(n=n + 1, role=role, name=names[n], gap=gap, spacer=sp, pieces=pieces, cut=cut, below=below,
+                 above=above, where=between_text(names, n))
         t["short"], t["text"] = _tier_short(t), _tier_text(t)
         tiers.append(t)
         if not sp and gap > 1e-6:
             warnings.append("зазор %s мм (%s) меньше %s мм: втулок нет, %s лежит на %s (в расчёте зазор %s мм)" % (
-                fg(gap), "под нижней платой" if role == "low" else "между платами" if n else "над патчем",
-                fc(GM_MIN, 1), "плата МП" if role == "single" else above, "плате патча" if n == 0 else "нижней плате",
+                fg(gap), t["where"] if two else "над патчем",
+                fc(GM_MIN, 1), above, "плате патча" if n == 0 else "%s плате" % name_gen(names[n - 1]),
                 fg(gap)))
         stack += (gap if sp else 0.0) + float(B["tm"])
         prev = float(B["gm"]) + float(B["tm"])
@@ -1096,6 +1244,11 @@ def mount_info(P):
     if stud:
         worst = fz["lim"][1]
         over_min = fz["L"] - STUD_TOL - ENGAGE_MAX - (stack + stack_tol) - NUT_H
+        if over_min < -1e-6:                 # высокий пакет (много плат и втулок): шпилька длиннее, чтобы при худшем
+            add = int(math.ceil(-over_min - 1e-6))   # сочетании допусков гайка сидела на резьбе всей высотой
+            fz["L"] += add
+            fz["over"] = round(fz["over"] + add, 3)
+            over_min += add
         if over_min < -1e-6:
             warnings.append("шпилька %d мм при наибольшем ввинчивании и наибольшей толщине пакета не выходит из гайки "
                             "на %s мм" % (fz["L"], fc(-over_min, 2)))
@@ -1110,12 +1263,11 @@ def mount_info(P):
         sp_short = t["short"] if t["spacer"] else "нет, плата МП лежит на плате патча"
         sp_text = ("на каждую стойку " + t["text"]) if t["spacer"] else "втулок нет, плата МП лежит на плате патча"
     else:
-        t1, t2 = tiers
-        sp_short = "под нижнюю плату %s, между платами %s" % (
-            t1["short"] if t1["spacer"] else "нет (лежит на плате патча)",
-            t2["short"] if t2["spacer"] else "нет (верхняя лежит на нижней)")
-        sp_text = "на каждую стойку под нижнюю плату %s, между платами %s" % (
-            t1["text"] if t1["spacer"] else "втулок нет", t2["text"] if t2["spacer"] else "втулок нет")
+        sp_short = ", ".join("%s %s" % (t["where"], t["short"] if t["spacer"] else (
+            "нет (лежит на плате патча)" if t["n"] == 1 else "нет (%s лежит на %s)" % (
+                t["name"], name_gen(names[t["n"] - 2])))) for t in tiers)
+        sp_text = "на каждую стойку " + ", ".join("%s %s" % (
+            t["where"], t["text"] if t["spacer"] else "втулок нет") for t in tiers)
     cnt = {}
     for t in tiers:
         for p in t["pieces"] + ([t["cut"]["blank"]] if t["cut"] else []):
@@ -1156,12 +1308,13 @@ def mount_info(P):
             "Полиамидных винтов М2,5 длиннее %d мм в продаже обычно нет, поэтому вместо них ставят шпильку М2,5 из "
             "полиамидного резьбового прутка с полиамидной гайкой сверху. Шпилька ввинчивается в стойку на %d оборота "
             "(%s мм при шаге резьбы %s мм), её длина равна толщине пакета (плата патча, втулки, платы МП) плюс %s мм "
-            "с округлением вверх до целого мм, допуск ±%s мм" % (
+            "с округлением вверх до целого мм, допуск ±%s мм. У высокого пакета из нескольких плат шпилька берётся "
+            "длиннее на целое число мм, чтобы при худшем сочетании допусков гайка сидела на резьбе всей высотой" % (
                 fc(ENGAGE_MIN, 1), fc(ENGAGE_MAX, 1), ", ".join(str(s) for s in SCREWS), fc(ENGAGE_CUT, 1), tol_t,
                 SCREWS[-1], STUD_TURNS, fc(ENGAGE_STUD, 1), fc(PITCH, 2), fc(ENGAGE_STUD + NUT_H + STUD_OVER, 1),
                 fc(STUD_TOL, 1)))
     t0 = tiers[0]
-    out = dict(n_boards=len(boards), tiers=tiers, spacer=spacer, pieces=list(t0["pieces"]), cut=t0["cut"],
+    out = dict(n_boards=len(boards), names=names, tiers=tiers, spacer=spacer, pieces=list(t0["pieces"]), cut=t0["cut"],
                 stack=stack, stack_tol=stack_tol, fastener=fz["kind"], screw_L=L, trim_to=trim,
                 stud_L=(fz["L"] if stud else None), stud_tol=(STUD_TOL if stud else None), nut=stud,
                 stud_over=fz["over"], turns=(STUD_TURNS if stud else None), screw_calc=_up01(stack + ENGAGE_CUT),
@@ -1210,6 +1363,10 @@ def alt_column(mount, tm=None):
     tiers = mount["tiers"]
     tp = float(mount["t_patch"])
     nb = int(mount["n_boards"])
+    names = mount.get("names") or board_names(nb)
+    low_acc = ("%s плату" % name_acc(names[0])) if nb > 1 else "плату МП"
+    low_ins = ("%s платой" % name_gen(names[0])) if nb > 1 else "платой МП"
+    top_acc = ("%s плату" % name_acc(names[-1])) if nb > 1 else "плату МП"
     if tm is None:
         tm = (float(mount["stack"]) - tp - sum(t["gap"] for t in tiers if t["spacer"])) / max(nb, 1)
     parts, short, gaps, cnt = [], [], [], {}
@@ -1229,8 +1386,7 @@ def alt_column(mount, tm=None):
         parts.append("%s как в основном варианте, сквозь %s, %s и плату патча отрезок %d мм полиамидного винта "
                      "М2,5×%d со срезанной головкой, %d оборота в стойку антенны (%s мм), над %s он выходит на "
                      "%s мм" % (t1["text"], "неё" if len(t1["pieces"]) + (1 if t1["cut"] else 0) == 1 else "них",
-                                "нижнюю плату" if nb > 1 else "плату МП", Ls, blank, STUD_TURNS, fc(ENGAGE_STUD, 1),
-                                "нижней платой" if nb > 1 else "платой МП", fg(over)))
+                                low_acc, Ls, blank, STUD_TURNS, fc(ENGAGE_STUD, 1), low_ins, fg(over)))
         short.append("втулка %s, сквозь неё отрезок %d мм винта М2,5×%d без головки" % (t1["short"], Ls, blank))
         add("Винт М2,5×%d %s полиамидный (срезать головку, отрезок %d мм)" % (blank, STD_SCREW, Ls))
         gaps.append((t1["gap"], t1["gap"], 0.0))
@@ -1258,9 +1414,10 @@ def alt_column(mount, tm=None):
         if abs(ec) > ALT_ERR + 1e-9:
             return None
         kinds = ["«розетка-розетка»" if (first_ff and i == 0) else "«вилка-розетка»" for i in range(len(Lc))]
-        s = "между платами " + " и ".join("стойка %s %s мм" % (k, fg(L_)) for k, L_ in zip(kinds, Lc))
+        wh = t.get("where") or "между платами"
+        s = wh + " " + " и ".join("стойка %s %s мм" % (k, fg(L_)) for k, L_ in zip(kinds, Lc))
         if first_ff:
-            s += ", навернуть до упора в нижнюю плату"
+            s += ", навернуть до упора в %s" % low_acc
         if abs(ec) > 1e-6:
             s += " (зазор %s мм вместо %s)" % (fg(sum(Lc)), fg(t["gap"]))
         parts.append(s)
@@ -1268,8 +1425,8 @@ def alt_column(mount, tm=None):
             sk_ = "%s %s мм" % (kinds[0].strip("«»"), " + ".join(fg(L_) for L_ in Lc))
         else:
             sk_ = " + ".join("%s %s мм" % (k.strip("«»"), fg(L_)) for k, L_ in zip(kinds, Lc))
-        short.append("между платами стойки %s%s" % (sk_, (" (зазор %s вместо %s)" % (fg(sum(Lc)), fg(t["gap"])))
-                                                     if abs(ec) > 1e-6 else ""))
+        short.append("%s стойки %s%s" % (wh, sk_, (" (зазор %s вместо %s)" % (fg(sum(Lc)), fg(t["gap"])))
+                                         if abs(ec) > 1e-6 else ""))
         for k, L_ in zip(kinds, Lc):
             add("Стойка М2,5×%s %s полиамидная" % (fg(L_), k))
         gaps.append((t["gap"], sum(Lc), ec))
@@ -1279,11 +1436,10 @@ def alt_column(mount, tm=None):
         short.append("гайка М2,5")
         add("Гайка М2,5 %s полиамидная" % STD_NUT)
     else:
-        parts.append("сверху на %s полиамидный винт М2,5×%d в резьбу стойки" % (
-            "верхнюю плату" if nb > 1 else "плату МП", ALT_TOP))
+        parts.append("сверху на %s полиамидный винт М2,5×%d в резьбу стойки" % (top_acc, ALT_TOP))
         short.append("сверху винт М2,5×%d" % ALT_TOP)
         add("Винт М2,5×%d %s полиамидный" % (ALT_TOP, STD_SCREW))
-    return dict(text="; ".join(parts).replace("; ", ", "), parts=parts, short=", ".join(short),
+    return dict(text=", ".join(parts), parts=parts, short=", ".join(short),
                 lines=sorted(cnt.items()), gaps=gaps, max_err=max(abs(g[2]) for g in gaps))
 
 
@@ -1294,7 +1450,7 @@ ALT_HEAD = ("Допустимая замена шпильки с гайкой, �
             % fc(ALT_ERR, 1))
 
 
-ROLE_ORDER = {"low": 0, "single": 0, "top": 1}
+ROLE_ORDER = {"low": 0, "single": 0, "top": 1, "top2": 2}
 PART_ORDER = ("stud", "screw", "bush", "nut")      # шпильки из прутка это детали без чертежа (раздел «Детали», после
 #                                                    плат), затем прочие изделия по наименованию: винт, втулка, гайка
 PART_SECTION = {"asm": "Сборочные единицы", "board": "Детали", "stud": "Детали", "screw": "Прочие изделия",
@@ -1425,7 +1581,8 @@ def width_digit(S):
 
 
 def board_one(Pb, role="single"):
-    """Одна плата МП (словарь без вложенной low): кольца, ключ, метка, симметрия, ошибки этой платы."""
+    """Одна плата МП (словарь без вложенных low и top2): кольца, ключ, метка, симметрия, ошибки этой платы.
+    Имя платы (name) по роли предварительное, board_info() ставит его по числу плат (board_names)."""
     rings = mslib.ring_polys(Pb)
     am = float(Pb["am"])
     amy = float(Pb.get("amy") or am)
@@ -1433,9 +1590,10 @@ def board_one(Pb, role="single"):
     pmy = float(Pb.get("pmy") or pm)
     N = int(Pb["Nm"])
     Ny = int(Pb.get("Nmy") or N)
-    kh = key_hole()
-    kc = mslib.hole_clearance(Pb, holes=[kh["key"]])
-    use_key = kc >= KEY_KEEP
+    kp = key_place(Pb)                               # штатное место ключа или смещённое вдоль кромки
+    kh = dict(key_hole(), key=tuple(kp["xy"]))
+    kc = kp["std_clear"]
+    use_key = kp["use"]
     keys = {_poly_key(o) for _, o, _, _ in rings}
     rot90 = {_poly_key([(-y, x) for x, y in o]) for _, o, _, _ in rings}
     sym90 = keys == rot90
@@ -1496,7 +1654,7 @@ def board_one(Pb, role="single"):
                 wm=float(Pb["wm"]), cm=float(Pb.get("cm") or 0), rot=float(Pb.get("rot") or 0),
                 Sm=float(Pb["Sm"]), tm=tm, gm=float(Pb["gm"]), side=int(Pb["ms_side"]),
                 shape=int(Pb.get("ms_shape") or 0), eps_m=float(Pb["eps_m"]), tand_m=float(Pb["tand_m"]),
-                use_key=use_key, key_clear=kc, keyhole=kh, mark=mark, sym90=sym90, err=err, hole_clear=hc, gap=gap,
+                use_key=use_key, key_clear=kc, keyhole=kh, keyplace=kp, mark=mark, sym90=sym90, err=err, hole_clear=hc, gap=gap,
                 z_bot=z_bot, z_top=z_bot + tm + float(Pb["tcu"]), errors=errors, warnings=warnings)
 
 
@@ -1506,6 +1664,8 @@ def board_info(params):
     с вложенной low), mount (крепление на всю МП), errors/warnings всех плат и крепления."""
     P = ms_full(params)
     layers = [board_one(B, role) for role, B in board_params(P)]
+    for L, nm in zip(layers, board_names(len(layers))):
+        L["name"] = nm                                 # имя по месту в пакете плат: нижняя, средняя, верхняя
     top = layers[-1]
     two = len(layers) > 1
     bi = dict(top)
@@ -1515,13 +1675,17 @@ def board_info(params):
         errors += [pre + x for x in L["errors"]]
         warnings += [pre + x for x in L["warnings"]]
     if two:
-        e2 = mslib.check_geom(P)                       # обе платы и зазор между ними
+        e2 = mslib.check_geom(P)                       # все платы и зазоры между ними
         if e2 and not any(x["err"] and x["err"] in e2 for x in layers):
-            errors.append("геометрия двухслойной МП: %s" % e2)
+            errors.append("геометрия многослойной МП: %s" % e2)
+        for a, b in zip(layers[:-1], layers[1:]):      # соседние платы не пересекаются
+            if not e2 and a["gm"] + a["tm"] + float(P["tcu"]) > b["gm"] - 1.0 + 1e-9:
+                errors.append("%s плата не помещается над %s (зазор между платами меньше 1 мм)" % (
+                    b["name"], name_gen(a["name"])))
     mt = mount_info(P)
     errors += mt.pop("errors")
     warnings += mt.pop("warnings")
-    bi.update(P=P, layers=layers, two=two, mount=mt, errors=errors, warnings=warnings,
+    bi.update(P=P, layers=layers, two=two, n_layers=len(layers), mount=mt, errors=errors, warnings=warnings,
               hole_clear_min=min(L["hole_clear"] for L in layers))
     return bi
 
@@ -1597,7 +1761,10 @@ def board_json(bi, designation="", gerber_dir=""):
                 pm=bi["pm"], pmy=bi["pmy"], wm=bi["wm"], cm=bi["cm"], rot=bi["rot"], Sm=bi["Sm"], tm=bi["tm"],
                 gm=bi["gm"], side=bi["side"], shape=bi["shape"], eps_m=bi["eps_m"], tand_m=bi["tand_m"],
                 hole_clear=bi["hole_clear"], hole_keep=mslib.HOLE_KEEP,
-                key=dict(use=bi["use_key"], xy=list(kh["key"]), d=kh["key_d"], clearance=bi["key_clear"]),
+                key=dict(use=bi["use_key"], xy=list(kh["key"]), d=kh["key_d"], clearance=bi["key_clear"],
+                         shift=float(bi["keyplace"]["shift"]), std_xy=list(bi["keyplace"]["std_xy"]),
+                         cu_edge=bi["keyplace"]["cu_edge"], bush_edge=bi["keyplace"]["bush_edge"],
+                         board_edge=bi["keyplace"]["board_edge"], free_corner=bool(bi["keyplace"]["free_corner"])),
                 corner=dict(xy=kh["corner"], d=kh["corner_d"]), mark=bi["mark"], sym90=bi["sym90"],
                 same_diag=bi["same_diag"], n_corner=bi["n_corner"], n_hole=bi["n_hole"], loop=bi.get("loop"),
                 z_bot=bi["z_bot"], z_top=bi["z_top"], text=board_text(bi), text_short=board_text(bi, short=True),
@@ -1626,7 +1793,7 @@ def params_diff(pa, pb, tol=GEOM_TOL):
 
     def walk(a, b, pre):
         for k in sorted(set(ms_keys(a)) | set(ms_keys(b))):
-            if k in RUN_KEYS or k == "low":
+            if k in RUN_KEYS or k in SUB_KEYS:
                 continue
             va, vb = a.get(k), b.get(k)
             if _num(va or 0) and _num(vb or 0):
@@ -1636,11 +1803,12 @@ def params_diff(pa, pb, tol=GEOM_TOL):
             elif (va or 0) != (vb or 0):
                 out.append((pre + k, va, vb, False))
     walk(A, B, "")
-    la, lb = mslib.low_params(A), mslib.low_params(B)
-    if (la is None) != (lb is None):
-        out.append(("low", "есть" if la else "нет", "есть" if lb else "нет", False))
-    elif la:
-        walk(la, lb, "low.")
+    for sk in SUB_KEYS:
+        la, lb = mslib.sub_params(A, sk), mslib.sub_params(B, sk)
+        if (la is None) != (lb is None):
+            out.append((sk, "есть" if la else "нет", "есть" if lb else "нет", False))
+        elif la:
+            walk(la, lb, sk + ".")
     return out
 
 
@@ -1648,9 +1816,13 @@ def param_name(k):
     """Имя параметра по-русски: «зазор над патчем», у нижней платы «нижняя плата: зазор над патчем»."""
     if k == "low":
         return "нижняя плата"
+    if k == "top2":
+        return "третья плата"
     pre = ""
     if k.startswith("low."):
         pre, k = "нижняя плата: ", k[4:]
+    elif k.startswith("top2."):
+        pre, k = "третья плата: ", k[5:]
     return pre + PARAM_RU.get(k, (k, ""))[0]
 
 
@@ -1700,6 +1872,30 @@ def _runs_index():
             idx.append((d.name, m.get("params") or {}, m.get("mesh") or {}, dn.stat().st_mtime))
         _RUNS_IDX = idx
     return _RUNS_IDX
+
+
+def mesh_name_of(ms):
+    """Имя сетки по словарю mesh из metrics.json (как Run.mesh_name)."""
+    ms = ms or {}
+    for nm, ref in (("грубая", PL.MESH_COARSE), ("мелкая", PL.MESH_FINE), ("сверхмелкая", MESH_XF)):
+        if ms and all(ms.get(k) == v for k, v in ref.items()):
+            return nm
+    return "иная"
+
+
+def same_geom_meshes(run):
+    """На каких сетках посчитана та же геометрия, что у run (включая сам run): отсортированный список имён."""
+    out = {run.mesh_name()}
+    for tag, p, ms, _ in _runs_index():
+        if tag == run.tag or not ms:
+            continue
+        if any(run.params.get(k) != p.get(k) for k in ("eps", "tand", "fmin", "fmax")):
+            continue
+        if params_diff(run.params, p, tol=0.0):
+            continue
+        out.add(mesh_name_of(ms))
+    order = {"грубая": 0, "мелкая": 1, "сверхмелкая": 2, "иная": 3}
+    return sorted(out, key=lambda s_: order.get(s_, 9))
 
 
 def same_geom_tag(run, mesh):
@@ -1757,6 +1953,16 @@ def load_kit(path):
                     tol_nom = Run(tg, cuts_dir)
                 except (FileNotFoundError, ValueError):
                     tol_nom = None
+        # номинал той же геометрии на мелкой сетке, если он не номинал паспорта и не номинал допусков: третья сетка
+        # для проверки сходимости (в таблице допусков отдельной строкой)
+        mesh_noms = []
+        if r.mesh_name() != "мелкая" and not (tol_nom is not None and tol_nom.mesh_name() == "мелкая"):
+            tg = same_geom_tag(r, PL.MESH_FINE)
+            if tg:
+                try:
+                    mesh_noms.append(Run(tg, cuts_dir))
+                except (FileNotFoundError, ValueError):
+                    pass
         bi = board_info(it.get("params") or r.params)
         errors += bi["errors"]
         warnings += bi["warnings"]
@@ -1780,16 +1986,20 @@ def load_kit(path):
         des = it.get("designation") or ""
         gdir = it.get("gerber_dir") or key
         if bi["two"]:
-            dl, dt = it.get("designation_low") or "", it.get("designation_top") or ""
-            if not dl or not dt:
-                errors.append("у двухслойной МП нет обозначений плат designation_low и designation_top")
-            if dl and dt and dl == dt:
-                errors.append("у нижней и верхней плат одно обозначение %s" % dl)
-            if des and dl and des != dl and des != dt:
-                warnings.append("обозначение МП %s не совпадает ни с нижней (%s), ни с верхней (%s) платой" % (
-                    des, dl, dt))
-            dess = [dl, dt]
-            gdirs = ["%s_%s" % (gdir, ROLE_RU["low"]), "%s_%s" % (gdir, ROLE_RU["top"])]
+            roles = [L["role"] for L in bi["layers"]]
+            dess = [str(it.get(DES_KEY[r_]) or "") for r_ in roles]
+            miss = [DES_KEY[r_] for r_, d_ in zip(roles, dess) if not d_]
+            if miss:
+                errors.append("у МП из %s нет обозначений плат: %s" % (
+                    {2: "двух плат", 3: "трёх плат"}.get(len(roles), "%d плат" % len(roles)), ", ".join(miss)))
+            for a_ in range(len(dess)):
+                for b_ in range(a_ + 1, len(dess)):
+                    if dess[a_] and dess[a_] == dess[b_]:
+                        errors.append("у %s и %s плат одно обозначение %s" % (
+                            name_gen(bi["layers"][a_]["name"]), name_gen(bi["layers"][b_]["name"]), dess[a_]))
+            if des and all(dess) and des not in dess:
+                warnings.append("обозначение МП %s не совпадает ни с одной из её плат (%s)" % (des, ", ".join(dess)))
+            gdirs = ["%s_%s" % (gdir, L["name"]) for L in bi["layers"]]
         else:
             dess, gdirs = [des], [gdir]
         for i_, (d_, L) in enumerate(zip(dess, bi["layers"])):
@@ -1799,7 +2009,8 @@ def load_kit(path):
             L["designation"], L["gerber_dir"] = d_, gdirs[i_]
         ref, f0, band = ref_of(it)
         out.append(dict(item=it, key=key, title=it.get("title") or "", kind=guess_kind(it), run=r,
-                        color=SERIES[n % len(SERIES)], board=bi, tol=tol, tol_nom=tol_nom, designation=des,
+                        color=SERIES[n % len(SERIES)], board=bi, tol=tol, tol_nom=tol_nom, mesh_noms=mesh_noms,
+                        designation=des,
                         execution=it.get("execution") or "", pdiff={k: (a, b) for k, a, b, _ in pd}, ref=ref, f0=f0,
                         band=band, gerber_dir=gdir, errors=errors, warnings=warnings))
     seen = {}
@@ -1865,6 +2076,9 @@ def run_chars(run, ref, f0, band, win):
             E["cone_min_band"] = dict(KE=v, f=fv)
             E["band_cone_0.7"] = band_rule(run.fa, run.ke_cone, ">=", KE_THR, f0, band, pct=False)
             E["band_cone_0.6"] = band_rule(run.fa, run.ke_cone, ">=", KE_THR2, f0, band, pct=False)
+            E["cone_abs_at"] = {fk(q): run.ke_at(q, "cone_abs") for q in ref}
+            va, fva = max_in_band(run.fa, run.ke_cone_abs, band)
+            E["cone_abs_max_band"] = dict(KE=va, f=fva)
     c["KE"] = E
     # совместная полоса: согласование и круговая поляризация на оси одновременно
     c["joint"] = (joint_band(run.f, run.K, run.fa, run.ke_axis, f0, band) if run.ke_axis is not None else None)
@@ -1903,23 +2117,26 @@ def run_chars(run, ref, f0, band, win):
         pol["field_at"][fk(q)] = dict(ex=[ex.real / nrm, ex.imag / nrm], ey=[ey.real / nrm, ey.imag / nrm])
     c["pol"] = pol
     # ДН: 2θ0,5р правой КП
-    hp, rng, fb = {}, {}, {}
+    hp, rng, fb, hps = {}, {}, {}, {}
     fulls = []
     for q in ref:
-        d = {}
+        d, ds = {}, {}
         for p0 in CUT_PHIS:
             b = run.beam(q, p0)
             d[str(p0)] = None if b is None else dict(w=b["w"], left=b["left"], right=b["right"], lvl=b["lvl"],
                                                      peak_th=b["peak_th"], full=b["full"])
             if b is not None:
                 fulls.append(b["full"])
+            bs = run.beam_sum(q, p0)
+            ds[str(p0)] = None if bs is None else dict(w=bs["w"], left=bs["left"], right=bs["right"])
         hp[fk(q)] = d
+        hps[fk(q)] = ds
         ws = [v["w"] for v in d.values() if v and v["w"] is not None]
         rng[fk(q)] = [min(ws), max(ws)] if ws else None
         fb[fk(q)] = run.fb_db(q)
     full = bool(fulls) and all(fulls)
     c["DN"] = dict(full=full, theta=[-180, 180] if full else [-round(run.theta_max), round(run.theta_max)],
-                   hpbw_R=hp, hpbw_R_range=rng, fb_db=fb if run.cuts is not None else {})
+                   hpbw_R=hp, hpbw_R_range=rng, hpbw_S=hps, fb_db=fb if run.cuts is not None else {})
     return c
 
 
@@ -2052,14 +2269,16 @@ def keep_rows(kind, mp, base, f0, band=None):
     rows = []
     # наибольший K_стU в рабочей полосе
     km, kb = round(mp["K"]["max_band"]["K"], 2), round(base["K"]["max_band"]["K"], 2)
+    dk = float(mp["K"]["max_band"]["K"]) - float(base["K"]["max_band"]["K"])   # разность без округления: 1,354 против
+    #                                                   1,290 это хуже на 0,064, а не «ровно порог 0,06»
     if km > Kp["k_req"] + 1e-9:
         rows.append(_row("K_max_band", "bad", "наибольший K_стU в рабочей полосе %s, выше требования %s (у патча %s)" % (
             fc(km, 2), req, fc(kb, 2)), "K_стU в рабочей полосе до %s, выше %s" % (fc(km, 2), req), "согласования"))
-    elif km - kb > Kp["k_same"] + 1e-9:
+    elif dk > Kp["k_same"] + 1e-9:
         rows.append(_row("K_max_band", "cost", "наибольший K_стU в рабочей полосе %s против %s у патча (требование не "
-                         "больше %s выполнено)" % (fc(km, 2), fc(kb, 2), req),
+                         "больше %s выполнено, запас %s)" % (fc(km, 2), fc(kb, 2), req, fc(Kp["k_req"] - km, 2)),
                          "K_стU в рабочей полосе до %s против %s" % (fc(km, 2), fc(kb, 2))))
-    elif kb - km > Kp["k_same"] + 1e-9:
+    elif -dk > Kp["k_same"] + 1e-9:
         rows.append(_row("K_max_band", "good", "наибольший K_стU в рабочей полосе ниже, %s против %s у патча" % (
             fc(km, 2), fc(kb, 2)), "K_стU в рабочей полосе до %s против %s" % (fc(km, 2), fc(kb, 2))))
     else:
@@ -2086,6 +2305,27 @@ def keep_rows(kind, mp, base, f0, band=None):
                              "%s шире на %d МГц" % (nm, d)))
         else:
             rows.append(_row("K_band_1.4", "same", "%s %s" % (nm, pair), "%s %d МГц (у патча %d МГц)" % (nm, ma, mb)))
+    # полоса K_стU ≤ 2 (её тоже меряют в опыте 1): сужение называется, даже если полоса 1,4 сохранена
+    k2 = "band_%s" % fc(K_THR[1], 1).replace(",", ".")
+    A2, B2 = mp["K"].get(k2) or {}, base["K"].get(k2) or {}
+    m2a, m2b = A2.get("mhz"), B2.get("mhz")
+    nm2 = "полоса K_стU ≤ %s" % fc(K_THR[1], 0)
+    if m2a is not None and m2b is not None and _seg(A2) and _seg(B2):
+        d = m2a - m2b
+        tol = max(Kp["bw_same"][0], Kp["bw_same"][1] * m2b)
+        pair = _pair(_seg(A2), _seg(B2))
+        if d < -tol:
+            rows.append(_row("K_band_2.0", "cost", "%s уже на %d МГц, %s" % (nm2, -d, pair),
+                             "%s уже на %d МГц (%d против %d МГц)" % (nm2, -d, m2a, m2b)))
+        elif d > tol:
+            rows.append(_row("K_band_2.0", "good", "%s шире на %d МГц, %s" % (nm2, d, pair),
+                             "%s шире на %d МГц" % (nm2, d)))
+        else:
+            rows.append(_row("K_band_2.0", "same", "%s %s" % (nm2, pair),
+                             "%s %d МГц (у патча %d МГц)" % (nm2, m2a, m2b)))
+    elif m2b is not None and m2a is None:
+        rows.append(_row("K_band_2.0", "cost", "%s у %s ГГц с МП нет (у патча %d МГц)" % (
+            nm2.replace("полоса", "полосы"), f0s, m2b), "%s нет" % nm2.replace("полоса", "полосы")))
     # положение минимумов K_стU относительно рабочей полосы (называется по данным)
     tm, in_m, _ = mins_place_text(mp["K"], band)
     tb, in_b, _ = mins_place_text(base["K"], band)
@@ -2095,8 +2335,13 @@ def keep_rows(kind, mp, base, f0, band=None):
         else "минимума K_стU нет"
     strict_m = mins_place_text(mp["K"], band)[2]
     strict_b = mins_place_text(base["K"], band)[2]
+    msb = base["K"].get("minima") or []
+    shallow = bool(ms and msb and min(m["K"] for m in ms) - min(m["K"] for m in msb) > Kp["kmin_same"] + 1e-9)
     if strict_m:                                   # есть минимум строго внутри рабочей полосы
         rows.append(_row("K_minima", "good" if not strict_b else "same", "%s %s (у патча %s)" % (head, tm, tb), sh))
+    elif in_m and shallow:                         # минимум на краю полосы и заметно мельче, чем у патча: это хуже
+        rows.append(_row("K_minima", "cost", "%s мельче, чем у патча, и стоит на краю полосы: %s (у патча %s)" % (
+            head, tm, tb), sh))
     elif in_m:                                     # минимум на самом краю рабочей полосы: назван, не цена и не выигрыш
         rows.append(_row("K_minima", "same" if not strict_b else "cost", "%s %s (у патча %s)" % (head, tm, tb), sh))
     else:
@@ -2174,6 +2419,62 @@ def keep_rows(kind, mp, base, f0, band=None):
             else:
                 rows.append(_row("KE_cone", "same", "худший КЭ в конусе 45° %s у патча" % tail,
                                  "КЭ в конусе 45° на %s ГГц %s" % (f0s, fc(c2, 2))))
+    if kind == "pol" and E and E.get("cone_abs_at"):
+        # вне оси у линейной поляризации худшим считается наибольший |КЭ| по азимутам конуса 45°
+        refs = sorted(float(k) for k in E["cone_abs_at"])
+        vals = [E["cone_abs_at"].get(fk(q)) for q in refs]
+        valb = [(Eb.get("cone_abs_at") or {}).get(fk(q)) for q in refs]
+        mf, bf = E["cone_abs_at"].get(fk(f0)), (Eb.get("cone_abs_at") or {}).get(fk(f0))
+        if all(v is not None for v in vals) and all(v is not None for v in valb) and mf is not None and bf is not None:
+            # тот же показатель у МП и у патча (наибольший |КЭ| по азимутам); цель МП линейная поляризация, поэтому
+            # лучше то, что ближе к нулю
+            vmax = max(vals)
+            tri_, trb_ = " / ".join(fc(v, 2) for v in vals), " / ".join(fc(v, 2) for v in valb)
+            amax_ = max(abs(v) for v in (E.get("axis_range_band") or [0, 0]))
+            m2, b2 = round(mf, 2), round(bf, 2)
+            body = "наибольший |КЭ| в конусе 45° на %s ГГц %s против %s у патча (на оси в рабочей полосе не больше %s)" % (
+                ref_text(refs), tri_, trb_, fc(amax_, 2))
+            sh_ = "|КЭ| в конусе 45° на %s ГГц %s против %s" % (f0s, fc(m2, 2), fc(b2, 2))
+            if b2 - m2 > Kp["ke_same"] + 1e-9:
+                rows.append(_row("KE_cone_abs", "good", "вне оси поляризация тоже ближе к линейной, чем у патча: " + body,
+                                 sh_))
+            elif m2 - b2 > Kp["ke_same"] + 1e-9:
+                rows.append(_row("KE_cone_abs", "cost", "вне оси поляризация дальше от линейной, чем у патча: " + body,
+                                 sh_))
+            else:
+                rows.append(_row("KE_cone_abs", "same", body, sh_))
+        elif all(v is not None for v in vals):
+            vmax = max(vals)
+            tri_ = " / ".join(fc(v, 2) for v in vals)
+            amax_ = max(abs(v) for v in (E.get("axis_range_band") or [0, 0]))
+            if vmax > Kp["pol_ideal"] + 1e-9:
+                rows.append(_row("KE_cone_abs", "cost",
+                                 "вне оси поляризация дальше от линейной: наибольший |КЭ| в конусе 45° на %s ГГц %s (на "
+                                 "оси в рабочей полосе не больше %s)" % (ref_text(refs), tri_, fc(amax_, 2)),
+                                 "|КЭ| в конусе 45° до %s" % fc(vmax, 2)))
+            else:
+                rows.append(_row("KE_cone_abs", "same", "наибольший |КЭ| в конусе 45° на %s ГГц %s" % (
+                    ref_text(refs), tri_), "|КЭ| в конусе 45° до %s" % fc(vmax, 2)))
+    # полный КПД на опорных частотах (потери в FR4 плат МП и рассогласование)
+    refs_e = sorted(float(k) for k in ((mp.get("G") or {}).get("eff_at") or {}))
+    ea = [at(mp, "G", "eff_at", q) for q in refs_e]
+    eb_ = [at(base, "G", "eff_at", q) for q in refs_e]
+    if refs_e and all(v for v in ea) and all(v for v in eb_):
+        dmin = min(a_ - b_ for a_, b_ in zip(ea, eb_))
+        dmax = max(a_ - b_ for a_, b_ in zip(ea, eb_))
+        tri_a, tri_b = " / ".join(fc(v, 2) for v in ea), " / ".join(fc(v, 2) for v in eb_)
+        iw = min(range(len(ea)), key=lambda i_: ea[i_] - eb_[i_])       # частота с наибольшим снижением
+        db_ = 10 * math.log10(ea[iw] / eb_[iw])
+        if dmin < -Kp["eff_same"] - 1e-9:
+            rows.append(_row("eff", "cost", "полный КПД на %s ГГц ниже, %s против %s у патча (до %s дБ)" % (
+                ref_text(refs_e), tri_a, tri_b, fsign(db_, 2)),
+                "полный КПД %s против %s" % (fc(ea[iw], 2), fc(eb_[iw], 2))))
+        elif dmax > Kp["eff_same"] + 1e-9 and dmin >= 0:
+            rows.append(_row("eff", "good", "полный КПД на %s ГГц выше, %s против %s у патча" % (
+                ref_text(refs_e), tri_a, tri_b), "полный КПД %s против %s" % (fc(max(ea), 2), fc(max(eb_), 2))))
+        else:
+            rows.append(_row("eff", "same", "полный КПД на %s ГГц %s (у патча %s)" % (
+                ref_text(refs_e), tri_a, tri_b), "полный КПД %s (у патча %s)" % (tri_a, tri_b)))
     # КУ в зените (у направленной МП это само свойство, у поляризационной сравнивается КУ по обеим поляризациям)
     if kind != "gain":
         gk, gn, rid = (("Gtot_at", "КУ по обеим поляризациям в зените", "Gtot_f0") if kind == "pol" else
@@ -2190,7 +2491,198 @@ def keep_rows(kind, mp, base, f0, band=None):
                 rows.append(_row(rid, "cost", "%s на %s ГГц ниже, %s" % (gn, f0s, pair), sh, "усиления"))
             else:
                 rows.append(_row(rid, "same", "%s на %s ГГц %s" % (gn, f0s, pair), sh))
+    if kind not in ("gain", "pol"):
+        # КНД правой КП: у направленной МП это само свойство (строка DR_f0 вывода), у поляризационной он не
+        # оценивается. У остальных МП о КУ правой КП уже сказано, поэтому строка без текста (silent): она нужна,
+        # чтобы D_R в таблицах был окрашен по тому же порогу, что G_R и D
+        ra, rb = at(mp, "G", "DR_at", f0), at(base, "G", "DR_at", f0)
+        if ra is not None and rb is not None:
+            a2, b2 = round(ra, 2), round(rb, 2)
+            d = round(a2 - b2, 2)
+            dn = "КНД правой КП D_R в зените"
+            pair = "%s против %s дБи у патча (%s дБ)" % (fc(a2, 2), fc(b2, 2), fsign(d, 2))
+            sh = "КНД правой КП %s против %s дБи" % (fc(a2, 2), fc(b2, 2))
+            if d <= -Kp["g_same"] + 1e-9:
+                rows.append(_row("DR_f0", "cost", "%s на %s ГГц ниже, %s" % (dn, f0s, pair), sh))
+            else:
+                mk_ = "good" if d >= Kp["g_same"] - 1e-9 else "same"
+                r_ = _row("DR_f0", mk_, ("%s на %s ГГц выше, %s" if mk_ == "good" else "%s на %s ГГц %s") % (
+                    dn, f0s, pair), sh)
+                r_["silent"] = True
+                rows.append(r_)
+    da, db_ = at(mp, "G", "Dtot_at", f0), at(base, "G", "Dtot_at", f0)
+    if da is not None and db_ is not None:
+        # направленность по полной мощности. У поляризационной МП она названа словами (её D_R падает и о
+        # направленности не говорит); у остальных МП о направленности уже сказано по правой КП, поэтому строка
+        # без текста (silent): она нужна только для окраски таблиц по тому же порогу
+        a2, b2 = round(da, 2), round(db_, 2)
+        d = round(a2 - b2, 2)
+        dn = "КНД по обеим поляризациям D в зените"
+        pair = "%s против %s дБи у патча (%s дБ)" % (fc(a2, 2), fc(b2, 2), fsign(d, 2))
+        sh = "КНД по обеим поляризациям %s против %s дБи" % (fc(a2, 2), fc(b2, 2))
+        if d <= -Kp["g_same"] + 1e-9:
+            rows.append(_row("Dtot_f0", "cost", "%s на %s ГГц ниже, %s" % (dn, f0s, pair), sh))
+        else:
+            mk_ = "good" if d >= Kp["g_same"] - 1e-9 else "same"
+            r_ = _row("Dtot_f0", mk_, ("%s на %s ГГц выше, %s" if mk_ == "good" else "%s на %s ГГц %s") % (
+                dn, f0s, pair), sh)
+            r_["silent"] = kind != "pol"
+            rows.append(r_)
     return rows
+
+
+def keep_rule_text(kst="K_стU", kinds=()):
+    """Пороги, меньше которых отличие от патча считается сохранением (и не окрашивается): одна формулировка для
+    сводного листа, наглядного листа и паспорта. Для полос порог это большее из двух чисел, как в keep_rows.
+    kinds - виды МП набора: у широкополосной добавляется порог совместной полосы, у направленной порог ширины луча
+    (пороги строк самого свойства, VERDICT)."""
+    Kp = KEEP
+    s = ("по полосам %s большее из двух чисел, %d МГц и %d %% полосы патча, по полосе КЭ большее из %d МГц и %d %% "
+         "полосы патча, по %s %s, по КЭ %s, по КУ и КНД %s дБ, по КПД %s" % (
+             kst, Kp["bw_same"][0], round(100 * Kp["bw_same"][1]), Kp["ke_bw_same"][0],
+             round(100 * Kp["ke_bw_same"][1]), kst, fc(Kp["k_same"], 2), fc(Kp["ke_same"], 2), fc(Kp["g_same"], 1),
+             fc(Kp["eff_same"], 2)))
+    if "wide" in kinds:
+        s += ", по совместной полосе %d МГц" % VERDICT["joint_mhz"][1]
+    if "gain" in kinds:
+        s += ", по ширине луча %s°" % fc(VERDICT["hpbw_deg"], 0)
+    return s
+
+
+MARK_SHOWN = ("good", "cost", "bad")     # отметки, которые видны: лучше / хуже при выполненном требовании / требование
+#                                          не выполнено; «сохранено» (same) и строки без оценки не отмечаются
+
+
+def row_mark(v, rid):
+    """Отметка строки rid таблицы характеристик по выводу v (verdict): good | cost | bad или None (строка не
+    отмечается). Одна функция отметок для сводного листа, наглядного листа и паспорта: одна и та же величина одной и
+    той же МП отмечена везде одинаково."""
+    m = ((v or {}).get("marks") or {}).get(rid)
+    return m if m in MARK_SHOWN else None
+
+
+def mark_rule(items, kst="K_стU", colors=True):
+    """Правило отметок строк словами, одно для сводного листа, наглядного листа и паспорта (по нему работают
+    keep_rows и verdict). items: [{key, kind}]. colors: с названиями цветов (листы), иначе словами «лучше» и «хуже»
+    (паспорт). -> {thr: пороги, skip: что не оценивается, minima: как оценивается строка минимумов K_стU}."""
+    its = [(it.get("key") or "", it.get("kind") or "") for it in items]
+    kinds = [k for _, k in its]
+    skip = ["ось поляризации τ"]
+    nog = [key for key, k in its if k != "gain"]
+    if nog and len(nog) < len(its):
+        skip.append("ширина луча у %s (сужение луча не %s свойство)" % (join_and(nog), "её" if len(nog) == 1 else "их"))
+    elif nog:
+        skip.append("ширина луча")
+    pol = [key for key, k in its if k == "pol"]
+    if pol:
+        one = len(pol) == 1
+        skip.append("у %s с линейной поляризацией также КУ и КНД правой КП и полоса КЭ ≥ %s на оси (%s мощность "
+                    "переходит в линейную поляризацию, поэтому оцениваются КУ и КНД по обеим поляризациям, а из "
+                    "значений |КЭ| лучше то, которое ближе к нулю)" % (
+                        join_and(pol), fc(KE_THR, 1), "её" if one else "их"))
+    g, y = (" (зелёным)", " (жёлтым)") if colors else ("", "")
+    minima = ("%s: лучше, чем у патча%s, если хотя бы один минимум с МП стоит "
+              "внутри рабочей полосы, а у патча внутри неё минимума нет, хуже%s, если внутри полосы минимума с МП нет "
+              "(все вне полосы либо лучший на её краю, ближе %d МГц, и при этом мельче, чем у патча, больше чем на %s "
+              "или у патча минимум внутри полосы)" % (
+                  ("Строка минимумов %s оценивается целиком" if colors else "Минимумы %s оцениваются вместе") % kst,
+                  g, y, KEEP["edge_mhz"], fc(KEEP["kmin_same"], 2)))
+    return dict(thr=keep_rule_text(kst, kinds), skip=join_and(skip) if len(skip) < 3 else ", ".join(skip),
+                minima=minima)
+
+
+TOL_NEAR_K = 0.01     # отклонения, при которых до требования K_стU остаётся меньше этого, названы в разделе допусков
+
+
+def tol_margin(tol, req=None, near=TOL_NEAR_K):
+    """Запас наибольшего K_стU в рабочей полосе до требования при посчитанных отклонениях. Одно правило и одни данные
+    для раздела допусков паспорта и таблицы методических указаний.
+    -> {req, ok [отклонения с данными], worst (отклонение с наибольшим K_стU), kw (его значение), over [отклонения, у
+    которых значение до округления выше требования], near [отклонения с запасом меньше near; если таких нет и нет
+    over, а запас меньше 0,03, то одно худшее]}."""
+    req = KEEP["k_req"] if req is None else req
+    ok = [t for t in (tol or []) if not t.get("missing") and (t.get("K_max") or {}).get("K") is not None]
+    if not ok:
+        return dict(req=req, ok=[], worst=None, kw=None, over=[], near=[])
+    tw = max(ok, key=lambda t_: t_["K_max"]["K"])
+    kw = float(tw["K_max"]["K"])
+    over = [t_ for t_ in ok if float(t_["K_max"]["K"]) > req + 1e-9]
+    nr = [t_ for t_ in ok if t_ not in over and req - float(t_["K_max"]["K"]) < near]
+    if not over and not nr and req - kw < 0.03:          # запас меньше 0,03: названо худшее отклонение
+        nr = [tw]
+    return dict(req=req, ok=ok, worst=tw, kw=kw, over=over, near=nr)
+
+
+def hidden_pieces(a, b, rings, near=0.7, step=0.1, min_len=1.2):
+    """Участки отрезка a-b невидимой линии (контур патча или платы патча под платой МП), которые рисуются на виде
+    сверху: без участков под медью колец и ближе near мм к контуру кольца (там штриховая линия рядом со сплошной
+    читается как двойной контур кольца). rings: [(outer, inner | None)] многоугольники колец в тех же координатах.
+    Участки короче min_len не рисуются. -> [(p, q)]."""
+    ax_, ay_ = float(a[0]), float(a[1])
+    bx_, by_ = float(b[0]), float(b[1])
+    L = math.hypot(bx_ - ax_, by_ - ay_)
+    if L < 1e-9 or not rings:
+        return [((ax_, ay_), (bx_, by_))] if L >= 1e-9 else []
+    polys = []
+    for o, i in rings:
+        polys.append((np.asarray(o, float), None if i is None else np.asarray(i, float)))
+
+    def inside(p, poly):
+        x, y = p
+        c = False
+        n = len(poly)
+        for k in range(n):
+            x1, y1 = poly[k]
+            x2, y2 = poly[(k + 1) % n]
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                c = not c
+        return c
+
+    def dist(p, poly):
+        x, y = p
+        q1 = poly
+        q2 = np.roll(poly, -1, axis=0)
+        d = q2 - q1
+        l2 = (d ** 2).sum(axis=1)
+        l2[l2 < 1e-12] = 1e-12
+        t = np.clip(((x - q1[:, 0]) * d[:, 0] + (y - q1[:, 1]) * d[:, 1]) / l2, 0.0, 1.0)
+        return float(np.sqrt((q1[:, 0] + t * d[:, 0] - x) ** 2 + (q1[:, 1] + t * d[:, 1] - y) ** 2).min())
+
+    n = max(2, int(math.ceil(L / step)) + 1)
+    ts = np.linspace(0.0, 1.0, n)
+    vis = []
+    for t in ts:
+        p = (ax_ + (bx_ - ax_) * t, ay_ + (by_ - ay_) * t)
+        hid = False
+        for o, i in polys:
+            if p[0] < o[:, 0].min() - near or p[0] > o[:, 0].max() + near or p[1] < o[:, 1].min() - near or \
+                    p[1] > o[:, 1].max() + near:
+                continue
+            if dist(p, o) < near or (i is not None and dist(p, i) < near) or \
+                    (inside(p, o) and not (i is not None and inside(p, i))):
+                hid = True
+                break
+        vis.append(not hid)
+    out, k = [], 0
+    while k < n:
+        if not vis[k]:
+            k += 1
+            continue
+        j = k
+        while j + 1 < n and vis[j + 1]:
+            j += 1
+        if (ts[j] - ts[k]) * L >= min_len - 1e-9 or (k == 0 and j == n - 1):
+            out.append(((ax_ + (bx_ - ax_) * ts[k], ay_ + (by_ - ay_) * ts[k]),
+                        (ax_ + (bx_ - ax_) * ts[j], ay_ + (by_ - ay_) * ts[j])))
+        k = j + 1
+    return out
+
+
+def tol_over(tol):
+    """Отклонения, при которых наибольший K_стU в рабочей полосе (с двумя знаками, как в таблицах) больше требования
+    KEEP["k_req"]. Одно правило для паспорта, сводного листа и методических указаний."""
+    return [t for t in (tol or []) if not t.get("missing") and (t.get("K_max") or {}).get("K") is not None and
+            round(t["K_max"]["K"], 2) > KEEP["k_req"] + 1e-9]
 
 
 def tol_sens(kind, mp, tol, tol_nom, f0, short=False):
@@ -2204,18 +2696,22 @@ def tol_sens(kind, mp, tol, tol_nom, f0, short=False):
     out = []
     kn = round((nom["K_max"]["K"] if nom else mp["K"]["max_band"]["K"]), 2)
     nomt = "номинал на той же сетке" if nom else "номинал"
-    over = [t for t in ok if round(t["K_max"]["K"], 2) > KEEP["k_req"] + 1e-9]
+    over = tol_over(ok)
     if over and kn <= KEEP["k_req"] + 1e-9:
         kx = round(mp["K"]["max_band"]["K"], 2)
         dmax = round(max(round(t["K_max"]["K"], 2) for t in over) - kn, 2)
         est = ""
         if nom and abs(kx - kn) > 0.005:           # отклонения считались на другой сетке, чем номинал паспорта
             est = ", на сетке номинала паспорта это около %s при номинале %s" % (fc(kx + dmax, 2), fc(kx, 2))
-        out.append(("при отклонении %s наибольший K_стU в рабочей полосе %s, выше требования %s (%s %s, прирост %s%s)" % (
-            join_and(["«%s»" % t["label"] for t in over]), " и ".join(fc(t["K_max"]["K"], 2) for t in over),
-            fc(KEEP["k_req"], 1), nomt, fc(kn, 2), fc(dmax, 2), est),
-            "K_стU в рабочей полосе растёт на %s при отклонении %s, запас до требования мал" % (
-                fc(dmax, 2), join_and(["«%s»" % t["label"] for t in over]))))
+        many = len(over) > 1
+        kmax_o = max(round(t["K_max"]["K"], 2) for t in over)
+        out.append(("при %s %s наибольший K_стU в рабочей полосе выше требования %s (%s %s, прирост %s%s%s)" % (
+            "отклонениях" if many else "отклонении",
+            join_and(["«%s» (%s)" % (t["label"], fc(t["K_max"]["K"], 2)) for t in over]),
+            fc(KEEP["k_req"], 1), nomt, fc(kn, 2), "до " if many else "", fc(dmax, 2), est),
+            "при %s %s K_стU в рабочей полосе выше требования %s, до %s (%s %s)" % (
+                "отклонениях" if many else "отклонении", join_and(["«%s»" % t["label"] for t in over]),
+                fc(KEEP["k_req"], 1), fc(kmax_o, 2), nomt, fc(kn, 2))))
     if kind == "wide":
         jn = (nom.get("joint") if nom else (mp.get("joint") or {}).get("mhz"))
         bad = [t for t in ok if jn and (t.get("joint") is None or t["joint"] < jn * (1 - KEEP["tol_joint"]))]
@@ -2368,6 +2864,12 @@ def verdict(kind, mp, base, f0, band=None, tol=None, tol_nom=None):
                              t3, prop=True))
         else:
             prop.append(_row("hpbw_f0", "", "", prop=True))
+        wsum = [[((((c_.get("DN") or {}).get("hpbw_S") or {}).get(fk(f0)) or {}).get(p) or {}).get("w")
+                 for p in ("0", "90")] for c_ in (mp, base)]
+        if all(v is not None for v in wsum[0] + wsum[1]):       # луч суммы правой и левой КП: тот же порог
+            dws = (sum(wsum[0]) - sum(wsum[1])) / 2.0
+            prop.append(_row("hpbw_S", "good" if dws <= -V["hpbw_deg"] else "bad" if dws >= V["hpbw_deg"] else "same",
+                             "", prop=True))
         why = {"есть": "КУ выше не меньше чем на %s дБ" % fc(V["gain_db"][0], 0),
                "слабо": "КУ выше меньше чем на %s дБ" % fc(V["gain_db"][0], 0)}.get(st, "КУ не вырос")
         delta = dict(GR=round(dg, 4))
@@ -2406,6 +2908,10 @@ def verdict(kind, mp, base, f0, band=None, tol=None, tol_nom=None):
                               "поляризация не идеально линейная, |КЭ| на оси в рабочей полосе до %s вместо 0 (осевое "
                               "отношение эллипса не меньше %s дБ)" % (fc(amax, 2), fc(math.floor(ar + 1e-9), 0)),
                               "|КЭ| до %s вместо идеального 0" % fc(amax, 2), "чистоты линейной поляризации"))
+        elif st == "есть" and abs(e) <= lin:
+            # строка «|КЭ| на оси в рабочей полосе» таблиц: это само свойство, окрашивается как улучшение (текст о
+            # диапазоне КЭ в рабочей полосе уже есть в описании свойства)
+            prop.append(_row("KE_abs_band", "good", "", prop=True))
         why = pol_words(e)
         delta = dict(KE=e, KE_abs_max=round(amax, 4))
     else:
@@ -2415,10 +2921,11 @@ def verdict(kind, mp, base, f0, band=None, tol=None, tol_nom=None):
     sens_short = tol_sens(kind, mp, tol, tol_nom, f0, short=True)
     marks = {r["id"]: r["mark"] for r in prop + keep if r["mark"]}
     improved = [r["say"] for r in prop if r["mark"] == "good" and r["say"]]
-    better = [r["say"] for r in keep if r["mark"] == "good"]            # попутно лучше, чем у патча
-    better_short = [r["short"] for r in keep if r["mark"] == "good"]
-    kept = [r["say"] for r in keep if r["mark"] == "same"]
-    kept_short = [r["short"] for r in keep if r["mark"] == "same"]
+    said = [r for r in keep if not r.get("silent")]                     # строки с текстом (silent: только окраска)
+    better = [r["say"] for r in said if r["mark"] == "good"]            # попутно лучше, чем у патча
+    better_short = [r["short"] for r in said if r["mark"] == "good"]
+    kept = [r["say"] for r in said if r["mark"] == "same"]
+    kept_short = [r["short"] for r in said if r["mark"] == "same"]
     worse_rows = [r for r in keep if r["mark"] in ("cost", "bad")]
     worse = [r["say"] for r in worse_rows] + sens
     worse_short = [r["short"] for r in worse_rows]
@@ -2428,13 +2935,30 @@ def verdict(kind, mp, base, f0, band=None, tol=None, tol_nom=None):
             names.append(r["name"])
     pid = [r["id"] for r in prop]
     rows = pid + [r["id"] for r in worse_rows if r["id"] not in pid]
+    stx_tab = None
     if st == "есть":
         tone = "mixed" if names else "good"
-        stx = ("выражено ценой " + join_and(names)) if names else \
-            "выражено, остальные характеристики патча сохранены" + (
-                (", кроме %s" % plural(len(worse_rows), ("названной ниже", "названных ниже", "названных ниже")))
-                if worse_rows else "") + ((", есть чувствительность к допускам" if worse_rows else
-                                           ", но есть чувствительность к допускам") if sens else "")
+        if names:
+            stx = "выражено ценой " + join_and(names)
+        else:
+            nw = len(worse_rows)
+            if worse_rows and kept:
+                mid = ", остальные характеристики патча сохранены, кроме %s"
+                var = (plural(nw, ("названной ниже", "названных ниже", "названных ниже")),
+                       plural(nw, ("отмеченной в таблице жёлтым", "отмеченных в таблице жёлтым",
+                                   "отмеченных в таблице жёлтым")))
+            elif worse_rows:                     # сохранённых без изменения характеристик нет: так и сказано
+                mid = (", требование K_стU ≤ %s в рабочей полосе выполнено, %s (%%s)" % (
+                    fc(KEEP["k_req"], 1), "одна характеристика хуже, чем у патча" if nw == 1 else
+                    "часть характеристик хуже, чем у патча"))
+                var = ("названа ниже" if nw == 1 else "названы ниже",
+                       "отмечена в таблице жёлтым" if nw == 1 else "отмечены в таблице жёлтым")
+            else:
+                mid, var = ", остальные характеристики патча сохранены%s", ("", "")
+            tail = ((", есть чувствительность к допускам" if worse_rows else
+                     ", но есть чувствительность к допускам") if sens else "")
+            stx = "выражено" + mid % var[0] + tail
+            stx_tab = "выражено" + mid % var[1] + tail
     else:
         tone = {"слабо": "weak", "нет": "bad"}.get(st, "")
         stx = VERDICT_WORDS.get(st, st)
@@ -2448,7 +2972,8 @@ def verdict(kind, mp, base, f0, band=None, tol=None, tol_nom=None):
         if lst:
             full += " %s: %s." % (head_, _join_sent(lst))
     return dict(status=st, text=tx, rows=rows, marks=marks, delta=delta, what=what, why=why, cost=worse,
-                cost_names=names, tone=tone, status_text=stx, improved=improved, better=better,
+                cost_names=names, tone=tone, status_text=stx, status_table=stx_tab or stx, improved=improved,
+                better=better,
                 better_short=better_short, kept=kept, worse=worse, worse_only=[r["say"] for r in worse_rows],
                 kept_short=kept_short, worse_short=worse_short, sens=sens, sens_short=sens_short,
                 keep=[dict(id=r["id"], mark=r["mark"], say=r["say"], short=r["short"]) for r in prop + keep],
@@ -2466,6 +2991,7 @@ def tol_chars(t, e, win):
                 K_band_14_text=(c["K"].get("band_1.4") or {}).get("text"),
                 K_minima=[dict(f=m["f"], K=m["K"]) for m in c["K"].get("minima") or []],
                 joint=(c.get("joint") or {}).get("mhz"), joint_text=(c.get("joint") or {}).get("text"),
+                joint_seg=_seg(c.get("joint") or {}), KE_cone_abs_at=E.get("cone_abs_at"),
                 KE_axis_range=E.get("axis_range_band"),
                 date=c["calc"]["date"], K_max=c["K"]["max_band"], KE_axis_at=E.get("axis_at"),
                 KE_band_axis=(E.get("band_axis_0.7") or {}).get("mhz"),
@@ -2480,7 +3006,8 @@ def curves(run):
     xt, yt = run.G_tot_series()
     xe, ye = run.eff_series()
     ff = sorted(set(np.round(np.r_[xg, xd, xt, xe], 4).tolist()))
-    return dict(f=run.f, K=run.K, fa=run.fa, ke_axis=run.ke_axis, ke_cone=run.ke_cone, ff=ff,
+    return dict(f=run.f, K=run.K, fa=run.fa, ke_axis=run.ke_axis, ke_cone=run.ke_cone,
+                ke_cone_abs=run.ke_cone_abs, ff=ff,
                 GR=[series_at(xg, yg, q) for q in ff], DR=[series_at(xd, yd, q) for q in ff],
                 Gtot=[series_at(xt, yt, q) for q in ff], eff=[series_at(xe, ye, q) for q in ff])
 
@@ -2601,13 +3128,15 @@ def build_chars(kit, fp=None):
                   what=KIND_WHAT[e["kind"]], designation=e["designation"], execution=ex,
                   assembly_ex=kit["assembly"] + ex, gerber_dir=e["gerber_dir"], color=e["color"],
                   ref_freqs=list(e["ref"]), f0=e["f0"], band=list(e["band"]), board=dict(boards[-1]),
-                  boards=boards, two_layer=bool(bi["two"]), calc_range=e["run"].calc_range(),
+                  boards=boards, two_layer=bool(bi["two"]), n_boards=len(boards), calc_range=e["run"].calc_range(),
                   mount=bi["mount"], mp=run_chars(e["run"], e["ref"], e["f0"], e["band"], win),
                   base=run_chars(base, e["ref"], e["f0"], e["band"], win),
                   tol=[tol_chars(t, e, win) for t in e["tol"]], errors=list(e["errors"]),
                   warnings=list(e["warnings"]))
         it["tol_nom"] = (tol_chars(dict(run=e["tol_nom"], label="номинал"), e, win)
                          if e.get("tol_nom") is not None else None)       # номинал на сетке допусков
+        it["meshes"] = same_geom_meshes(e["run"])                         # на каких сетках посчитан номинал
+        it["mesh_noms"] = [tol_chars(dict(run=r_, label="номинал"), e, win) for r_ in e.get("mesh_noms") or []]
         if e["kind"] == "pol":
             # ДН в линейном базисе (Людвиг-3) вдоль оси поляризации МП в зените и поперёк, для МП и патча без МП
             for nm, rr in (("mp", e["run"]), ("base", base)):
@@ -2625,7 +3154,8 @@ def build_chars(kit, fp=None):
         svc[e["key"]] = dict(tag=e["run"].tag, dir=str(e["run"].dir), cuts=str(e["run"].cuts_path or ""),
                              cp_sign=e["run"].sign, notes=e["run"].notes,
                              tol=[dict(tag=t["tag"], label=t.get("label")) for t in e["tol"]],
-                             tol_nom=(e["tol_nom"].tag if e.get("tol_nom") is not None else None))
+                             tol_nom=(e["tol_nom"].tag if e.get("tol_nom") is not None else None),
+                             mesh_noms=[r_.tag for r_ in e.get("mesh_noms") or []])
     ch["items"] = items
     ch["dn_full"] = all(c["DN"]["full"] for c in [ch["base"]["chars"]] + [it["mp"] for it in items])
     ch["curves"] = dict([("base", curves(base))] + [(e["key"], curves(e["run"])) for e in kit["items"]])
@@ -2781,7 +3311,8 @@ def service_lines(kit, ch, extra=()):
         for b in it.get("boards") or [it["board"]]:
             L.append("    плата %s%s: %s, %s, ключ %s, метка %s, симметрия 90° %s, до стоек %s мм, папка %s" % (
                 b.get("designation") or "-", (" (%s)" % b["name"]) if b.get("name") else "", b["text"],
-                b.get("text_place", ""), "есть" if b["key"]["use"] else "нет", b["mark"] or "нет",
+                b.get("text_place", ""), ("есть" if not b["key"].get("shift") else "смещён, ось в (%s; %s)" % (
+                    fg(b["key"]["xy"][0]), fg(b["key"]["xy"][1]))) if b["key"]["use"] else "нет", b["mark"] or "нет",
                 "да" if b["sym90"] else "нет", fc(b["hole_clear"], 2), b.get("gerber_dir") or "-"))
         m = it["mount"]
         L.append("    крепление: %s; %s, пакет %s мм, %s" % (m["spacer_short"], m["screw_short"], fc(m["stack"], 2),

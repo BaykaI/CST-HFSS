@@ -2,7 +2,7 @@
 r"""Сборщик пакета изготовления набора метаповерхностей (МП) к изготовленному патчу 2,45 ГГц МГТУ.464656.281
 (лабораторная работа, антенна с метаповерхностью МГТУ.464656.544).
 
-  make_ms_package.py <kit.json> <папка пакета> [--log файл] [--force]
+  make_ms_package.py <kit.json> <папка пакета> [--log файл] [--force] [--lab]
 
 Порядок работы
   1. Нормализованная копия набора (gerber_dir каждой МП равна её ключу, решение 6) в служебной папке.
@@ -14,31 +14,38 @@ r"""Сборщик пакета изготовления набора метап
   3. Сборка во временной папке <папка пакета>.part рядом с целевой:
        01_Gerber_Rezonit\<ключ МП>   ms_gerber.py (файлы фотошаблонов с латинскими именами, в комментариях G04 и
                                      сверловки обозначение платы латиницей), README.txt в каждой папке (ключ и метка
-                                     ориентации по файлу характеристик), ЗАКАЗ_README.txt; у двухслойной МП (params low)
-                                     две папки <ключ МП>_нижняя и <ключ МП>_верхняя, обозначения designation_low и
-                                     designation_top;
+                                     ориентации по файлу характеристик), ЗАКАЗ_README.txt; у МП из двух плат (params
+                                     low или top2) две папки <ключ МП>_нижняя и <ключ МП>_верхняя, у МП из трёх плат
+                                     (low и top2) три: _нижняя, _средняя, _верхняя; обозначения designation_low
+                                     (плата low), designation_top (основная плата), designation_top2 (плата top2);
        02_CST                        pkg_cst.py;
        03_Чертежи                    pkg_eskd.py и pkg_simple.py, один README.txt на оба комплекта;
        04_Характеристики             pkg_plots.py;
-       ПАСПОРТ.txt                   pkg_passport.py.
+       ПАСПОРТ.txt                   pkg_passport.py;
+       05_Лабораторная_работа        только с ключом --lab: pkg_lab.py (методические указания, DOCX и PDF), после
+                                     остальных шагов; его рисунки и журнал пишутся в служебную папку. Сбой методички
+                                     не отменяет остальной пакет: пакет выпускается без папки 05, в журнале стоит
+                                     ОШИБКА МЕТОДИЧКИ, код выхода 3.
      Генераторы, которые принимают ключи --chars и --log, получают файл характеристик и служебный журнал.
   4. Проверки готового пакета: состав папок; чертёж (PNG и DXF) у каждой платы по её обозначению; ссылки чертежей на
      папки фотошаблонов (решение 6); крепёж (винт или шпилька с гайкой, длины), ярусы втулок, ключи, метки и
      обозначения плат чертежей ЕСКД как в файле характеристик; винты только из ряда в продаже (pkg_mpdata.SCREWS); нет
      служебных сведений в текстах, README, макросах, надписях DXF и журналах сообщений в копиях проектов CST
      (решение 4: пути C:\WORK, слово runs, kit, имена скриптов, .py, .json, теги прогонов); нет длинного тире и
-     слова КСВН. Подписи в PNG не проверяются (их проверяют сами генераторы). Наглядный чертёж из 2 или 3 листов.
+     слова КСВН. Подписи в PNG не проверяются (их проверяют сами генераторы). Наглядный чертёж из 2-4 листов.
      Элемент набора с полем probe_params (проверка генераторов) даёт предупреждение вместо ошибки сверки с расчётом.
   5. Только если ошибок нет, .part переименовывается в папку пакета (старая заменяется лишь с --force и только если
      похожа на пакет этого сборщика).
 
 Служебное (журнал, отчёты генераторов, нормализованный набор, файл характеристик) пишется вне пакета: рядом с
 журналом в папку <имя журнала>_служебное, без --log во временную папку (путь печатается).
-Код выхода 0: пакет собран и проверен. 2: ошибка (пакет не создан или не заменён, причины в журнале).
+Код выхода 0: пакет собран и проверен. 2: ошибка (пакет не создан или не заменён, причины в журнале). 3 (только
+с --lab): пакет собран и проверен, но методические указания не собраны (папки 05_Лабораторная_работа в пакете нет).
 Python: "C:\Program Files\CST Studio Suite 2026\Python\python.exe", PYTHONIOENCODING=utf-8. CST не нужен."""
 import argparse
 import datetime
 import json
+import math
 import os
 import re
 import shutil
@@ -60,8 +67,13 @@ import pkg_mpdata as D  # noqa: E402  (платы двухслойной МП, �
 PY = sys.executable
 RUNS = META / "runs"
 GERBER = META / "ms_gerber.py"
-GEN = {k: HERE / ("pkg_%s.py" % k) for k in ("cst", "eskd", "simple", "plots", "passport", "mpdata")}
+GEN = {k: HERE / ("pkg_%s.py" % k) for k in ("cst", "eskd", "simple", "plots", "passport", "mpdata", "lab")}
+LAB_DIR = "05_Лабораторная_работа"
+BUSH_D = 5.0                                     # наружный диаметр втулки (размер гайки М2,5 под ключ), мм
+LAB_TIMEOUT = 3600
 KEY, KEY_KEEP = (0.0, 23.5), 1.5                 # ключ ориентации как в ms_gerber.py и pkg_eskd.py
+PATCH_DES = "МГТУ.464656.281"                    # изготовленная антенна, над которой ставятся платы МП
+FINISH = "HASL бессвинцовый (допустимая замена: иммерсионное золото)"   # одно покрытие для формы заказа завода
 CORNER, CORNER_D, KEY_D, CLR = 23.5, 2.7, 1.6, 0.6
 FR4_STD = (0.5, 0.8, 1.0, 1.2, 1.5, 2.0)         # толщины FR4 Резонита, мм
 MS_KEYS = ("ms", "Nm", "pm", "am", "wm", "tm", "gm", "Sm", "ms_shape", "ms_side", "eps_m", "tand_m", "amy", "pmy",
@@ -99,6 +111,11 @@ def translit(s):
         else:
             out.append(ch)
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", "".join(out)).strip("_") or "MS"
+
+
+def translit_des(des):
+    """Обозначение платы латиницей, как в строке G04 фотошаблона: МГТУ.758754.541 -> MGTU.758754.541."""
+    return translit(des).upper() if des else ""
 
 
 def full_params(p):
@@ -212,22 +229,23 @@ def supports(script, flag):
 
 # ============================================================================================ 1. набор
 def board_infos(it, k, P, used):
-    """Платы одной МП для фотошаблонов: у двухслойной нижняя и верхняя (mslib.low_params), у однослойной одна.
-    Каждая: role, name, P (параметры одной платы), des, gdir (папка в 01_Gerber_Rezonit), ascii (имена файлов), hc, kc,
-    use_key, sym."""
+    """Платы одной МП для фотошаблонов снизу вверх (pkg_mpdata.board_params): одна, две (нижняя и верхняя) или три
+    (нижняя, средняя, верхняя). Каждая: role, name, P (параметры одной платы), des, gdir (папка в 01_Gerber_Rezonit),
+    ascii (имена файлов), hc, kc, use_key, sym."""
     out = []
-    for role, Pb in D.board_params(P):
-        name = D.ROLE_RU.get(role, "")
+    bps = D.board_params(P)
+    for (role, Pb), name in zip(bps, D.board_names(len(bps))):
         gdir = ("%s_%s" % (k, name)) if name else k
-        des = str(it.get("designation_%s" % role) or "") if role in ("low", "top") else str(it.get("designation") or "")
+        des = str(it.get(D.DES_KEY[role]) or "") if role in D.DES_KEY else str(it.get("designation") or "")
         a = translit(gdir)                                    # латинское имя файлов фотошаблонов
         b, i = a, 2
         while b.lower() in used:
             b, i = "%s_%d" % (a, i), i + 1
         used.add(b.lower())
         hc = mslib.hole_clearance(Pb)
-        kc = mslib.hole_clearance(Pb, holes=[KEY])
-        out.append(dict(role=role, name=name, P=Pb, des=des, gdir=gdir, ascii=b, hc=hc, kc=kc, use_key=kc >= KEY_KEEP,
+        kp = D.key_place(Pb)                                  # штатное место ключа или смещённое вдоль кромки
+        out.append(dict(role=role, name=name, P=Pb, des=des, gdir=gdir, ascii=b, hc=hc, kc=kp["std_clear"],
+                        use_key=kp["use"], key_xy=tuple(kp["xy"]), key_shift=kp["shift"], keyplace=kp,
                         sym=sym90(Pb)))
     return out
 
@@ -243,8 +261,10 @@ def check_kit(kit, log):
         log.err("ключи МП пустые или повторяются: %s" % keys)
     des = []
     for it in items:
-        if (it.get("params") or {}).get("low"):               # двухслойная МП: обозначение у каждой платы
-            des += [str(it.get("designation_low") or ""), str(it.get("designation_top") or "")]
+        pr = it.get("params") or {}
+        if pr.get("low") or pr.get("top2"):                   # МП из нескольких плат: обозначение у каждой платы
+            roles = (["low"] if pr.get("low") else []) + ["top"] + (["top2"] if pr.get("top2") else [])
+            des += [str(it.get(D.DES_KEY[r_]) or "") for r_ in roles]
         else:
             des.append(str(it.get("designation") or ""))
     for d in des:
@@ -268,7 +288,7 @@ def check_kit(kit, log):
         except Exception:                                     # noqa: BLE001
             pass
         P = full_params(it.get("params") or mp)
-        g = mslib.check_geom(P)                               # у двухслойной МП обе платы и зазор между ними
+        g = mslib.check_geom(P)                               # у МП из нескольких плат все платы и зазоры
         if g:
             log.err("%s: геометрия МП, %s" % (k, g))
         boards = board_infos(it, k, P, used)
@@ -281,9 +301,13 @@ def check_kit(kit, log):
             if not any(abs(tm - t) < 1e-6 for t in FR4_STD):
                 log.err("%s: толщина FR4 %s мм не из ряда Резонита %s" % (pre, fc(tm, 3), ", ".join(
                     fc(t) for t in FR4_STD)))
-            log("  %-5s %s %s%s «%s»: колец %d, до стоек %s мм, место ключа %s мм, %s, плата %s × %s × %s, зазор %s, "
+            log("  %-5s %s %s%s «%s»: колец %d, до стоек %s мм, место ключа %s мм%s, %s, плата %s × %s × %s, зазор %s, "
                 "папка %s" % (k, it.get("tag"), bd["des"], (" (%s)" % bd["name"]) if bd["name"] else "",
                               it.get("title", ""), len(mslib.ring_polys(bd["P"])), fc(bd["hc"], 2), fc(bd["kc"], 2),
+                              (" (ключ смещён в (%s; %s): от края до меди %s, до втулки %s, до края платы %s мм)" % (
+                                  fc(bd["key_xy"][0], 2), fc(bd["key_xy"][1], 2), fc(bd["keyplace"]["cu_edge"], 2),
+                                  fc(bd["keyplace"]["bush_edge"], 2), fc(bd["keyplace"]["board_edge"], 2)))
+                              if bd["key_shift"] else "",
                               "симметрия 90°" if bd["sym"] else "несимметрична", fc(bd["P"]["Sm"]),
                               fc(bd["P"]["Sm"]), fc(tm, 3), fc(bd["P"]["gm"], 3), bd["gdir"]))
         if mp:                                                # набор против расчёта: размеры с точностью D.GEOM_TOL
@@ -343,6 +367,10 @@ def attach_chars(info, ch, log):
             use = bool((cb.get("key") or {}).get("use"))
             if use != bd["use_key"]:
                 log.err("%s: ключ по файлу характеристик %s, по своей проверке %s" % (pre, use, bd["use_key"]))
+            kxy = (cb.get("key") or {}).get("xy") or list(KEY)
+            if use and (abs(float(kxy[0]) - bd["key_xy"][0]) > 1e-6 or abs(float(kxy[1]) - bd["key_xy"][1]) > 1e-6):
+                log.err("%s: место ключа по файлу характеристик (%s; %s), по своей проверке (%s; %s)" % (
+                    pre, fc(kxy[0], 2), fc(kxy[1], 2), fc(bd["key_xy"][0], 2), fc(bd["key_xy"][1], 2)))
             if abs(float(cb.get("hole_clear") or 0) - bd["hc"]) > 0.01:
                 log.err("%s: зазор до стоек по файлу характеристик %s мм, по своей проверке %s мм" % (
                     pre, fc(cb.get("hole_clear") or 0, 2), fc(bd["hc"], 2)))
@@ -366,7 +394,7 @@ def attach_chars(info, ch, log):
 
 # ============================================================================================ 2. фотошаблоны
 def gerber_readme(d, bd, files):
-    """README папки фотошаблонов одной платы (у двухслойной МП своя папка у нижней и у верхней платы)."""
+    """README папки фотошаблонов одной платы (у МП из нескольких плат своя папка у каждой платы)."""
     it, P, b = d["it"], bd["P"], bd.get("board") or d["board"] or {}
     side = int(P.get("ms_side") or 1)
     n = len(mslib.ring_polys(P))
@@ -376,25 +404,44 @@ def gerber_readme(d, bd, files):
     L = ["Плата метаповерхности %s «%s»%s, %s. Количество на один комплект 1 шт." % (
         d["key"], it.get("title", ""), (", %s" % bd["name"]) if bd["name"] else "", bd["des"])]
     if other:
-        L.append("%s состоит из двух плат. Эта плата %s, %s плата %s в папке 01_Gerber_Rezonit\\%s." % (
-            d["key"], bd["name"], other[0]["name"], other[0]["des"], other[0]["gdir"]))
-    L += ["Материал FR4 (Tg 135), толщина %s мм, фольга 35 мкм. Без паяльной маски, без маркировки. "
-          "Покрытие HASL или иммерсионное золото." % fc(P["tm"], 3),
+        L.append("%s состоит из %s. Эта плата %s, %s." % (
+            d["key"], {2: "двух плат", 3: "трёх плат"}.get(len(d["boards"]), "%d плат" % len(d["boards"])),
+            bd["name"], ", ".join("%s плата %s в папке 01_Gerber_Rezonit\\%s" % (o["name"], o["des"], o["gdir"])
+                                  for o in other)))
+    L += ["Материал FR4 (Tg 135), толщина %s мм, фольга 35 мкм. Без паяльной маски, без маркировки на заводе. "
+          "Покрытие %s." % (fc(P["tm"], 3), FINISH),
           "Размер %s × %s мм, контур в файле %s." % (fc(P["Sm"], 2), fc(P["Sm"], 2), files["gko"]),
           "Медь только на %s стороне (файл %s), %d %s. Вторая сторона без меди." % (
               "верхней" if side > 0 else "нижней", cu, n, plural(n, ("кольцо", "кольца", "колец"))),
           "Отверстия неметаллизированные (файл %s), 4 отв. ⌀%s мм под крепёж М2,5 в точках (±%s; ±%s) от центра "
           "платы%s. Медь вокруг отверстий снята кольцом %s мм." % (
               files["drl"], fc(CORNER_D), fc(CORNER), fc(CORNER),
-              (", ключ ориентации ⌀%s мм в точке (0; %s)" % (fc(KEY_D), fc(KEY[1]))) if bd["use_key"] else "",
+              (", ключ ориентации ⌀%s мм в точке (%s; %s)" % (fc(KEY_D), fc(bd["key_xy"][0], 2),
+                                                               fc(bd["key_xy"][1], 2))) if bd["use_key"] else "",
               fc(CLR))]
+    if bd["use_key"] and bd["key_shift"]:
+        kp = bd["keyplace"]
+        L[-1] = L[-1].replace("Медь вокруг отверстий снята", "Медь вокруг отверстий под крепёж снята")
+        L.append("Ключ ориентации у этой платы смещён вдоль кромки на %s мм от штатного места (%s; %s), где у остальных "
+                 "плат набора и у платы патча ключ стоит на оси платы: в штатном месте проходит медь колец. Так и должно "
+                 "быть, отверстие не переносить. От края ключа до меди %s мм, до края платы %s мм. По ключу плату "
+                 "ставят при сборке, без него её легко повернуть на 90°." % (
+                     fc(abs(bd["key_shift"]), 2), fc(kp["std_xy"][0], 2), fc(kp["std_xy"][1], 2),
+                     D.fg(math.floor(kp["cu_edge"] * 100 + 1e-9) / 100),      # 2,354 -> 2,35 (вниз, без лишних нулей)
+                     fc(math.floor(kp["board_edge"] * 10 + 1e-9) / 10, 1)))
     if not bd["use_key"]:
         if b.get("mark"):
-            L.append("Ключа ориентации нет (кольца рядом с его местом). Метку ориентации наносят краской после "
-                     "изготовления по чертежу платы %s." % bd["des"])
+            L.append("Ключа ориентации нет (кольца рядом с его местом). Завод метку ориентации не наносит: её "
+                     "наносит лаборатория маркировочной краской на готовую плату по чертежу платы %s (п. ТТ о "
+                     "метке ориентации). От метки зависит правильная установка платы, без неё плату легко "
+                     "повернуть на 90°." % bd["des"])
         else:
             L.append("Ключа ориентации нет, рисунок колец не меняется при повороте на 90°, положение платы при "
                      "сборке не важно.")
+    if bd["hc"] < BUSH_D / 2 + 1.0:                           # медь колец ближе 1 мм к втулке ⌀5 (гайке, головке винта)
+        L.append("Медь колец подходит к отверстиям под крепёж ближе, чем у остальных плат: от оси отверстия до меди "
+                 "%s мм, от втулки ⌀%s мм до меди %s мм. Шайбы под крепёж не подкладывать. Крепёж полиамидный, "
+                 "замыкания нет." % (fc(bd["hc"], 2), fc(BUSH_D), fc(bd["hc"] - BUSH_D / 2, 1)))
     L += ["Координаты в мм, начало в левом нижнем углу платы, вид сверху со стороны колец. Центр платы стоит над "
           "центром патча.",
           "Наименьшая ширина полоски кольца %s мм%s." % (
@@ -405,20 +452,39 @@ def gerber_readme(d, bd, files):
 
 def order_readme(kit, info):
     asm = kit.get("assembly") or "МГТУ.464656.544"
-    L = ["Платы метаповерхностей к антенне %s (лабораторная работа). Файлы фотошаблонов RS-274X и сверловки "
-         "Excellon, единицы мм." % asm, "", "Состав заказа (на один комплект):"]
+    patch = kit.get("patch") or PATCH_DES
+    L = ["Платы метаповерхностей к антенне %s (сборка %sСБ, лабораторная работа). Файлы фотошаблонов RS-274X и "
+         "сверловки Excellon, единицы мм." % (patch, asm), "", "Состав заказа (на один комплект):"]
     for d in info:
         for bd in d["boards"]:
             P = bd["P"]
-            L.append("  %s%s  %s  %s × %s мм, толщина %s мм, медь %s, %s, 1 шт., папка %s" % (
+            L.append("  %s%s  %s  %s × %s мм, толщина %s мм, медь %s, %s, 1 шт., папка %s, файлы %s_*" % (
                 d["key"], (" %s" % bd["name"]) if bd["name"] else "", bd["des"], fc(P["Sm"], 2), fc(P["Sm"], 2),
                 fc(P["tm"], 3), "сверху" if int(P.get("ms_side") or 1) > 0 else "снизу",
-                "с ключом ⌀1,6" if bd["use_key"] else "без ключа", bd["gdir"]))
+                ("с ключом ⌀1,6" + (" (смещён)" if bd["key_shift"] else "")) if bd["use_key"] else "без ключа",
+                bd["gdir"], bd["ascii"]))
     th = sorted({round(float(bd["P"]["tm"]), 3) for d in info for bd in d["boards"]})
+    marks = ["%s%s" % (d["key"], (" %s" % bd["name"]) if bd["name"] else "") for d in info for bd in d["boards"]
+             if not bd["use_key"] and (bd.get("board") or {}).get("mark")]
+    shifted = [("%s%s" % (d["key"], (" %s" % bd["name"]) if bd["name"] else ""), bd) for d in info for bd in d["boards"]
+               if bd["use_key"] and bd["key_shift"]]
     L += ["",
+          "Имена папок даны кириллицей по обозначению плат в документации, имена файлов внутри латиницей. Если при "
+          "упаковке или загрузке на сайт завода имя папки исказится, плата опознаётся по началу имени файла (столбец "
+          "«файлы» выше) и по обозначению в первой строке каждого файла (строка G04 фотошаблона и комментарий файла "
+          "сверловки, например %s)." % translit_des(info[0]["boards"][0]["des"]),
+          "",
           "Общее для всех плат: FR4 (Tg 135), фольга 35 мкм, медь только на одной стороне, без паяльной маски, без "
-          "маркировки, покрытие HASL или иммерсионное золото. Все отверстия неметаллизированные. Контур фрезеровать "
-          "по файлу *_Contour.gko.",
+          "маркировки на заводе, покрытие %s. Все отверстия неметаллизированные. Контур фрезеровать по файлу "
+          "*_Contour.gko." % FINISH,
+          ] + [("У платы %s (%s) ключевое отверстие ⌀%s мм стоит не на оси платы, а в точке (%s; %s) от её центра: "
+                "смещено вдоль кромки на %s мм, потому что на оси проходит медь колец. Сверлить по файлу сверловки, "
+                "не переносить." % (nm_, bd_["des"], fc(KEY_D), fc(bd_["key_xy"][0], 2), fc(bd_["key_xy"][1], 2),
+                                    fc(abs(bd_["key_shift"]), 2))) for nm_, bd_ in shifted
+               ] + ([("У %s %s ключевого отверстия нет. Метку ориентации на %s завод не наносит, её наносит лаборатория "
+                 "маркировочной краской на готовую плату по чертежу платы." % (
+                     "платы" if len(marks) == 1 else "плат", ", ".join(marks),
+                     "эту плату" if len(marks) == 1 else "эти платы"))] if marks else []) + [
           ("Платы разной толщины (%s и %s мм) заказываются отдельными позициями." % (
               " мм, ".join(fc(t, 3) for t in th[:-1]), fc(th[-1], 3)))
           if len(th) > 1 else "Все платы одной толщины %s мм." % fc(th[0], 3),
@@ -434,11 +500,13 @@ def build_gerber(kit, info, stage, work, log):
         rmtree(tmp)
     tmp.mkdir(parents=True)
     for d in info:
-        for bd in d["boards"]:                                # у двухслойной МП папка у каждой платы
+        for bd in d["boards"]:                                # у МП из нескольких плат папка у каждой платы
             what = ("%s, %s плата" % (d["key"], bd["name"])) if bd["name"] else d["key"]
             pj = work / ("gerber_params_%s.json" % bd["ascii"])
             pj.write_text(json.dumps(bd["P"], ensure_ascii=False, indent=1), encoding="utf-8")
             cmd = [PY, "-B", GERBER, pj, tmp, bd["ascii"]] + (["--des", bd["des"]] if bd["des"] else [])
+            if bd["use_key"] and bd["key_shift"]:             # ключ не на штатном месте: его ось задаётся явно
+                cmd += ["--key", "%.4f,%.4f" % bd["key_xy"]]
             rc, out = run(cmd, log, "фотошаблоны %s (ms_gerber.py)" % what)
             src = tmp / bd["ascii"]
             if rc != 0 or not src.is_dir():
@@ -469,6 +537,12 @@ def build_gerber(kit, info, stage, work, log):
             nh = len(re.findall(r"^X[-\d.]+Y[-\d.]+$", drl, flags=re.M))
             if nh != 4 + (1 if bd["use_key"] else 0):
                 log.err("%s: в файле сверловки %d отверстий, ожидалось %d" % (what, nh, 4 + (1 if bd["use_key"] else 0)))
+            if bd["use_key"]:                                 # ключ в сверловке стоит там же, где в проверке набора
+                c0 = float(bd["P"]["Sm"]) / 2
+                want = "X%.4fY%.4f" % (c0 + bd["key_xy"][0], c0 + bd["key_xy"][1])
+                if not re.search(r"T\d+C1\.600", drl) or want not in drl:
+                    log.err("%s: в файле сверловки нет ключа ⌀1,6 в точке (%s; %s) от центра платы" % (
+                        what, fc(bd["key_xy"][0], 2), fc(bd["key_xy"][1], 2)))
             (dst / "README.txt").write_bytes(gerber_readme(d, bd, files).encode("utf-8"))
     (gdir / "ЗАКАЗ_README.txt").write_bytes(order_readme(kit, info).encode("utf-8"))
     rmtree(tmp)
@@ -499,9 +573,10 @@ def merge_readme(ddir, work, log):
                  "  Наглядный_лист1.png  из чего состоит антенна и как поставить метаповерхность: разнесённый вид, "
                  "состав набора с позициями сборочного чертежа, порядок сборки%s" % (
                      ", виды сверху всех плат МП" if len(simple) == 2 else "")]
-        if len(simple) == 3:
-            lines += ["  Наглядный_лист2.png  виды сверху всех плат МП с ключами, метками ориентации и креплением",
-                      "  Наглядный_лист3.png  " + chars_t]
+        if len(simple) >= 3:
+            for i_ in range(2, len(simple)):
+                lines += ["  Наглядный_лист%d.png  виды сверху плат МП с ключами ориентации и креплением" % i_]
+            lines += ["  Наглядный_лист%d.png  %s" % (len(simple), chars_t)]
         else:
             lines += ["  Наглядный_лист2.png  " + chars_t]
         txt += "\n\nНаглядный чертёж (простой чертёж-пояснение, не ГОСТ)\n" + "\n".join(lines)
@@ -638,11 +713,11 @@ def scan(name, text, pats, log, rus=True):
     return bad
 
 
-def check_package(stage, kit, info, log, work):
+def check_package(stage, kit, info, log, work, lab=False):
     log("")
     log("---- проверки пакета")
     top = sorted(p.name for p in stage.iterdir())
-    extra = sorted(set(top) - set(TOP))
+    extra = sorted(set(top) - set(TOP) - ({LAB_DIR} if lab else set()))
     miss = sorted(set(TOP) - set(top))
     if extra:
         log.err("лишнее в корне пакета: %s" % extra)
@@ -702,14 +777,14 @@ def check_package(stage, kit, info, log, work):
         if not list(dr.glob("*СБ*.png")) or not [p for p in dr.glob("*.pdf") if p.name not in SIMPLE_FILES]:
             log.err("в 03_Чертежи нет листов ЕСКД (СБ, PDF)")
         for d in info:
-            for bd in d["boards"]:                            # у двухслойной МП чертёж у каждой платы
+            for bd in d["boards"]:                            # у МП из нескольких плат чертёж у каждой платы
                 des = bd["des"]
                 if not des or not list(dr.glob("*%s*.png" % des)) or not list(dr.glob("*%s*.dxf" % des)):
                     log.err("нет чертежа платы %s%s в 03_Чертежи (PNG и DXF)" % (
                         des or "(без обозначения)", (" (%s, %s)" % (d["key"], bd["name"])) if bd["name"] else ""))
         nsimple = len(list(dr.glob("Наглядный_лист*.png")))
-        if nsimple not in (2, 3):
-            log.err("в 03_Чертежи %d листов наглядного чертежа, ожидалось 2 или 3" % nsimple)
+        if not 2 <= nsimple <= 4:
+            log.err("в 03_Чертежи %d листов наглядного чертежа, ожидалось от 2 до 4" % nsimple)
         for p in sorted(dr.glob("*.json")):
             log.err("служебный JSON в 03_Чертежи: %s" % p.name)
         for p in sorted(dr.glob("*.dxf")):
@@ -785,6 +860,65 @@ def check_package(stage, kit, info, log, work):
         "КСВН: %d" % (len([n for n in texts if not n.endswith(".dxf")]), len(bas), len(dxf_all), len(gbr), nbad))
 
 
+# ============================================================================================ 5. методичка
+def build_lab(kpath, stage, chars, work, log):
+    """Методические указания (pkg_lab.py) в <пакет>\\05_Лабораторная_работа, рисунки и журнал в служебной папке.
+    Возвращает пустую строку или причину сбоя. При сбое недописанная папка убирается из пакета (в служебную папку),
+    остальной пакет не трогается. Код 1 у pkg_lab.py это замечания (страницы, образец), они идут предупреждением."""
+    ldir = stage / LAB_DIR
+    lwork = work / "lab_work"
+    llog = work / "журнал_pkg_lab.log"
+    reason = ""
+    try:
+        if not GEN["lab"].exists():
+            reason = "нет скрипта %s" % GEN["lab"].name
+        else:
+            ldir.mkdir(parents=True, exist_ok=True)
+            cmd = [PY, "-B", GEN["lab"], kpath, ldir, "--chars", chars, "--log", llog, "--work", lwork]
+            rc, out = run(cmd, log, "%s (pkg_lab.py)" % LAB_DIR, timeout=LAB_TIMEOUT)
+            docx = sorted(ldir.glob("*.docx"))
+            pdf = sorted(ldir.glob("*.pdf"))
+            if rc not in (0, 1):
+                tail = [ln.strip() for ln in out.splitlines() if ln.strip()]
+                reason = "pkg_lab.py завершился с кодом %s%s" % (rc, (" (%s)" % tail[-1][:200]) if tail else "")
+            elif not docx or not pdf:
+                reason = "pkg_lab.py не написал %s" % " и ".join(
+                    n for n, v in (("DOCX", docx), ("PDF", pdf)) if not v)
+            elif rc == 1:
+                log.warn("методические указания собраны с замечаниями (код 1 pkg_lab.py), см. %s" % llog)
+            if not reason:
+                junk = [p.name for p in ldir.iterdir() if p.suffix.lower() not in (".docx", ".pdf")]
+                if junk:
+                    reason = "в папке методических указаний лишние файлы: %s" % ", ".join(junk[:6])
+    except Exception as ex:                                   # noqa: BLE001
+        reason = "%s: %s" % (type(ex).__name__, ex)
+    if reason:
+        log("ОШИБКА МЕТОДИЧКИ: %s. Журнал генератора %s. Остальной пакет собирается дальше." % (reason, llog))
+        if ldir.exists():                                     # недописанное из пакета убрать
+            bad = work / "lab_failed"
+            try:
+                if bad.exists():
+                    rmtree(bad)
+                shutil.move(str(ldir), str(bad))
+                log("  недописанная папка %s перенесена в %s" % (LAB_DIR, bad))
+            except OSError:
+                rmtree(ldir)
+    else:
+        log("  методические указания: %s" % ", ".join(p.name for p in sorted(ldir.iterdir())))
+        pas = stage / "ПАСПОРТ.txt"                           # строка о папке методички в перечне файлов паспорта
+        try:
+            raw = pas.read_bytes().decode("utf-8")
+            nl = "\r\n" if "\r\n" in raw else "\n"
+            key = "  ПАСПОРТ.txt"
+            i = raw.rfind(nl + key)
+            if i >= 0 and LAB_DIR not in raw:
+                add = nl + "  %s" % LAB_DIR + nl + " " * 24 + "методические указания к лабораторной работе (DOCX и PDF)"
+                pas.write_bytes((raw[:i] + add + raw[i:]).encode("utf-8"))
+        except OSError as ex:
+            log.warn("строка о методических указаниях не добавлена в ПАСПОРТ.txt (%s)" % ex)
+    return reason
+
+
 # ============================================================================================ главная
 def main(argv=None):
     try:
@@ -796,6 +930,8 @@ def main(argv=None):
     ap.add_argument("out", help="папка пакета")
     ap.add_argument("--log", help="служебный журнал (вне пакета)")
     ap.add_argument("--force", action="store_true", help="заменить существующую папку пакета этого сборщика")
+    ap.add_argument("--lab", action="store_true",
+                    help="после остальных шагов собрать методические указания (pkg_lab.py) в 05_Лабораторная_работа")
     a = ap.parse_args(argv)
     kit_path = Path(a.kit).resolve()
     out = Path(a.out).resolve()
@@ -857,8 +993,9 @@ def main(argv=None):
         names = {p.name for p in out.iterdir()}
         if not a.force:
             log.err("папка пакета %s уже есть и не пустая (ключ --force заменит её)" % out)
-        elif not names <= set(TOP):
-            log.err("папка %s не похожа на пакет этого сборщика (%s), не заменяю" % (out, sorted(names - set(TOP))))
+        elif not names <= set(TOP) | {LAB_DIR}:
+            log.err("папка %s не похожа на пакет этого сборщика (%s), не заменяю" % (
+                out, sorted(names - set(TOP) - {LAB_DIR})))
     if log.errors:
         log("")
         log("ПАКЕТ НЕ СОБРАН: ошибок %d, предупреждений %d. Журнал %s" % (len(log.errors), len(log.warnings), logp))
@@ -907,6 +1044,10 @@ def main(argv=None):
                 "ПАСПОРТ.txt (pkg_passport.py)")
     if rc != 0:
         log.err("pkg_passport.py завершился с кодом %s" % rc)
+    # ---- 3а. методические указания (ключ --lab): после остальных шагов, сбой не отменяет остальной пакет
+    lab_fail = ""
+    if a.lab:
+        lab_fail = build_lab(kpath, stage, chars, work, log)
     # ---- 4. проверки
     try:
         fp_end = (json.loads(chars.read_text(encoding="utf-8")).get("service") or {}).get("fingerprint")
@@ -915,12 +1056,14 @@ def main(argv=None):
     if chars_fp and fp_end != chars_fp:
         log.err("файл характеристик пересчитан во время сборки (менялись скрипты или расчёты), числа в документах "
                 "могут расходиться: собрать пакет заново")
-    check_package(stage, kn, info, log, work)
+    check_package(stage, kn, info, log, work, lab=bool(a.lab and not lab_fail))
     mb = sum(p.stat().st_size for p in stage.rglob("*") if p.is_file()) / 2 ** 20
     log("")
     if log.errors:
         log("ПАКЕТ НЕ ГОТОВ: ошибок %d, предупреждений %d. Собранное лежит в %s, журнал %s" % (
             len(log.errors), len(log.warnings), stage, logp))
+        if lab_fail:
+            log("ОШИБКА МЕТОДИЧКИ: %s" % lab_fail)
         log.close()
         return 2
     try:
@@ -932,6 +1075,13 @@ def main(argv=None):
             stage.name, out.name, ex))
         log.close()
         return 2
+    if lab_fail:
+        log("ПАКЕТ ГОТОВ БЕЗ МЕТОДИЧЕСКИХ УКАЗАНИЙ: %s, %.1f МБ, %.0f с. Предупреждений %d, журнал %s" % (
+            out, mb, time.time() - t0, len(log.warnings), logp))
+        log("ОШИБКА МЕТОДИЧКИ: %s. Остальной пакет собран и проверен, папки %s в нём нет. Код выхода 3." % (
+            lab_fail, LAB_DIR))
+        log.close()
+        return 3
     log("ПАКЕТ ГОТОВ: %s, %.1f МБ, %.0f с. Предупреждений %d, журнал %s" % (out, mb, time.time() - t0,
                                                                            len(log.warnings), logp))
     log.close()

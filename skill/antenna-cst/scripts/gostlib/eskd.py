@@ -226,7 +226,8 @@ class Sheet:
             self.text(cm[0], cm[1], s, rot=rot, size=size, va=va, ha=ha)
             cap = 3.5 * size
             up = ct + nup * (cap * (0.45 if tl[1] else 0.5))
-            self.text(up[0], up[1], tl[0], rot=rot, size=st, va=va, ha=ha)
+            if tl[0]:                                  # пустое верхнее - отклонение только нижнее (60 -0,1)
+                self.text(up[0], up[1], tl[0], rot=rot, size=st, va=va, ha=ha)
             if tl[1]:
                 self.text(ct[0], ct[1] - (0.3 if orient == "h" else 0), tl[1], rot=rot, size=st, va=va, ha=ha)
 

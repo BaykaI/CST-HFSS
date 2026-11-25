@@ -10,9 +10,11 @@ kit.json: {"items": [{"key": "МП-1", "title": "широкополосная", 
 params как в runs/<tag>/metrics.json (полный словарь или только МП); полный набор как в mslib.run_ms:
 PL.DEFAULT + BASE + MS_DEFAULT + params, параметры патча всегда из final_air.json.
 
-Двухслойная МП (params["low"], нижняя плата по mslib.low_params): две платы со своими обозначениями designation_low и
-designation_top и своими чертежами, папки фотошаблонов 01_Gerber_Rezonit\<ключ>_нижняя и <ключ>_верхняя. На сборочном
-чертеже обе платы, два яруса втулок (под нижнюю плату и между платами) и один длинный винт через обе платы.
+МП из двух или трёх плат (params["low"] нижняя плата, params["top2"] третья плата над основной, mslib.sub_params): у
+каждой платы своё обозначение (designation_low, designation_top у основной, designation_top2) и свой чертёж, папки
+фотошаблонов 01_Gerber_Rezonit\<ключ>_нижняя, <ключ>_верхняя, у трёх плат ещё <ключ>_средняя (основная плата). На
+сборочном чертеже все платы, ярус втулок под каждой платой и один крепёж через все платы. Имена плат по месту в пакете
+(pkg_mpdata.board_names): нижняя, средняя, верхняя.
 
 Геометрия колец только из mslib.ring_polys (как в ms_gerber.py), отверстия и ключ как в ms_gerber.py: 4 отв. ⌀2,7 в
 (±23,5; ±23,5), ключ ⌀1,6 в (0; 23,5), если медь не ближе 1,5 мм к его оси. Рисунку колец без симметрии поворота на
@@ -31,11 +33,13 @@ gerber_dir не используется).
 
 Листы (A3, ГОСТ 2.104 ф.1/2а через C:\WORK\gostlib\eskd.py):
   01 <сборка>СБ «Антенна с метаповерхностью. Сборочный чертёж». Лист 1: основное исполнение (вид спереди, вид сверху,
-     у двухслойной МП ещё вид А на нижнюю плату с надписью «Поз. ... не показаны»), таблица состава с количеством на
-     каждое исполнение (ГОСТ 2.113, детали по возрастанию обозначений), таблица исполнений (платы, втулки, винты,
-     h1*, h*, H*), ТТ. Листы 2... (форма 2а): остальные исполнения. Переменные размеры на видах буквами h1* (зазор под
-     нижней платой), h* (зазор под верхней или единственной платой) и H* (габаритная высота от торца соединителя SMA
-     до головок винтов), значения в таблице исполнений.
+     у МП из нескольких плат ещё виды А (и Б) на платы под верхней с надписью «Поз. ... не показаны»), таблица состава
+     с количеством на каждое исполнение (ГОСТ 2.113, детали по возрастанию обозначений), таблица исполнений (платы,
+     втулки, винты, h1*, h2*, h*, H*), ТТ. Листы 2... (форма 2а): остальные исполнения. Если таблица состава, таблица
+     исполнений и ТТ на лист 1 не помещаются (много позиций), таблицы выносятся на отдельный последний лист СБ (форма
+     2а), на листе 1 остаются виды и ТТ. Переменные размеры на видах буквами h1*, h2* (зазоры между платой патча и
+     платами под верхней, снизу вверх), h* (зазор под верхней или единственной платой) и H* (габаритная высота от торца
+     соединителя SMA до головок винтов), значения в таблице исполнений.
   02... чертёж каждой платы МП (у двухслойной МП две, по возрастанию обозначений): контур с допуском, толщина
      справочно, 4 отв. и ключ с позиционным допуском рамкой и базами А, Б, рисунок колец целиком (медь штрихуется,
      выноски не параллельны штриховке и не проходят у вершин контура), выносной элемент В, шаги (регулярная решётка)
@@ -101,7 +105,14 @@ TRIM_TOL = 0.1                                # допуск укорачива�
 ENGAGE_RANGE = (1.5, 2.3)                     # ввинчивание в стойку, мм (если pkg_mpdata не загрузится)
 STACK_DY = 8.5                                # шаг полок позиций крепёжной группы (гайка над шпилькой), мм листа
 TM_STD = (0.5, 0.8, 1.0, 1.2, 1.5, 2.0)       # толщины FR4 изготовителя, мм (иная толщина: ошибка)
-ROLE_RU = {"low": "нижняя", "top": "верхняя", "single": ""}
+ROLE_RU = {"low": "нижняя", "top": "верхняя", "top2": "верхняя", "single": ""}   # старое: имена по board_names()
+NAME_SETS = {1: [""], 2: ["нижняя", "верхняя"], 3: ["нижняя", "средняя", "верхняя"]}   # как pkg_mpdata.NAME_SETS
+NAME_ACC = {"нижняя": "нижнюю", "средняя": "среднюю", "верхняя": "верхнюю"}
+NAME_GEN = {"нижняя": "нижней", "средняя": "средней", "верхняя": "верхней"}
+DES_KEY = {"low": "designation_low", "top": "designation_top", "top2": "designation_top2"}
+N_PLAT = {2: "две платы", 3: "три платы"}
+N_PLAT_GEN = {2: "двух плат", 3: "трёх плат"}
+SPEC_Y = 283.0                                # верх таблицы состава на листе (над ней название), мм листа
 VERT_MIN = 0.5                                # выноска не ближе к вершине контура платы или кольца, мм листа
 VERT_PICK = 1.0                               # то же при выборе места выноски (с запасом)
 SHELF_EDGE = 1.5                              # полка выноски не ближе к контуру платы, мм листа
@@ -339,11 +350,18 @@ def bush_spans(mt):
 
 
 def board_list(P):
-    """Платы МП снизу вверх: [(role, параметры одной платы без вложенной low)], role low | top | single
-    (как pkg_mpdata.board_params: нижняя плата двухслойной МП по mslib.low_params)."""
-    Q = mslib.low_params(P)
-    top = {k: v for k, v in P.items() if k != "low"}
-    return [("low", Q), ("top", top)] if Q else [("single", top)]
+    """Платы МП снизу вверх: [(role, параметры одной платы без вложенных low и top2)], role low | top | top2 | single
+    (как pkg_mpdata.board_params: нижняя плата по params["low"], третья над основной по params["top2"])."""
+    Q, T = mslib.sub_params(P, "low"), mslib.sub_params(P, "top2")
+    top = {k: v for k, v in P.items() if k not in ("low", "top2")}
+    if not Q and not T:
+        return [("single", top)]
+    return ([("low", Q)] if Q else []) + [("top", top)] + ([("top2", T)] if T else [])
+
+
+def board_names(n):
+    """Имена плат снизу вверх по их числу (как pkg_mpdata.board_names): «», нижняя и верхняя, нижняя, средняя, верхняя."""
+    return list(NAME_SETS[n]) if n in NAME_SETS else ["%d-я снизу" % (i + 1) for i in range(n)]
 
 
 def check_des(des, Sm, what=""):
@@ -357,10 +375,11 @@ def check_des(des, Sm, what=""):
     return []
 
 
-def prep_board(Pb, role, key, title, ex, des, two):
-    """Одна плата МП (параметры без вложенной low): кольца, ключ, метка, симметрия, масса и ошибки этой платы.
-    gm платы от меди патча (как в модели), h (зазор над платой патча на чертеже) задаёт prep_item по ярусам."""
-    name = ROLE_RU.get(role, "")
+def prep_board(Pb, role, key, title, ex, des, two, name=None):
+    """Одна плата МП (параметры без вложенных low и top2): кольца, ключ, метка, симметрия, масса и ошибки этой платы.
+    gm платы от меди патча (как в модели), h (зазор над платой патча на чертеже) задаёт prep_item по ярусам.
+    name - имя платы по месту в пакете (board_names), без него по роли."""
+    name = ROLE_RU.get(role, "") if name is None else name
     pre = ("%s плата: " % name) if two else ""
     err, warn = [], []
     g = mslib.check_geom(Pb)
@@ -372,6 +391,13 @@ def prep_board(Pb, role, key, title, ex, des, two):
                    "изготавливается" % (f2(hc), f2(mslib.HOLE_KEEP)))
     kc = mslib.hole_clearance(Pb, holes=[KEY])
     use_key = kc >= KEY_KEEP
+    key_xy, key_shift, keyplace = KEY, 0.0, None
+    try:                                      # место ключа из единого источника: штатное или смещённое вдоль кромки
+        keyplace = mpd().key_place(Pb)
+        use_key, key_xy, key_shift = bool(keyplace["use"]), tuple(keyplace["xy"]), float(keyplace["shift"])
+    except Exception as ex_:                  # noqa: BLE001
+        warn.append(pre + "pkg_mpdata.key_place не работает (%s: %s), ключ только на штатном месте" % (
+            type(ex_).__name__, ex_))
     rings = rings_info(Pb)
     if not rings:
         err.append(pre + "нет ни одного кольца")
@@ -399,13 +425,14 @@ def prep_board(Pb, role, key, title, ex, des, two):
     rot90 = abs(rot / 90 - round(rot / 90)) < 1e-9
     N = int(Pb["Nm"])
     regular = rot90 and len(rings) == N * N and all(abs(r["sc"] - 1) < 1e-12 for r in rings)
-    holes = corner_holes() + ([KEY] if use_key else [])
+    holes = corner_holes() + ([key_xy] if use_key else [])
     cu = sum(abs(area(r["outer"])) - (abs(area(r["inner"])) if r["inner"] else 0.0) for r in rings)
     vol = Sm * Sm * tm - sum(math.pi * d * d / 4 * tm for d in [CORNER_D] * 4 + ([KEY_D] if use_key else []))
     mass = vol * RHO_FR4 + cu * T_CU * RHO_CU
     gdir = ("%s_%s" % (key, name)) if name else key
     return dict(P=Pb, role=role, name=name, key=key, label=("%s %s" % (key, name)).strip(), title=title, ex=ex,
-                des=des, gdir=gdir, Sm=Sm, tm=tm, gm_model=gm, rings=rings, use_key=use_key, kc=kc, hc=hc, sym=sym,
+                des=des, gdir=gdir, Sm=Sm, tm=tm, gm_model=gm, rings=rings, use_key=use_key, key_xy=key_xy,
+                key_shift=key_shift, keyplace=keyplace, kc=kc, hc=hc, sym=sym,
                 oriented=oriented, holes=holes, regular=regular, rot=rot, rot90=rot90, mark=mark,
                 mark_side=mark_side, mass=mass, err=err, warn=warn)
 
@@ -432,22 +459,25 @@ def prep_item(it, n_items=None):
     title, ex = str(it.get("title", "")), str(it.get("execution") or "")
     bl = board_list(P)
     two = len(bl) > 1
+    names = board_names(len(bl))
     if two:
-        dess = [str(it.get("designation_low") or ""), str(it.get("designation_top") or "")]
-        if not dess[0] or not dess[1]:
-            err.append("у двухслойной МП нет обозначений плат designation_low и designation_top")
-        elif dess[0] == dess[1]:
-            err.append("у нижней и верхней плат одно обозначение %s" % dess[0])
+        dess = [str(it.get(DES_KEY[role]) or "") for role, _ in bl]
+        miss = [DES_KEY[role] for (role, _), d_ in zip(bl, dess) if not d_]
+        if miss:
+            err.append("у МП из %s нет обозначений плат: %s" % (N_PLAT_GEN.get(len(bl), "нескольких плат"),
+                                                                 ", ".join(miss)))
+        elif len(set(dess)) != len(dess):
+            err.append("у плат одной МП повторяется обозначение: %s" % ", ".join(dess))
     else:
         dess = [str(it.get("designation", ""))]
-    boards = [prep_board(Pb, role, key, title, ex, d_, two) for (role, Pb), d_ in zip(bl, dess)]
+    boards = [prep_board(Pb, role, key, title, ex, d_, two, nm) for (role, Pb), d_, nm in zip(bl, dess, names)]
     for b in boards:
         err += b["err"]
         warn += b["warn"]
     if two:
-        g2 = mslib.check_geom(P)              # обе платы и зазор между ними
+        g2 = mslib.check_geom(P)              # все платы и зазоры между ними
         if g2 and not any(e.endswith(g2) for e in err):
-            err.append("двухслойная МП: " + g2)
+            err.append("МП из %s: %s" % (N_PLAT_GEN.get(len(bl), "нескольких плат"), g2))
     if not key.strip() or re.search(r'[\\/:*?"<>|]', key):
         err.append("ключ «%s» не годится для имени папки фотошаблонов" % key)
     gd = it.get("gerber_dir")
@@ -504,10 +534,10 @@ def prep_item(it, n_items=None):
     top = boards[-1]
     zTop = top["z1"] + float(mt.get("top_h") or HEAD_H)
     d = dict(it=it, P=P, key=key, title=title, des=str(it.get("designation", "")) or boards[0]["des"], ex=ex,
-             boards=boards, two=two, mt=mt, tiers=tiers, stack=stack, stand=stand, Ls=L, stud=stud,
+             boards=boards, two=two, nb=len(boards), mt=mt, tiers=tiers, stack=stack, stand=stand, Ls=L, stud=stud,
              Lstud=(float(mt["stud_L"]) if stud else None), err=err, warn=warn,
              H=zTop + FT + BL, mass=sum(b["mass"] for b in boards), hc=min(b["hc"] for b in boards))
-    for k_ in ("use_key", "kc", "mark", "mark_side", "rings", "sym", "oriented", "regular", "rot", "rot90", "holes",
+    for k_ in ("use_key", "key_xy", "key_shift", "keyplace", "kc", "mark", "mark_side", "rings", "sym", "oriented", "regular", "rot", "rot90", "holes",
                "gdir", "tm", "gm_model"):
         d[k_] = top[k_]                       # старые поля: верхняя (единственная) плата
     d["Sm"] = max(b["Sm"] for b in boards)
@@ -1116,7 +1146,8 @@ def board_sheet(pdf, out_dir, stem, d, dpi, report):
     axes = [((xc, yB - 4), (xc, yT + 4)), ((xL - 4, yc), (xR + 4, yc))]     # осевые (в sh.segs их нет)
     for a_, b_ in axes:
         sh.center(a_, b_)
-    hl = [(x, y, CORNER_D) for x, y in corner_holes()] + ([(KEY[0], KEY[1], KEY_D)] if d["use_key"] else [])
+    hl = [(x, y, CORNER_D) for x, y in corner_holes()] + (
+        [(d["key_xy"][0], d["key_xy"][1], KEY_D)] if d["use_key"] else [])
     for x, y, dd in hl:
         hole(sh, V(x, y), dd / 2 * k)
     mark_poly = mark_tri(sh, V(*d["mark"]), k) if d["mark"] is not None else None
@@ -1191,7 +1222,7 @@ def board_sheet(pdf, out_dir, stem, d, dpi, report):
     occ += shelf_boxes(p4, s4, True)
     right_used = p4[0] + 3.0 + FCF_W
     if d["use_key"]:
-        ck = V(*KEY)
+        ck = V(*d["key_xy"])
         sk = "Отв. ⌀1,6"
         cands = [(ck[0] + dx, yT + dy) for dy in (21.0, 17.0, 25.0, 13.0, 29.0)
                  for dx in (14.0, 10.0, 18.0, 6.0, 22.0, 26.0, -14.0, -22.0)]
@@ -1236,6 +1267,9 @@ def board_sheet(pdf, out_dir, stem, d, dpi, report):
         if n <= 4:
             sx, sy = (1 if x > 0 else -1), (1 if y > 0 else -1)
             dirs = [(sx, sy), (sx, -sy), (-sx, sy), (-sx, -sy), (sx, 0), (0, -sy), (-sx, 0), (0, sy)]
+        elif d.get("key_shift"):                # смещённый ключ: номер со стороны смещения, не между ключом и осью
+            sx = 1 if d["key_shift"] > 0 else -1
+            dirs = [(sx, 0), (sx, -1), (0, -1), (-sx, -1), (-sx, 0)]
         else:
             dirs = [(-1, 0), (-1, -1), (1, -1), (1, 0), (0, -1)]
         placed = None
@@ -1501,18 +1535,23 @@ def board_tt(d, table_rings):
     if d["oriented"] and d["use_key"]:
         t.append("%s ориентировать относительно ключевого отверстия 5 по виду со стороны 1, без зеркального "
                  "отражения." % ("Кольцо" if one else "Рисунок колец"))
+        if d.get("key_shift"):
+            t.append("Ключевое отверстие 5 смещено от оси платы на %s мм (на оси проходит проводящий рисунок), "
+                     "положение отверстия не изменять." % f2(abs(d["key_shift"])))
     elif d["oriented"] and d["mark"] is not None:
         t.append("Метку ориентации (равносторонний треугольник со стороной %s мм, вершиной к верхней на виде кромке) "
-                 "нанести маркировочной краской на стороне 1 с центром в точке (%s; %s) от центра платы. %s "
-                 "ориентировать относительно метки по виду со стороны 1, без зеркального отражения."
+                 "нанести маркировочной краской на стороне 1 с центром в точке (%s; %s) от центра платы на готовую "
+                 "плату после её получения от изготовителя печатных плат. %s ориентировать относительно метки по "
+                 "виду со стороны 1, без зеркального отражения."
                  % (f2(MARK_A), f2(d["mark"][0]), f2(d["mark"][1]), "Кольцо" if one else "Рисунок колец"))
         n_mark = len(t)
     elif not d["sym"]["mirror"]:
         t.append("%s выполнять без зеркального отражения по виду со стороны 1." % ("Кольцо" if one else
                                                                                  "Рисунок колец"))
-    t.append("Покрытие открытой меди иммерсионное золото или горячее лужение.")
-    t.append("Паяльную маску не наносить, маркировка только по п. %d." % n_mark if n_mark else
-             "Паяльную маску и маркировку не наносить.")
+    t.append("Покрытие открытой меди горячее лужение бессвинцовым припоем, допускается замена на иммерсионное "
+             "золото.")
+    t.append("Паяльную маску и маркировку при изготовлении платы не наносить, метку по п. %d наносят на готовую "
+             "плату." % n_mark if n_mark else "Паяльную маску и маркировку не наносить.")
     t.append("* Размер для справок.")
     t.append("Остальные ТТ по ОСТ 4ГО.070.014.")
     return t
@@ -1530,6 +1569,7 @@ LAB_A = 17.0                                 # надписи над видом 
 TOP_UP = 22.0                                # место над платой на виде сверху под полки выносок ключа и метки
 TOP_DY = (6.0, 9.0, 12.0, 15.0)              # полки выносок вида сверху над кромкой платы, мм листа
 KEY_LAB_W = E.cw(E.S35) * len("Ключ антенны поз. 1") + 2.0   # полка выноски ключа антенны, мм листа
+KEY_SH_W = E.cw(E.S35) * len("Ключ ⌀1,6") + 2.0   # полка выноски смещённого ключа на виде на плату под верхней
 VIEW_LETTERS = "АБВГДЕЖИКЛМНПРСТУФ"          # ГОСТ 2.316: без Ё, З, Й, О, Х, Ъ, Ы, Ь
 
 
@@ -1540,14 +1580,14 @@ def z_levels(d):
 
 
 def h_dims(d, letters):
-    """Размеры зазоров справа снизу вверх: [(плата, надпись)]; h1* у нижней платы двухслойной МП, h* у верхней или
-    единственной; у платы, лежащей прямо на плате патча, размера нет."""
+    """Размеры зазоров справа снизу вверх: [(плата, надпись)]; h1*, h2* у плат под верхней (снизу вверх), h* у верхней
+    или единственной; у платы, лежащей прямо на плате патча, размера нет."""
     out = []
-    for b in d["boards"]:
+    for i, b in enumerate(d["boards"]):
         if b["h"] < 0.05:
             continue
-        low = d["two"] and b["role"] == "low"
-        out.append((b, ("h1*" if low else "h*") if letters else f2(b["h"]) + "*"))
+        lab = "h*" if b is d["boards"][-1] else "h%d*" % (i + 1)
+        out.append((b, lab if letters else f2(b["h"]) + "*"))
     return out
 
 
@@ -1568,7 +1608,8 @@ def top_extent(b, k, main=True):
     и размеры справа и снизу; вид на нижнюю плату: надписи «А» и «Поз. ... не показаны» над платой."""
     half = b["Sm"] / 2 * k
     if not main:
-        return dict(left=half + 6.0, right=half + 6.0, up=half + 6.0 + LAB_A, down=half + 6.0)
+        right = half + 6.0 + ((KEY_SH_W + 2.0) if b.get("key_shift") and b["use_key"] else 0.0)
+        return dict(left=half + 6.0, right=right, up=half + 6.0 + LAB_A, down=half + 6.0)
     if b["mark"] is not None and not b["use_key"]:    # выноска ключа антенны может уйти вправо, размер платы влево
         return dict(left=half + 19.0, right=half + 4.0 + KEY_LAB_W, up=half + TOP_UP, down=half + 14.0)
     need = b["use_key"]
@@ -1587,6 +1628,40 @@ def exec_top_extent(d, k):
         max(te["down"], te2["down"])
 
 
+GAP_V2 = 4.0                                 # между видами на платы под верхней в колонке, мм листа
+
+
+def exec_layout(d, k):
+    """Раскладка изображений исполнения: вид спереди, под ним главный вид сверху (верхняя или единственная плата),
+    виды на платы под верхней (сверху вниз: А, Б): первый справа от главного вида сверху, второй над первым, справа от
+    вида спереди. -> fe (габариты вида спереди), te, left, right (от оси вида спереди), gapv (между видом спереди и
+    видами сверху), tu, td (верх и низ видов сверху от центра главного), views [(номер платы, dx, dy от центра
+    главного вида сверху)], col (полуширины колонки дополнительных видов)."""
+    fe = front_extent(d, k)
+    te = top_extent(d["boards"][-1], k)
+    L = dict(fe=fe, te=te, left=max(fe["left"], te["left"]), right=max(fe["right"], te["right"]), gapv=GAP_V,
+             tu=te["up"], td=te["down"], views=[], col=None)
+    idx = list(range(len(d["boards"]) - 1))[::-1]                 # платы под верхней, сверху вниз
+    if not idx:
+        return L
+    te2 = [top_extent(d["boards"][i], k, main=False) for i in idx]
+    cl, cr = max(t["left"] for t in te2), max(t["right"] for t in te2)
+    x2 = (te["right"] if len(idx) == 1 else max(te["right"], fe["right"])) + GAP_H + cl
+    y = 0.0
+    for n, (i, t) in enumerate(zip(idx, te2)):
+        if n:
+            y += te2[n - 1]["up"] + GAP_V2 + t["down"]
+        L["views"].append((i, x2, y))
+    L["tu"], L["td"] = max(te["up"], te2[0]["up"]), max(te["down"], te2[0]["down"])
+    need = y + te2[-1]["up"]                                       # верх колонки над центром главного вида сверху
+    have = L["tu"] + GAP_V + fe["down"] + fe["up"]
+    if len(idx) > 1 and need > have:
+        L["gapv"] = GAP_V + (need - have)
+    L["right"] = max(L["right"], x2 + cr)
+    L["col"] = (cl, cr)
+    return L
+
+
 def view_arrow(sh, x, y_tip, letter, L=10.0):
     """Направление взгляда ГОСТ 2.305 (сверху вниз): стрелка к изображению, буква слева от стрелки."""
     sh.line((x, y_tip + L), (x, y_tip), E.LW_THIN)
@@ -1599,8 +1674,8 @@ def draw_front(sh, d, k, xc, zb, pos, letters, label=None, label_y=None):
     pos: {'patch', 'boards': [поз. снизу вверх], 'screw', 'bush': {длина заготовки: поз.}} -> номер позиции.
     Платы МП и ярусы втулок по d['boards'] (z0, z1, tier). Размеры: H* (габарит от торца соединителя до головок
     винтов) слева, h1* и h* (зазоры) справа; позиции: верхняя (единственная) плата и винт верхним рядом, втулки по
-    ярусам, нижняя плата и антенна столбцом слева между видом и размером H. У двухслойной МП над видом стрелка
-    взгляда на вид сверху нижней платы (d['vletter'])."""
+    ярусам, платы под верхней и антенна столбцом слева между видом и размером H. У МП из нескольких плат над видом
+    стрелки взгляда на виды сверху плат под верхней (d['vletters'])."""
     z = z_levels(d)
     X = lambda x: xc + k * x
     Z = lambda zz: zb + k * zz
@@ -1650,9 +1725,13 @@ def draw_front(sh, d, k, xc, zb, pos, letters, label=None, label_y=None):
         pB = (X(S_P / 2), Z(z["zB1"]))
         xh = X(half) + R_DIM + R_STEP * i
         dimw(sh, pM, pB, xh - max(pM[0], pB[0]), s, orient="v")
-    # ---- стрелка взгляда на нижнюю плату (вид сверху без верхних деталей)
-    if d.get("vletter"):
-        view_arrow(sh, X(-12.0), Z(z["zM1"]) + 1.5, d["vletter"])
+    # ---- стрелки взгляда на платы под верхней (виды сверху без верхних деталей)
+    vls = list(d.get("vletters") or ([d["vletter"]] if d.get("vletter") else []))
+    if len(vls) == 1:
+        view_arrow(sh, X(-12.0), Z(z["zM1"]) + 1.5, vls[0])
+    else:
+        for i_, lt_ in enumerate(vls):
+            view_arrow(sh, xc - 7.0 - 9.0 * i_, Z(z["zM1"]) + 1.5, lt_)
     # ---- позиции: верхний ряд (верхняя или единственная плата, винт)
     yr = Z(z["zTop"]) + ROW_DY
     bp = pos.get("boards") or []
@@ -1766,13 +1845,18 @@ def draw_top(sh, b, k, xc, yc, main=True, report=None, where="", stud=False):
     pts = [(X(-Sm / 2), Y(-Sm / 2)), (X(Sm / 2), Y(-Sm / 2)), (X(Sm / 2), Y(Sm / 2)), (X(-Sm / 2), Y(Sm / 2))]
     sh.poly(pts)
     reg_contour(sh, pts, edges=True)
+    # невидимые контуры платы патча и патча: под медью колец и вплотную к контуру кольца штриховая линия не рисуется
+    # (рядом со сплошной линией кольца она читалась как двойной контур кольца), pkg_mpdata.hidden_pieces
+    cut = [([(float(x), float(y)) for x, y in r["outer"]],
+            [(float(x), float(y)) for x, y in r["inner"]] if r["inner"] else None) for r in b["rings"]]
+    hid = []
     if Sm > S_P + 1e-6:
-        q = [(X(-S_P / 2), Y(-S_P / 2)), (X(S_P / 2), Y(-S_P / 2)), (X(S_P / 2), Y(S_P / 2)), (X(-S_P / 2), Y(S_P / 2))]
+        hid.append([(-S_P / 2, -S_P / 2), (S_P / 2, -S_P / 2), (S_P / 2, S_P / 2), (-S_P / 2, S_P / 2)])
+    hid.append([(float(x), float(y)) for x, y in patch_poly()])
+    for q in hid:
         for a, b_ in zip(q, q[1:] + q[:1]):
-            sh.line(a, b_, E.LW_THIN, ls=E.LS_HIDDEN)
-    pp = [(X(x), Y(y)) for x, y in patch_poly()]
-    for a, b_ in zip(pp, pp[1:] + pp[:1]):
-        sh.line(a, b_, E.LW_THIN, ls=E.LS_HIDDEN)
+            for p1, p2 in mpd().hidden_pieces(a, b_, cut):
+                sh.line((X(p1[0]), Y(p1[1])), (X(p2[0]), Y(p2[1])), E.LW_THIN, ls=E.LS_HIDDEN)
     for r in b["rings"]:
         o = [(X(x), Y(y)) for x, y in r["outer"]]
         sh.poly(o)
@@ -1794,17 +1878,28 @@ def draw_top(sh, b, k, xc, yc, main=True, report=None, where="", stud=False):
             hole(sh, (X(x), Y(y)), CORNER_D / 2 * k, cross=False)
     sh.center((X(-Sm / 2 - 4), Y(0)), (X(Sm / 2 + 4), Y(0)))
     sh.center((X(0), Y(-Sm / 2 - 4)), (X(0), Y(Sm / 2 + 4)))
-    ck = (X(KEY[0]), Y(KEY[1]))
+    ck = (X(b["key_xy"][0]), Y(b["key_xy"][1])) if b["use_key"] else (X(KEY[0]), Y(KEY[1]))
     mark_c = None
     if b["use_key"]:
         hole(sh, ck, KEY_D / 2 * k, cross=False)
     elif b["mark"] is not None:              # ключа на плате МП нет: метка ориентации, ключ антенны невидимый
-        hole(sh, ck, KEY_D / 2 * k, cross=False, hidden=True)
+        if main:                             # на главном виде ключ антенны с выноской; на виде на плату под верхней
+            hole(sh, ck, KEY_D / 2 * k, cross=False, hidden=True)   # его закрывает медь колец, он не показывается
         tri = mark_tri(sh, (X(b["mark"][0]), Y(b["mark"][1])), k)
         sh._obst = getattr(sh, "_obst", []) + list(zip(tri, tri[1:] + tri[:1]))
         sh._obst_v = getattr(sh, "_obst_v", []) + [tuple(map(float, q)) for q in tri]
         mark_c = (sum(q[0] for q in tri) / 3, sum(q[1] for q in tri) / 3)
     if not main:
+        if b["use_key"] and b.get("key_shift"):   # смещённый ключ: выноска вправо за кромку платы по свободному полю
+            s_ = "Ключ ⌀1,6"
+            cands = [((X(Sm / 2) + dxr, Y(ym)), "left") for ym in np.arange(Sm / 2 - 2.0, -Sm / 2 + 2.0, -1.5)
+                     for dxr in (4.0, 6.0)]
+            res = top_leader(sh, ck, KEY_D / 2 * k, s_, cands, text_boxes(sh))
+            if res is None:
+                if report is not None:
+                    report["errors"].append("СБ%s: выноске смещённого ключа нет места на виде на плату" % where)
+            else:
+                lead(sh, res[1], res[2], s_, ha=res[3], arrow=True)
         return
     te = top_extent(b, k)
     lim = (xc - te["left"], yc - te["down"], xc + te["right"], yc + te["up"])
@@ -1863,11 +1958,11 @@ def draw_top(sh, b, k, xc, yc, main=True, report=None, where="", stud=False):
         dimw(sh, (X(Sm / 2), Y(-Sm / 2)), (X(Sm / 2), Y(Sm / 2)), 12, f2(Sm) + "*", orient="v", tpos=0.3)
 
 
-def hidden_pos(d):
-    """Позиции над нижней платой двухслойной МП (верхняя плата, втулки верхних ярусов, винты): на виде на нижнюю
-    плату они не показаны."""
-    ps = [b["pos"] for b in d["boards"][1:]]
-    for b in d["boards"][1:]:
+def hidden_pos(d, bi=0):
+    """Позиции над платой номер bi (с нуля, снизу) у МП из нескольких плат (платы выше, втулки ярусов выше, крепёж):
+    на виде на эту плату они не показаны."""
+    ps = [b["pos"] for b in d["boards"][bi + 1:]]
+    for b in d["boards"][bi + 1:]:
         ps += [d["pos_bush"][Lb] for _, Lb in tier_spans(b["tier"]) if Lb in d.get("pos_bush", {})]
     for k_ in ("pos_screw", "pos_nut", "pos_stud"):
         if d.get(k_):
@@ -1875,23 +1970,26 @@ def hidden_pos(d):
     return sorted(set(ps))
 
 
-def draw_exec_top(sh, d, k, xc, yc, ksheet, report, where=""):
-    """Виды сверху исполнения: главный (центр xc, yc) и у двухслойной МП вид на нижнюю плату справа с надписями
-    «А» (масштаб, если не как у листа) и «Поз. ... не показаны». Возвращает нижнюю границу видов, мм листа."""
+def draw_exec_top(sh, d, k, xc, yc, ksheet, report, where="", lay=None):
+    """Виды сверху исполнения: главный (центр xc, yc) и у МП из нескольких плат виды на платы под верхней (раскладка
+    exec_layout) с надписями «А», «Б» (масштаб, если не как у листа) и «Поз. ... не показаны». Возвращает нижнюю
+    границу видов, мм листа."""
     top = d["boards"][-1]
     draw_top(sh, top, k, xc, yc, True, report, where, stud=bool(d.get("stud")))
-    _, _, _, down = exec_top_extent(d, k)
-    if d["two"]:
-        low = d["boards"][0]
-        te, te2 = top_extent(top, k), top_extent(low, k, main=False)
-        xc2 = xc + te["right"] + GAP_H + te2["left"]
-        draw_top(sh, low, k, xc2, yc, False, report, where)
-        ytop = yc + low["Sm"] / 2 * k
-        E.view_label(sh, xc2, ytop + LAB_A - 3.0, d["vletter"], None if abs(k - ksheet) < 1e-9 else E.scale_str(k))
-        hp = hidden_pos(d)
-        sh.text(xc2, ytop + 8.0, ("Поз. %s не показана" if len(hp) == 1 else "Поз. %s не показаны") %
-                ", ".join(str(p) for p in hp))
-    return yc - down
+    lay = lay or exec_layout(d, k)
+    vls = list(d.get("vletters") or ([d["vletter"]] if d.get("vletter") else []))
+    for (bi, dx, dy), letter in zip(lay["views"], vls):
+        b = d["boards"][bi]
+        xc2, yc2 = xc + dx, yc + dy
+        draw_top(sh, b, k, xc2, yc2, False, report, where)
+        ytop = yc2 + b["Sm"] / 2 * k
+        E.view_label(sh, xc2, ytop + LAB_A - 3.0, letter, None if abs(k - ksheet) < 1e-9 else E.scale_str(k))
+        hp = hidden_pos(d, bi)
+        s = ("Поз. %s не показана" if len(hp) == 1 else "Поз. %s не показаны") % ", ".join(str(p) for p in hp)
+        wmax = sum(lay["col"]) - 2.0 if lay.get("col") else 1e9
+        sz = E.S35 if E.cw(E.S35) * len(s) <= wmax else max(E.S25, min(E.S35, wmax / (E.cw(1.0) * len(s))))
+        sh.text(xc2, ytop + 8.0, s, size=sz)
+    return yc - lay["td"]
 
 
 def build_spec(asm, D):
@@ -1905,16 +2003,18 @@ def build_spec(asm, D):
     parts = mpd().parts_list(ents, PATCH_DES)
     rows = [dict(section="Документация"), dict(pos="", des=asm + "СБ", name="Сборочный чертёж", q=[""] * n),
             dict(section="Сборочные единицы")]
-    sect = {"board": "Детали", "screw": "Прочие изделия", "bush": "Прочие изделия", "nut": "Прочие изделия",
-            "stud": "Прочие изделия"}
+    sect = {"board": "Детали", "stud": "Детали", "screw": "Прочие изделия", "bush": "Прочие изделия",
+            "nut": "Прочие изделия"}             # шпильки из прутка: детали без чертежа (БЧ), как в pkg_mpdata
     cur = None
     for r in parts:
-        s_ = sect.get(r["kind"])
+        s_ = (r.get("section") if r["kind"] != "asm" else None) or sect.get(r["kind"])
         if s_ and s_ != cur:
             rows.append(dict(section=s_))
             cur = s_
         q = ["1"] * n if r["kind"] == "asm" else [str(v) if v else "" for v in r["q"]]
         row = dict(pos=str(r["pos"]), des=r["des"], name=r["name"], q=q)
+        if r.get("no_drawing"):
+            row["bch"] = True                 # деталь без чертежа: «БЧ» в примечании, данные в наименовании и ТТ
         users = [j for j in range(n) if r["q"][j]]
         if r["kind"] == "board":
             D[r["j"]]["boards"][r["bi"]]["pos"] = r["pos"]
@@ -1933,10 +2033,13 @@ def build_spec(asm, D):
     return rows
 
 
-def spec_table(sh, x, y, rows, D, h=6.5, total=164.0):
-    """Таблица состава на поле СБ: поз., обозначение, наименование, количество на исполнение, примечание."""
+def spec_table(sh, x, y, rows, D, h=6.5, total=164.0, title="Таблица состава"):
+    """Таблица состава на поле СБ: поз., обозначение, наименование, количество на исполнение, примечание.
+    Над таблицей её название (title)."""
     n = len(D)
-    wpos, wdes, wq, wnote = 8.0, 34.0, 9.0, 10.0
+    wpos, wdes, wq, wnote = 8.0, 34.0, 9.0, 15.0
+    if title:
+        sh.text(x + total / 2, y + 4, title, size=E.S35)
     wname = total - wpos - wdes - wnote - wq * n
     widths = [wpos, wdes, wname] + [wq] * n + [wnote]
     xs = [x]
@@ -1996,22 +2099,31 @@ def bush_pos_text(d, t):
 
 
 def two_text(d):
-    """Сборка двухслойной МП: ярусы втулок и платы снизу вверх (для ТТ)."""
-    lo, top = d["boards"][0], d["boards"][-1]
-    t1, t2 = lo["tier"], top["tier"]
-    a = ("на втулки %s положить нижнюю плату поз. %d" % (bush_pos_text(d, t1), lo["pos"])) if tier_spans(t1) else \
-        ("нижнюю плату поз. %d положить прямо на плату патча" % lo["pos"])
-    b = ("на неё соосно отверстиям поставить втулки %s и положить верхнюю плату поз. %d" % (
-        bush_pos_text(d, t2), top["pos"])) if tier_spans(t2) else ("на неё положить верхнюю плату поз. %d" % top["pos"])
-    return "В %s %s, %s, обе платы кольцами вверх." % (exs_text([d], prep=True), a, b)
+    """Сборка МП из нескольких плат: ярусы втулок и платы снизу вверх (для ТТ)."""
+    parts = []
+    for i, b in enumerate(d["boards"]):
+        t, nm = b["tier"], NAME_ACC.get(b["name"], b["name"])
+        if i == 0:
+            parts.append(("на втулки %s положить %s плату поз. %d" % (bush_pos_text(d, t), nm, b["pos"]))
+                         if tier_spans(t) else ("%s плату поз. %d положить прямо на плату патча" % (nm, b["pos"])))
+        else:
+            parts.append(("на неё соосно отверстиям поставить втулки %s и положить %s плату поз. %d" % (
+                bush_pos_text(d, t), nm, b["pos"])) if tier_spans(t) else
+                ("на неё положить %s плату поз. %d" % (nm, b["pos"])))
+    return "В %s %s, %s платы кольцами вверх." % (exs_text([d], prep=True), ", ".join(parts),
+                                                  "обе" if len(d["boards"]) == 2 else "все")
 
 
 def sb_tt(D):
     """ТТ сборочного чертежа и ссылки примечаний таблицы состава на пункты ТТ."""
     t, notes = [], {}
     same = lambda a, b: {id(x) for x in a} == {id(x) for x in b}
-    t.append("Четыре верхних винта антенны поз. 1 вывернуть, нижние винты оставить (они входят в стойки антенны не "
-             "глубже чем на %s мм)." % f2(E_BOT))
+    t.append("Четыре верхних винта антенны поз. 1 вывернуть, нижние винты оставить (по расчёту они входят в стойки "
+             "антенны не глубже чем на %s мм)." % f2(E_BOT))
+    dck = next((d["mt"].get("depth_short") for d in D if d.get("stud") and d["mt"].get("depth_short")), None) or \
+        next((d["mt"].get("depth_short") for d in D if d["mt"].get("depth_short")), None)
+    if dck:                                    # длина нижних винтов антенны только допущение: глубину измерить
+        t.append(dck.rstrip(".") + ".")
     b_users, cuts = {}, {}
     for d in D:
         for tr_ in d["tiers"]:
@@ -2034,6 +2146,8 @@ def sb_tt(D):
         t.append("Втулки " + parts[0].replace(" до ", " укоротить до ", 1) + "".join(", " + p for p in parts[1:]) + ".")
         for (_, _, Lb) in cuts:
             notes[("bush", Lb)] = "п. %d" % len(t)
+        if len(D) > 1:
+            t[-1] += " Укороченные втулки хранить отдельно по исполнениям."
     s_users, trims = {}, {}
     for d in D:
         if d.get("pos_screw"):
@@ -2088,13 +2202,25 @@ def sb_tt(D):
                  else " ".join(two_text(d) for d in D if d["two"]))
     ob = sorted([b for d in D for b in d["boards"] if b["oriented"]], key=lambda b: b["pos"])
     if ob:
-        kk = [b for b in ob if b["use_key"]]
+        kk = [b for b in ob if b["use_key"] and not b.get("key_shift")]
+        ks = [b for b in ob if b["use_key"] and b.get("key_shift")]
         mm = [b for b in ob if not b["use_key"]]
         parts = []
         if kk:
             parts.append(("Плату поз. %d установить ключевым отверстием ⌀1,6" % kk[0]["pos"]) if len(kk) == 1 else
                          ("Платы поз. %s установить ключевыми отверстиями ⌀1,6" % ", ".join(str(b["pos"]) for b in kk))
                          + " над ключом антенны поз. 1")
+        for b in ks:                           # ключ смещён вдоль кромки: рядом с ключом антенны, не над ним
+            nm = "плату поз. %d" % b["pos"]
+            if not parts:
+                nm = nm[:1].upper() + nm[1:] + " установить"
+            vw = b.get("vletter")
+            parts.append("%s ключевым отверстием ⌀1,6 рядом с ключом антенны поз. 1 (ключ этой платы смещён от ключа "
+                         "антенны на %s мм %s%s%s)" % (
+                             nm, f2(abs(b["key_shift"])), "вправо" if b["key_shift"] > 0 else "влево",
+                             (" на виде %s%s" % (vw, (" (лист %d)" % b["vsheet"]) if (b.get("vsheet") or 1) > 1
+                                                 else "")) if vw else " на виде сверху",
+                             ", к углу платы без колец" if (b.get("keyplace") or {}).get("free_corner") else ""))
         if mm:
             nm = ("плату поз. %d" % mm[0]["pos"]) if len(mm) == 1 else \
                 ("платы поз. %s" % ", ".join(str(b["pos"]) for b in mm))
@@ -2130,8 +2256,9 @@ def sb_tt(D):
                      "и винт М2,5×%d сверху. %s." % (getattr(mpd(), "ALT_TOP", 6), ". ".join(
                          "%s: %s" % (k, a) for k, a in alts)))
     if len(D) > 1:
+        nmax = max(len(d["boards"]) for d in D)
         t.append("Состав исполнений по таблице состава, втулки, крепёж и размеры %sh, H по таблице исполнений." % (
-            "h1, " if any(d["two"] for d in D) else ""))
+            "".join("h%d, " % i for i in range(1, nmax))))
     t.append("* Размеры для справок.")
     return t, notes
 
@@ -2150,16 +2277,16 @@ def fast_cell(mt):
 def exec_rows(asm, D, short=False):
     """Таблица исполнений: столбцы, ширины по содержимому (шрифт 2,5), строки. Укорачиваемые втулки и винты с длиной
     после укорочения: «3 и 25 (укор. до 20,2)». short - в последнем столбце только ключ МП (узкая таблица)."""
-    two = any(d["two"] for d in D)
-    cols = ["Обозначение", "Платы", "Втулки, мм", "Крепёж"] + (["h1*, мм"] if two else []) + \
+    nmax = max(len(d["boards"]) for d in D)
+    cols = ["Обозначение", "Платы", "Втулки, мм", "Крепёж"] + ["h%d*, мм" % i for i in range(1, nmax)] + \
         ["h*, мм", "H*, мм", "Метаповерхность"]
     rows = []
     for d in D:
         bt = " и ".join("+".join(f2(Lb) if abs(Lb - Lz) < 1e-9 else "%s (укор. до %s)" % (f2(Lb), f2(Lz))
                                  for Lz, Lb in tier_spans(t_)) for t_ in d["tiers"] if tier_spans(t_))
         row = [asm + d["ex"], "поз. " + ", ".join(str(b["pos"]) for b in d["boards"]), bt or "нет", fast_cell(d["mt"])]
-        if two:
-            row.append(f2(d["boards"][0]["h"]) if d["two"] else "нет")
+        lows = d["boards"][:-1]
+        row += [f2(lows[i]["h"]) if i < len(lows) else "нет" for i in range(nmax - 1)]
         row += [f2(d["boards"][-1]["h"]), f2(d["H"], 1), d["key"] if short else "%s %s" % (d["key"], d["title"])]
         rows.append(row)
     if short:
@@ -2169,27 +2296,26 @@ def exec_rows(asm, D, short=False):
 
 
 def sb_sheets(pdf, out_dir, asm, D, dpi, report):
-    """Лист 1 - основное исполнение, таблица состава, таблица исполнений, ТТ; лист 2... - остальные исполнения."""
+    """Лист 1 - основное исполнение, таблица состава, таблица исполнений, ТТ; лист 2... - остальные исполнения. Если
+    таблицы и ТТ на лист 1 не помещаются, таблица состава и таблица исполнений идут отдельным последним листом."""
     base, others = D[0], D[1:]
     letters = len(D) > 1
     spec = build_spec(asm, D)
-    tt, notes = sb_tt(D)
-    for r in spec:
-        if r.get("note_key") in notes:
-            r["note"] = notes[r["note_key"]]
     vl = iter(VIEW_LETTERS)
-    for d in D:
-        d["vletter"] = next(vl) if d["two"] else None
+    for d in D:                                # буквы видов на платы под верхней: у каждого исполнения свои
+        d["vletters"] = [next(vl) for _ in d["boards"][:-1]]
+        d["vletter"] = d["vletters"][0] if d["vletters"] else None
+        for i_, b_ in enumerate(d["boards"][:-1]):       # виды идут сверху вниз (exec_layout): первый вид у платы
+            b_["vletter"] = d["vletters"][len(d["boards"]) - 2 - i_]   # прямо под верхней
 
     def posd(d, patch):
         return dict(patch=1 if patch else None, boards=[b["pos"] for b in d["boards"]], screw=d.get("pos_screw"),
                     nut=d.get("pos_nut"), stud=d.get("pos_stud"), bush=d.get("pos_bush") or {})
 
     def blk(d, kk, label=0.0):
-        fe = front_extent(d, kk)
-        tl, tr, tu, td = exec_top_extent(d, kk)
-        w = max(fe["left"], tl) + max(fe["right"], tr)
-        h = label + fe["up"] + fe["down"] + GAP_V + tu + td
+        L_ = exec_layout(d, kk)
+        w = L_["left"] + L_["right"]
+        h = label + L_["fe"]["up"] + L_["fe"]["down"] + L_["gapv"] + L_["tu"] + L_["td"]
         return w, h
 
     k1 = None
@@ -2247,64 +2373,94 @@ def sb_sheets(pdf, out_dir, asm, D, dpi, report):
         ks.update(km)
         rest = rest[m_:]
     nsheets += len(sheets2)
-    # ---------------------------------------------------------------- лист 1
-    sh = new_sheet("A3", title="Антенна с метаповерхностью\nСборочный чертёж", code=asm + "СБ",
-                   scale=E.scale_str(k1), mass="", sheet="1", sheets=str(nsheets))
-    fe = front_extent(base, k1)
-    tl, tr_, tu, td = exec_top_extent(base, k1)
-    left = max(fe["left"], tl)
-    xc = 25 + left
+    # лист, на котором стоят виды каждого исполнения: ТТ ссылаются на вид на плату с номером листа («на виде Д
+    # (лист 3)»), если вид не на листе 1 с ТТ
+    for b_ in base["boards"]:
+        b_["vsheet"] = 1
+    for i_, group in enumerate(sheets2):
+        for d in group:
+            for b_ in d["boards"]:
+                b_["vsheet"] = 2 + i_
+    tt, notes = sb_tt(D)
+    for r in spec:
+        nt = [x for x in ("БЧ" if r.get("bch") else "", notes.get(r.get("note_key"), "")) if x]
+        if nt:
+            r["note"] = ", ".join(nt)
+    # ---------------------------------------------------------------- лист 1: раскладка до создания листа
+    L1 = exec_layout(base, k1)
+    fe = L1["fe"]
+    xc = 25 + L1["left"]
     zb = SB_TOP - fe["up"]
-    draw_front(sh, base, k1, xc, zb, posd(base, True), letters)
-    yc = zb - fe["down"] - GAP_V - tu
-    y_views = draw_exec_top(sh, base, k1, xc, yc, k1, report, " лист 1")
+    yc = zb - fe["down"] - L1["gapv"] - L1["tu"]
+    y_views = yc - L1["td"]
+    _tmp = E.Sheet("A3", title="-")                     # поля листа формы 1: левый край и верх основной надписи
+    sh_x0, sh_stamp = _tmp.x0, _tmp.stamp_top
+    import matplotlib.pyplot as _plt           # noqa: PLC0415
+    _plt.close(_tmp.fig)
     # правая колонка: таблица состава, таблица исполнений, ТТ над основной надписью (подбор высоты строк); если ТТ
     # не помещается, таблица исполнений переносится на поле под виды, а ТТ продолжается второй колонкой слева от
     # основной надписи (ГОСТ 2.316, колонка не шире 185 мм); у длинных наименований МП в таблице исполнений только ключ
     ex_opts = [exec_rows(asm, D)] + ([exec_rows(asm, D, short=True)] if letters else [])
     items_tt = nb(tt)
-    x_r, w_r = sh.x0 + 4, 180.0
+    x_r, w_r = sh_x0 + 4, 180.0
     x_l = 25.0
-    w_l = min(185.0, sh.x0 - 6.0 - x_l)
-    choice = None
-    for ecols, ewid, erows in ex_opts:
-        for ex_left in ((True, False) if letters else (False,)):  # таблица исполнений под видами, если есть место
-            if letters and ((ex_left and 25 + sum(ewid) > 240) or (not ex_left and 246 + sum(ewid) > X_MAX + 0.5)):
-                continue
-            for hr, step in ((6.5, 5.0), (6.0, 5.0), (5.5, 5.0), (5.5, 4.6), (5.0, 4.4)):
-                if letters and ex_left:                # таблица под видами не касается основной надписи
-                    tb = y_views - 17.0 - (len(D) + 1) * hr
-                    if tb < sh.stamp_top + 3.0 and 25 + sum(ewid) > sh.x0 - 4.0:
-                        continue
-                y_spec = 287.0 - ((2 if len(D) > 1 else 1) + len(spec)) * hr
-                y_ex = y_spec - 12.0 - (len(D) + 1) * hr if (letters and not ex_left) else y_spec
-                cap_r = int((y_ex - 5.0 - 3.0 - (sh.stamp_top + 5)) // step) + 1
-                y_lt = y_views - 10.0
-                if letters and ex_left:
-                    y_lt -= 7.0 + (len(D) + 1) * hr
-                    if y_lt < 10.0:
-                        continue
-                    y_lt -= 8.0
-                cap_l = int((y_lt - 10.0) // step) + 1 if y_lt > 10.0 else 0
-                m = tt_split(items_tt, w_r, w_l, cap_r, cap_l)
-                if m is not None:
-                    choice = (hr, step, ex_left, ecols, ewid, erows, m, y_lt)
-                    break
-            if choice:
-                break
-        if choice:
-            break
+    w_l = min(185.0, sh_x0 - 6.0 - x_l)
+
+    def fit(on1):
+        """Место таблиц и ТТ на листе 1. on1: таблица состава и таблица исполнений на листе 1, иначе на нём только
+        ТТ (таблицы на отдельном листе). -> (hr, step, ex_left, ecols, ewid, erows, m_tt, y_lt) или None."""
+        ex1 = letters and on1
+        for ecols, ewid, erows in (ex_opts if ex1 else ex_opts[:1]):
+            for ex_left in ((True, False) if ex1 else (False,)):  # таблица исполнений под видами, если есть место
+                if ex1 and ((ex_left and 25 + sum(ewid) > 240) or (not ex_left and 246 + sum(ewid) > X_MAX + 0.5)):
+                    continue
+                for hr, step in (((6.5, 5.0), (6.0, 5.0), (5.5, 5.0), (5.5, 4.6), (5.0, 4.4)) if on1 else
+                                 ((6.5, 5.0), (6.5, 4.6), (6.5, 4.4))):
+                    if ex1 and ex_left:                # таблица под видами не касается основной надписи
+                        tb = y_views - 17.0 - (len(D) + 1) * hr
+                        if tb < sh_stamp + 3.0 and 25 + sum(ewid) > sh_x0 - 4.0:
+                            continue
+                    y_spec = (SPEC_Y - ((2 if len(D) > 1 else 1) + len(spec)) * hr) if on1 else 295.0
+                    y_ex = y_spec - 12.0 - (len(D) + 1) * hr if (ex1 and not ex_left) else y_spec
+                    cap_r = int((y_ex - 5.0 - 3.0 - (sh_stamp + 5)) // step) + 1
+                    y_lt = y_views - 10.0
+                    if ex1 and ex_left:
+                        y_lt -= 7.0 + (len(D) + 1) * hr
+                        if y_lt < 10.0:
+                            continue
+                        y_lt -= 8.0
+                    cap_l = int((y_lt - 10.0) // step) + 1 if y_lt > 10.0 else 0
+                    m = tt_split(items_tt, w_r, w_l, cap_r, cap_l)
+                    if m is not None:
+                        return (hr, step, ex_left, ecols, ewid, erows, m, y_lt)
+        return None
+
+    on1 = True
+    choice = fit(True)
+    if choice is None:                         # много позиций: таблицы на отдельный лист, на листе 1 виды и ТТ
+        on1 = False
+        choice = fit(False)
+        say("СБ: таблица состава (%d поз.), таблица исполнений и ТТ на лист 1 не помещаются, таблицы вынесены на "
+            "отдельный лист" % len([r for r in spec if r.get("pos")]))
     if choice is None:
-        report["errors"].append("СБ лист 1: таблица состава, таблица исполнений и ТТ не помещаются")
+        report["errors"].append("СБ лист 1: ТТ не помещаются даже без таблицы состава и таблицы исполнений")
         ecols, ewid, erows = ex_opts[-1]
-        choice = (5.0, 4.4, False, ecols, ewid, erows, len(items_tt), 0.0)
+        choice = (6.5, 4.4, False, ecols, ewid, erows, len(items_tt), 0.0)
     hr, step, ex_left, ecols, ewid, erows, m_tt, y_lt = choice
-    yt = spec_table(sh, 246, 287, spec, D, h=hr)
-    if letters:
-        if ex_left:
-            sh.table(25, y_views - 10.0 - 7.0, ecols, erows, ewid, h=hr, title="Таблица исполнений")
-        else:
-            sh.table(246, yt - 12, ecols, erows, ewid, h=hr, title="Таблица исполнений")
+    if not on1:
+        nsheets += 1
+    # ---------------------------------------------------------------- лист 1
+    sh = new_sheet("A3", title="Антенна с метаповерхностью\nСборочный чертёж", code=asm + "СБ",
+                   scale=E.scale_str(k1), mass="", sheet="1", sheets=str(nsheets))
+    draw_front(sh, base, k1, xc, zb, posd(base, True), letters)
+    draw_exec_top(sh, base, k1, xc, yc, k1, report, " лист 1", L1)
+    if on1:
+        yt = spec_table(sh, 246, SPEC_Y, spec, D, h=hr)
+        if letters:
+            if ex_left:
+                sh.table(25, y_views - 10.0 - 7.0, ecols, erows, ewid, h=hr, title="Таблица исполнений")
+            else:
+                sh.table(246, yt - 12, ecols, erows, ewid, h=hr, title="Таблица исполнений")
     tnotes(sh, items_tt[:m_tt], y=sh.stamp_top + 5, step=step, width=w_r)
     if m_tt < len(items_tt):                   # продолжение ТТ колонкой слева от основной надписи, сверху вниз
         lines = tt_lines(items_tt[m_tt:], w_l, start=m_tt + 1)
@@ -2312,27 +2468,53 @@ def sb_sheets(pdf, out_dir, asm, D, dpi, report):
             sh.text(x_l, y_lt - step * i_, s_, ha="left", size=E.S25)
     stem = "01_%sСБ_Антенна_с_метаповерхностью" % asm + ("_лист1" if nsheets > 1 else "")
     res = [(stem, finish(sh, pdf, out_dir, stem, dpi, report), "%sСБ лист 1 «Антенна с метаповерхностью. Сборочный "
-            "чертёж», A3, М %s, основное исполнение (%s%s), таблица состава%s, ТТ" % (
-                asm, E.scale_str(k1), base["key"], ", две платы, вид А на нижнюю плату" if base["two"] else "",
-                ", таблица исполнений" if letters else ""))]
+            "чертёж», A3, М %s, основное исполнение (%s%s)%s, ТТ" % (
+                asm, E.scale_str(k1), base["key"],
+                "" if not base["two"] else ", две платы, вид А на нижнюю плату" if base["nb"] == 2 else
+                ", %s, виды %s на платы под верхней" % (N_PLAT.get(base["nb"], "%d плат" % base["nb"]),
+                                                       " и ".join(base["vletters"])),
+                (", таблица состава" + (", таблица исполнений" if letters else "")) if on1 else ""))]
     # ---------------------------------------------------------------- листы 2...
     for sn, grp in enumerate(sheets2, 2):
         sh = new_sheet("A3", code=asm + "СБ", form="2a", sheet=str(sn))
         xs2 = layout2(grp, ks) or [25.0 + sum(blk(q, ks[id(q)], LAB)[0] + 10 for q in grp[:i]) for i in range(len(grp))]
         for d, x in zip(grp, xs2):
             kk = ks[id(d)]
-            fe = front_extent(d, kk)
-            tl, tr_, tu, td = exec_top_extent(d, kk)
-            left = max(fe["left"], tl)
-            xc = x + left
+            L_ = exec_layout(d, kk)
+            fe = L_["fe"]
+            xc = x + L_["left"]
             zb = SB_TOP - LAB - fe["up"]
             lab = "Исполнение %s" % d["ex"] + ("" if abs(kk - k1) < 1e-9 else " (%s)" % E.scale_str(kk))
             draw_front(sh, d, kk, xc, zb, posd(d, False), letters, label=lab, label_y=SB_TOP - 4.0)
-            yc = zb - fe["down"] - GAP_V - tu
-            draw_exec_top(sh, d, kk, xc, yc, k1, report, " лист %d" % sn)
+            yc = zb - fe["down"] - L_["gapv"] - L_["tu"]
+            draw_exec_top(sh, d, kk, xc, yc, k1, report, " лист %d" % sn, L_)
         stem = "01_%sСБ_Антенна_с_метаповерхностью_лист%d" % (asm, sn)
         res.append((stem, finish(sh, pdf, out_dir, stem, dpi, report), "%sСБ лист %d (форма 2а), %s" % (
             asm, sn, ", ".join("исполнение %s (%s, М %s)" % (d["ex"], d["key"], E.scale_str(ks[id(d)])) for d in grp))))
+    if not on1:                                # отдельный лист: таблица состава и таблица исполнений
+        sn = nsheets
+        sh = new_sheet("A3", code=asm + "СБ", form="2a", sheet=str(sn))
+        wt = 180.0
+        xs_ = 100.0                            # правее графы 26 (70 мм от рамки у верхнего левого угла)
+        yt = spec_table(sh, xs_, SPEC_Y, spec, D, h=6.5, total=wt)
+        if letters:
+            ecols, ewid, erows = ex_opts[0]
+            yb = yt - 14.0 - (len(D) + 1) * 6.5
+            xe = xs_ if xs_ + sum(ewid) <= X_MAX + 0.5 else 25.0
+            under = xe + sum(ewid) <= X_MAX + 0.5 and yb >= 9.0 and (
+                yb >= sh.stamp_top + 4.0 or xe + sum(ewid) <= sh.x0 - 4.0)
+            if xs_ + wt + 12.0 + sum(ewid) <= X_MAX + 0.5:         # справа от таблицы состава
+                sh.table(xs_ + wt + 12.0, SPEC_Y, ecols, erows, ewid, h=6.5, title="Таблица исполнений")
+            elif under:                                            # под таблицей состава
+                sh.table(xe, yt - 14.0, ecols, erows, ewid, h=6.5, title="Таблица исполнений")
+            else:                                                  # узкая (только ключи МП) справа
+                ecols, ewid, erows = ex_opts[-1]
+                if xs_ + wt + 12.0 + sum(ewid) > X_MAX + 0.5:
+                    report["errors"].append("СБ лист %d: таблица исполнений не помещается" % sn)
+                sh.table(xs_ + wt + 12.0, SPEC_Y, ecols, erows, ewid, h=6.5, title="Таблица исполнений")
+        stem = "01_%sСБ_Антенна_с_метаповерхностью_лист%d" % (asm, sn)
+        res.append((stem, finish(sh, pdf, out_dir, stem, dpi, report), "%sСБ лист %d (форма 2а), таблица состава%s" % (
+            asm, sn, ", таблица исполнений" if letters else "")))
     return res
 
 
@@ -2458,7 +2640,7 @@ def readme(out_dir, asm, D, listing):
          "(шрифт тип Б), 2.302 (масштабы), 2.305, 2.306 (штриховка меди), 2.307 (размеры), 2.308 (позиционный допуск "
          "рамкой под полкой выноски, базы А и Б), 2.316 (ТТ без заголовка), 2.109 и 2.113 (позиции, таблица состава "
          "с количеством на каждое исполнение, таблица исполнений, переменные размеры %sh и H, надпись «Поз. ... не "
-         "показаны»), 2.417 (платы печатные)." % ("h1, " if any(d["two"] for d in D) else ""),
+         "показаны»), 2.417 (платы печатные)." % "".join("h%d, " % i for i in range(1, max(d["nb"] for d in D))),
          "Графы «Разраб.», «Пров.», «Т.контр.», «Н.контр.», «Утв.», литера и организация не заполнены. Код "
          "организации МГТУ условный.", "",
          "Листы. Все листы в Чертежи_ЕСКД_%s.pdf, каждый лист также в PNG и DXF (мм листа, слои CONTOUR, TEXT, "
@@ -2471,7 +2653,8 @@ def readme(out_dir, asm, D, listing):
 
     def ori_text(b):
         if b["oriented"] and b["use_key"]:
-            return "ключевое отверстие ⌀1,6"
+            return "ключевое отверстие ⌀1,6" + ((" смещено от оси платы на %s мм" % f2(abs(b["key_shift"])))
+                                                 if b.get("key_shift") else "")
         if b["oriented"]:
             return "метка ориентации краской на стороне 1"
         return ("рисунок колец симметричен при повороте на 90°, ориентация не важна" +
@@ -2491,10 +2674,14 @@ def readme(out_dir, asm, D, listing):
             bl.append("%s %s × %s × %s мм, колец %d, %s, фотошаблоны %s\\%s" % (
                 b["des"], f2(b["Sm"]), f2(b["Sm"]), f2(b["tm"]), len(b["rings"]), ori_text(b), GERBER_ROOT, b["gdir"]))
         if d["two"]:
-            head = "  %s %s, %s, две платы. Нижняя плата %s. Верхняя плата %s." % (d["key"], d["title"], ex, bl[0],
-                                                                                   bl[1])
-            mnt = "Под нижнюю плату %s, между платами %s." % (tier_text(d["tiers"][0]), tier_text(d["tiers"][1]))
-            gaps = "Зазоры h1 %s мм, h %s мм" % (f2(d["boards"][0]["h"]), f2(d["boards"][-1]["h"]))
+            head = "  %s %s, %s, %s. %s" % (d["key"], d["title"], ex, N_PLAT.get(d["nb"], "%d плат" % d["nb"]), " ".join(
+                "%s плата %s." % (b["name"].capitalize(), s_) for b, s_ in zip(d["boards"], bl)))
+            wh = [t_.get("where") or ("под нижнюю плату" if i_ == 0 else "между платами")
+                  for i_, t_ in enumerate(d["tiers"])]
+            mnt = ", ".join("%s %s" % (w_, tier_text(t_)) for w_, t_ in zip(wh, d["tiers"]))
+            mnt = mnt[:1].upper() + mnt[1:] + "."
+            gaps = "Зазоры %sh %s мм" % ("".join("h%d %s мм, " % (i_ + 1, f2(b["h"]))
+                                                 for i_, b in enumerate(d["boards"][:-1])), f2(d["boards"][-1]["h"]))
         else:
             head = "  %s %s, %s, плата %s." % (d["key"], d["title"], ex, bl[0])
             mnt = (tier_text(d["tiers"][0])[:1].upper() + tier_text(d["tiers"][0])[1:] + ".") if d["stand"] else \
@@ -2507,23 +2694,35 @@ def readme(out_dir, asm, D, listing):
         m_ = mpd()
     except Exception:                         # noqa: BLE001
         m_ = None
+    ksh = [b for d in D for b in d["boards"] if b["use_key"] and b.get("key_shift")]
     spc = ", ".join(f2(v) for v in getattr(m_, "SPACERS", ()))
     er = D[0]["mt"].get("engage_range") or ENGAGE_RANGE
     rule = next((d["mt"].get("rule") for d in D if d["mt"].get("rule")), "")
+    any_cut = any(t_.get("cut") for d in D for t_ in d["tiers"] if t_.get("spacer"))
+    nbmax = max(d["nb"] for d in D)
+    multi = ""
+    if nbmax > 1:
+        multi = (" У метаповерхности из нескольких плат втулки стоят ярусами, под нижнюю плату и между платами, все "
+                 "платы кольцами вверх.")
+    dck = next((d["mt"].get("depth_check") for d in D if d.get("stud") and d["mt"].get("depth_check")), None) or \
+        next((d["mt"].get("depth_check") for d in D if d["mt"].get("depth_check")), None)
     L += ["", "Крепление платы метаповерхности",
           "  Четыре верхних винта антенны снимаются. На угловые отверстия платы патча, над стойками М2,5×5 антенны, "
-          "ставятся гладкие полиамидные (нейлон) втулки ⌀5/⌀2,7, на втулки плата метаповерхности кольцами вверх. У "
-          "двухслойной метаповерхности втулки стоят в два яруса, под нижнюю плату и между платами, обе платы кольцами "
-          "вверх. Один полиамидный винт М2,5 на стойку (или шпилька М2,5 из полиамидного резьбового прутка с "
+          "ставятся гладкие полиамидные (нейлон) втулки ⌀5/⌀2,7, на втулки плата метаповерхности кольцами вверх.%s "
+          "Один полиамидный винт М2,5 на стойку (или шпилька М2,5 из полиамидного резьбового прутка с "
           "полиамидной гайкой сверху) проходит через платы метаповерхности, втулки и плату патча и входит в стойку "
-          "антенны на %s...%s мм. Нижний винт антенны (М2,5×4 через плату земли 1,5 мм) занимает нижние %s мм стойки, "
-          "поэтому ввинчивание больше %s мм недопустимо." % (f2(er[0], 1), f2(er[1], 1), f2(E_BOT), f2(er[1], 1)),
+          "антенны на %s...%s мм. Принято, что нижний винт антенны М2,5×4 через плату земли 1,5 мм занимает нижние "
+          "%s мм стойки (длина нижних винтов в паспорте антенны не указана, это допущение), поэтому ввинчивание больше "
+          "%s мм недопустимо." % (multi, f2(er[0], 1), f2(er[1], 1), f2(E_BOT), f2(er[1], 1))] + \
+         (["  %s." % dck.rstrip(".")] if dck else []) + [
           "  Крепёж. %s." % (rule.rstrip(".") if rule else "Ближайшая стандартная длина с ввинчиванием в пределах "
                                                              "выше"),
-          "  Втулки стандартных длин %s мм. Нестандартный зазор набирается втулками одна на другую, а если так не "
-          "набрать, втулка укорачивается до размера ±0,1 мм. При зазоре меньше %s мм втулок нет, плата лежит на "
-          "плате патча (или верхняя плата на нижней)." % (spc or "3, 4, 5, 6, 8, 10, 12, 15, 20, 25",
-                                                         f2(getattr(m_, "GM_MIN", 0.5))),
+          ("  Втулки стандартных длин %s мм. Нестандартный зазор набирается втулками одна на другую, а если так не "
+           "набрать, втулка укорачивается до размера ±0,1 мм." if any_cut else
+           "  Втулки стандартных длин %s мм, без подрезки. Зазор, которого нет в ряду, набирается втулками одна на "
+           "другую.") % (spc or "3, 5, 8, 10, 12, 15, 20") +
+          " При зазоре меньше %s мм втулок нет, плата лежит на плате патча (или на плате под ней)." %
+          f2(getattr(m_, "GM_MIN", 0.5)),
           "", "Шероховатость",
           "  Знак шероховатости на чертежах плат не ставится, так же как на платах антенны МГТУ.758754.281, "
           "МГТУ.758754.282 и на других печатных платах пакетов. Поверхности фольгированного стеклотекстолита и меди "
@@ -2531,18 +2730,28 @@ def readme(out_dir, asm, D, listing):
           "обусловлена (ГОСТ 2.309, п. 1.1), их качество задаёт ГОСТ 23752-79 (п. 1 ТТ плат). Знак шероховатости "
           "остальных поверхностей ставится на чертежах механически обрабатываемых деталей.",
           "", "Принятые допущения",
-          "  * предельные отклонения контура плат ±0,2 мм, толщина справочная, как у плат антенны того же "
-          "изготовителя;",
-          "  * позиционный допуск отверстий ⌀0,2 (M) по формуле плавающего крепежа (отверстие 2,7 мм, винт или шпилька "
-          "М2,5);",
-          "  * метка ориентации (у плат без ключевого отверстия, рисунок которых несимметричен при повороте на 90°) "
-          "наносится маркировочной краской не ближе 1 мм к меди и 1,5 мм к кромке; у симметричного рисунка метки "
-          "и пункта ТТ об ориентации нет;",
-          "  * соединитель SMA, стойки, втулки, винты, шпильки и гайки на сборочном чертеже показаны упрощённо, размер "
-          "H справочный (соединитель условно: фланец 1,6 мм и корпус 7,2 мм, головка винта 1,7 мм, гайка 2 мм, конец "
-          "шпильки над гайкой %s...%s мм по длине шпильки);" % (f2(getattr(m_, "STUD_OVER", 1.5)),
-                                                                 f2(getattr(m_, "STUD_OVER", 1.5) + 1.0)),
-          "  * плотность FR4 1,85 г/см³ для массы плат, масса сборки не указана."]
+          "  * Предельные отклонения контура плат ±0,2 мм, толщина справочная, как у плат антенны того же "
+          "изготовителя.",
+          "  * Позиционный допуск отверстий ⌀0,2 (M) по формуле плавающего крепежа (отверстие 2,7 мм, винт или шпилька "
+          "М2,5).",
+          ] + (["  * Метка ориентации (у плат без ключевого отверстия, рисунок которых несимметричен при повороте на "
+                "90°) наносится маркировочной краской не ближе 1 мм к меди и 1,5 мм к кромке. Её наносит лаборатория "
+                "на готовую плату, изготовитель печатных плат маркировку не наносит. У симметричного рисунка метки и "
+                "пункта ТТ об ориентации нет."]
+               if any(b["mark"] is not None and not b["use_key"] for d in D for b in d["boards"]) else []) + \
+         (["  * Ключевое отверстие ⌀1,6 %s смещено вдоль кромки от штатного места (%s; %s), где на остальных платах "
+           "и на плате патча оно стоит на оси платы: в штатном месте проходит медь колец. Место выбрано так, чтобы от "
+           "края отверстия до меди было не меньше %s мм, до втулки ⌀5 углового отверстия не меньше %s мм, до края "
+           "платы не меньше %s мм. Координаты отверстия в таблице отверстий чертежа платы." % (
+               ", ".join("платы %s (на %s мм)" % (b["des"], f2(abs(b["key_shift"]))) for b in ksh),
+               f2(KEY[0]), f2(KEY[1]), f2(getattr(m_, "KEY_SHIFT_CU", 1.5)), f2(getattr(m_, "KEY_SHIFT_BUSH", 1.0)),
+               f2(getattr(m_, "KEY_SHIFT_EDGE", 2.0)))] if ksh else []) + [
+          "  * Соединитель SMA, стойки, втулки, винты, шпильки и гайки на сборочном чертеже показаны упрощённо, размер "
+          "H справочный (соединитель условно показан фланцем 1,6 мм и корпусом 7,2 мм, головка винта 1,7 мм, гайка "
+          "2 мм, конец шпильки над гайкой от %s мм по длине шпильки)." % f2(getattr(m_, "STUD_OVER", 1.5)),
+          "  * Шпильки из резьбового прутка записаны в раздел «Детали» таблицы состава как детали без чертежа (БЧ), "
+          "их размеры и материал даны в наименовании и ТТ.",
+          "  * Плотность FR4 1,85 г/см³ для массы плат, масса сборки не указана."]
     txt = "\n".join(L) + "\n"
     (out_dir / "README.txt").write_bytes(txt.replace("\n", "\r\n").encode("utf-8"))
 
@@ -2596,11 +2805,13 @@ def main():
         mt = d["mt"]
         bds = [dict(role=b["role"], name=b["name"], designation=b["des"], rings=len(b["rings"]),
                     hole_clearance=round(b["hc"], 3), key_clearance=round(b["kc"], 3), key_hole=b["use_key"],
+                    key_xy=list(b["key_xy"]) if b["use_key"] else None, key_shift=b.get("key_shift") or 0.0,
                     sym=b["sym"], oriented=b["oriented"], mark=b["mark"], mark_side=b["mark_side"], gm=b["gm_model"],
                     h=round(b["h"], 3), gerber_dir="%s\\%s" % (GERBER_ROOT, b["gdir"]), mass_g=round(b["mass"], 2),
                     regular=b["regular"]) for b in d["boards"]]
         report["items"].append(dict(
             key=d["key"], tag=d["it"].get("tag"), designation=d["des"], execution=d["ex"], two_layer=d["two"],
+            n_boards=d["nb"],
             rings=len(d["rings"]), hole_clearance=round(d["hc"], 3), key_clearance=round(d["kc"], 3),
             key_hole=d["use_key"], sym=d["sym"], oriented=d["oriented"], mark=d["mark"], mark_side=d["mark_side"],
             gm=d["gm_model"], spacer=d["stand"], tiers=[tier_spans(t) for t in d["tiers"]], bushings=bush_spans(mt),
@@ -2629,11 +2840,14 @@ def main():
             for stem, bad, desc in sb_sheets(pdf, out, asm, D, a.dpi, report):
                 listing.append((stem, desc))
             bs = sorted([b for d in D for b in d["boards"]], key=lambda b: (b["des"], b["key"], b["role"]))
+            nb_of = {d["key"]: d["nb"] for d in D}
             for i, b in enumerate(bs, 2):
                 stem = "%02d_%s_Плата_%s" % (i, b["des"], b["label"].replace(" ", "_"))
                 board_sheet(pdf, out, stem, b, a.dpi, report)
                 listing.append((stem, "%s «Плата метаповерхности %s» (%s%s), A3" % (
-                    b["des"], b["label"], b["title"], ", плата двухслойной метаповерхности" if b["name"] else "")))
+                    b["des"], b["label"], b["title"],
+                    (", плата метаповерхности из %s" % N_PLAT_GEN.get(nb_of[b["key"]], "нескольких плат"))
+                    if b["name"] else "")))
         readme(out, asm, D, listing)
         report["pdf"] = str(pdfp)
     bad = sum(len(s["check"]) + len(s["check_exact"]) for s in report["sheets"])

@@ -107,23 +107,38 @@ def _extrude(name, poly, z0, dz, comp="ms"):
 def low_params(P):
     """Нижняя плата двухслойной МП: словарь P["low"] поверх P (без вложенного low); None, если её нет.
     Ключи нижней платы те же (Nm, pm, am, wm, tm, gm, Sm, ccut, ...), gm отсчитывается от верха меди патча."""
-    lo = P.get("low")
+    return sub_params(P, "low")
+
+
+def sub_params(P, key):
+    """Дополнительная плата key ("low" - нижняя, "top2" - третья, над основной): её словарь поверх P; None, если её нет."""
+    lo = P.get(key)
     if not lo:
         return None
     Q = dict(P)
     Q.pop("low", None)
+    Q.pop("top2", None)
     for k in ("amy", "pmy", "cm", "rot", "ccut", "cscale", "hcut", "Nmy", "ms_shape"):
         Q[k] = MS_DEFAULT.get(k, 0)
     Q.update(lo)
     return Q
 
 
+def top2_params(P):
+    """Третья плата (над основной), словарь P["top2"]; gm отсчитывается от верха меди патча."""
+    return sub_params(P, "top2")
+
+
 def ms_vba(P):
-    """История CST: плата(ы) метаповерхности и кольца. Нижняя плата (P["low"]) строится тем же кодом в компоненте msl."""
+    """История CST: плата(ы) метаповерхности и кольца. Нижняя плата (P["low"]) строится тем же кодом в компоненте msl,
+    третья плата (P["top2"]) в компоненте mst."""
     s = _board_vba(P, "ms", "MSB", "R", material=True)
     Q = low_params(P)
     if Q:
         s += _board_vba(Q, "msl", "MSL", "Q", material=False)
+    T = top2_params(P)
+    if T:
+        s += _board_vba(T, "mst", "MST", "T", material=False)
     return s
 
 
@@ -184,11 +199,12 @@ def _dseg(p, poly):
 
 def hole_clearance(P, holes=None):
     """Наименьшее расстояние от осей стоек до меди колец, мм (0 - стойка попадает в медь); с нижней платой - по обеим."""
-    Q = low_params(P)
-    if Q:
+    Q, T = low_params(P), top2_params(P)
+    if Q or T:
         P1 = dict(P)
         P1.pop("low", None)
-        return min(hole_clearance(P1, holes), hole_clearance(Q, holes))
+        P1.pop("top2", None)
+        return min([hole_clearance(P1, holes)] + [hole_clearance(B, holes) for B in (Q, T) if B])
     best = 1e9
     for h in (holes or HOLES):
         for _, o, i, _ in ring_polys(P):
@@ -226,7 +242,7 @@ def check_geom(P):
             if any(_pip(p, ob) for p in oa) or any(_pip(p, oa) for p in ob):
                 return "кольца %s и %s перекрываются" % (rp[a][0], rp[b][0])
             dmin = min(min(_dseg(p, ob) for p in oa), min(_dseg(p, oa) for p in ob))
-            if dmin < 0.3:
+            if dmin < float(P.get("gap_min") or 0.3):
                 return "зазор между кольцами %s и %s %.2f мм < 0,3" % (rp[a][0], rp[b][0], dmin)
     Q = low_params(P)
     if Q:
@@ -235,6 +251,13 @@ def check_geom(P):
             return "нижняя плата: " + e
         if Q["gm"] + Q["tm"] + P["tcu"] > P["gm"] - 1.0:
             return "нижняя плата не помещается под верхней (зазор между платами < 1 мм)"
+    T = top2_params(P)
+    if T:
+        e = check_geom(T)
+        if e:
+            return "третья плата: " + e
+        if P["gm"] + P["tm"] + P["tcu"] > T["gm"] - 1.0:
+            return "третья плата не помещается над основной (зазор между платами < 1 мм)"
     return ""
 
 

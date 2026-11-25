@@ -1,0 +1,7 @@
+[
+ ["t1_compact", {"jtype": "top", "pjx": 0.12, "pjy": 0.20, "lj": 0.70, "jw": 0.12, "jterm": 0.12, "jh": 0.03, "jtk": 0.03, "jair": 0.0, "jeps": 1.0, "wb": 0.12}],
+ ["t2_compact_lt05", {"jtype": "top", "pjx": 0.12, "pjy": 0.20, "lj": 0.70, "jw": 0.12, "jterm": 0.12, "jh": 0.03, "jtk": 0.03, "jair": 0.0, "jeps": 1.0, "wb": 0.12, "lt": 0.5}],
+ ["t3_h05", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "h": 0.5, "w50": 0.92}],
+ ["t5_hov10", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "hov": 1.0}],
+ ["t6_kp3", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "kp": 3.0, "lt": 2.5}]
+]

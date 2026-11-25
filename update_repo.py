@@ -197,6 +197,9 @@ EXTRA_PAT = [("patch24/meta", ["*.json", "*.txt"], 1.0),                       #
              ("patch24/paper_air/figs", ["*.png"], 5.0),
              ("patch24/paper_air/out", ["*.docx", "*.pdf"], 20.0),
              ("patch24/photo_2026-11", ["*.json"], 1.0),
+             ("lange/fig", ["*.png"], 5.0),                                    # графики и сводный лист моста Ланге
+             ("lange/results", ["mini_mask_fd*.s4p", "mini_short_fd*.s4p", "mini_fold_fd*.s4p", "fx_*.s4p", "ref_fd*.s4p",
+                                "ref_td*.s4p", "alt_s085*.s4p", "*.csv"], 2.0),    # S-параметры только итоговых расчётов (11 МБ)
              ("starlink_mini/cst/results", ["*.json"], 1.0),
              ("starlink_mini/cst/slides_preview", ["*.png"], 5.0)]
 for rel, pats, mb in EXTRA_PAT:

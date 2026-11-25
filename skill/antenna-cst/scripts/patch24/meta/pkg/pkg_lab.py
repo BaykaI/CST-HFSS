@@ -4,10 +4,11 @@ r"""Методические указания к лабораторной раб
   pkg_lab.py <kit.json> <папка вывода> [--chars характеристики.json] [--sample <папка изготовленного образца>]
              [--log журнал.txt] [--work <папка рисунков>] [--pages] [--draft] [--no-pdf]
 
-Пишет в папку вывода DOCX и PDF (A4, 10-22 страницы): 1 цель; 2 краткая теория (Г, K_стU, потери рассогласования,
+Пишет в папку вывода DOCX и PDF (A4, 10-24 страницы): 1 цель; 2 краткая теория (Г, K_стU, потери рассогласования,
 КНД и КУ; поляризация, КЭ и их измерение вращением линейной антенны; две моды патча и условие КП, направление вращения;
-метаповерхность над патчем и её механизмы; подраздел с раскладкой на каждую МП набора, тексты о механизме строятся из
-подгонки мод, полос и КЭ); 3 объект исследования и макет (состав, крепление, сборка, ориентация, переворот платы);
+метаповерхность над патчем и её механизмы; сводная таблица главных величин свойств МП рядом с патчем; подраздел на
+каждую МП набора, тексты о механизме строятся из подгонки мод, полос и КЭ); 3 объект исследования и макет (состав,
+крепление, сборка ярусами, ориентация, переворот платы);
 4 оборудование и меры безопасности; 5 порядок выполнения (опыт 1 K_стU; опыт 2 поляризация подгонкой P(ψ) по всей
 частотной характеристике, полный оборот у патча для оценки юстировки, дальняя зона по таблице для реальных антенн,
 оценка погрешности от переотражений, развязки и несоосности, окно стробирования по звону антенны; опыт 3 КУ сравнением
@@ -24,6 +25,12 @@ pkg_mpdata.mount_info, измеренный K_стU из оцифровки в �
 05_Изготовленный_образец пакета патча на Рабочем столе, только чтение; без неё раздел сравнения пишется без измерения,
 код 1). Рисунки: графики в стиле пакета (pkg_plots), разнесённый вид наглядного листа (pkg_simple.exploded_scene), фото
 образца, приведённое к виду сверху по калибровке снимка (PHOTO_CAL), свои схемы.
+
+МП набора может состоять из одной, двух или трёх плат (в параметрах МП вложенные словари low, нижняя плата, и top2,
+третья плата над основной). Платы, их имена («нижняя», «средняя», «верхняя»), обозначения и ярусы втулок берутся из
+pkg_mpdata (boards[] характеристик, layers описания платы, mount.tiers), описание конструкции, рисунок плат (виды
+сверху и вид сбоку каждой МП в одном масштабе), разнесённый вид, порядок сборки и таблицы строятся по числу плат.
+Если высота платы не набирается из стандартных втулок, в тексте прямо сказано о подрезке втулки.
 
 --chars как у других генераторов пакета: файл берётся, если его отпечаток совпадает, иначе характеристики считаются
 заново и файл перезаписывается (держать его в служебной папке вне пакета). Необязательный раздел описания набора
@@ -42,7 +49,7 @@ pkg_mpdata.mount_info, измеренный K_стU из оцифровки в �
 
 Нужен python-docx: если его нет в текущем Python (Python CST), скрипт перезапускается системным Python, где он есть.
 PDF делает Word через COM (отдельный экземпляр), --pages дополнительно сохраняет страницы PDF в PNG в папке рисунков.
-Рисунки пишутся во временную папку (с --work в указанную и остаются). Код выхода: 0; 1 замечания (страниц вне 10-22,
+Рисунки пишутся во временную папку (с --work в указанную и остаются). Код выхода: 0; 1 замечания (страниц вне 10-24,
 нет данных образца, слова шапки шире столбца); 2 ошибки сборки набора (без --draft файлы не пишутся, с --draft
 пишется пробный выпуск с пометкой на титуле), ошибки проверки текста (длинное тире, « - », КСВН, служебные сведения,
 десятичная точка) или нет PDF. Служебные сведения (теги прогонов, пути, источник чисел, ход вёрстки) только в журнале
@@ -62,7 +69,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 OUT_DOCX = "Методические_указания_МП_над_патчем_КП.docx"
-PAGES_OK = (10, 22)
+PAGES_OK = (10, 24)       # набор из МП в две и три платы: рисунок плат с видами сбоку и таблица свойств добавляют объём
 
 
 # ====================================================================== python-docx: перезапуск системным Python
@@ -151,7 +158,12 @@ TW_CM = 16.5                                  # ширина текста: A4 м
 FONT = "Times New Roman"
 LINE = 1.0                                    # межстрочный интервал основного текста
 NBSP, THIN, NBHY, MINUS = "\u00a0", "\u2009", "\u2011", "\u2212"
-VOID_PT = 110.0                               # пустота внизу страницы перед рисунком, которую надо заполнить, пт
+VOID_PT = 60.0                                # пустота внизу страницы перед рисунком или таблицей, которую надо
+#                                               заполнить, пт (около четырёх строк текста)
+LINE_PT = 16.0                                # высота строки основного текста, пт (оценка для переноса абзаца)
+SPLIT_LINES = (5, 3)                          # абзац не короче 5 строк может начаться в пустоте, если в ней 3 строки
+TAIL_PT = 200.0                               # последняя страница (приложение) короче этого: хвост поджимается
+ANS_SIZE = (11.0, 10.0, 0.5)                  # кегль ответов приложения: обычный, наименьший, шаг поджатия
 LEAD_MAX = 260                                # абзац длиннее (знаков) не держится с формулой после него
 FIT_ITER = 5                                  # проходов заполнения пустот
 STEP_PSI = 15                                 # шаг поворота линейной антенны в опыте 2, град (0...180 - шаг)
@@ -164,7 +176,9 @@ GATE_NTAU = 5                                 # окно стробирован�
 GATE_STEP = 5                                 # окно округляется вверх до кратного GATE_STEP нс (рекомендуется до + шаг)
 OFFAXIS_DEG = (3.0, 5.0)                      # отклонение направления от оси антенны для оценки юстировки, град
 N_REP = 3                                     # повторов ΔG в опыте 3 (при недостатке времени на один меньше)
-T_EXP = dict(e1=30, e2=25, e2_full=40, e3_one=30, e3_two=(45, 60), e4=20)   # время опытов, мин (e4 на одну ДН)
+T_EXP = dict(e1=30, e1_more=5, e2=25, e2_full=40, e3_one=30, e3_two=(45, 60), e3_three=(60, 75), e4=20)
+# время опытов, мин: e1 на весь опыт 1 (e1_more на каждую МП из трёх плат), e3 на одну МП из одной, двух и трёх плат,
+# e4 на одно сечение ДН
 DN_STEP = 5                                   # шаг поворота исследуемой антенны по θ в опыте 4, град
 DN_SPAN = 90                                  # ДН снимают в секторе θ от -DN_SPAN до +DN_SPAN, град
 DN_FIT_DB = -4.0                              # парабола для ширины луча строится по точкам ДН выше этого уровня, дБ
@@ -806,13 +820,19 @@ def read_measured(sample_dir):
     return dict(f=f, K=k, dir=str(d), photo=photo)
 
 
-def meas_chars(meas, base):
+def meas_chars(meas, base, pm=None):
+    """Характеристики измеренной кривой. Минимумы берутся из характеристик набора (pm = ch["patch_meas"], тот же
+    расчёт, что в паспорте: середина плоского дна оцифрованной кривой), чтобы методичка и паспорт давали одни числа."""
     f, K = meas["f"], meas["K"]
     ref, f0, band = base["ref_freqs"], base["f0"], tuple(base["band"])
     at = {fk(q): (float(np.interp(q, f, K)) if f[0] <= q <= f[-1] else None) for q in ref}
     km, kf = D.max_in_band(f, K, band)
     b14 = D.band_rule(f, K, "<=", D.K_THR[0], f0, band, pct=True)
-    mins = D.minima_full(f, K, prom=MEAS_PROM)
+    pmins = ((pm or {}).get("K") or {}).get("minima") if (pm or {}).get("source") == "csv" else None
+    if pmins:
+        mins = [(float(m["f"]), float(m["K"])) for m in pmins]
+    else:
+        mins = D.minima_full(f, K, prom=MEAS_PROM)
     return dict(at=at, max_band=dict(K=km, f=kf), band_14=b14, minima=[dict(f=a, K=b) for a, b in mins],
                 rng=(float(f[0]), float(f[-1])))
 
@@ -845,7 +865,7 @@ def board_class(P, bjson, hand, l0):
     out = dict(n=n, am=am, amy=amy, pm=float(P["pm"]), wm=float(P["wm"]), tm=float(P["tm"]), gm=float(P["gm"]),
                Sm=float(P["Sm"]), rot=float(P.get("rot") or 0), rings=rings, P=P,
                perim=(perims[-1] if perims else None))     # у решётки периметр целого (наибольшего) кольца
-    if n <= 3 and big >= 0.18 * l0:
+    if n == 1 or (n <= 3 and big >= 0.18 * l0):         # одно кольцо в центре платы или мало крупных элементов
         ang = out["rot"] + (0.0 if am >= amy else 90.0)
         u_ang = 45.0 * (1 if hand >= 0 else -1)
 
@@ -865,26 +885,97 @@ def board_class(P, bjson, hand, l0):
     return out
 
 
-def item_boards(e, it, hand, l0):
-    P = e["board"]["P"]
-    Q = low_P(P)
-    up = board_class(P, it["board"], hand, l0)
-    low = board_class(Q, {}, hand, l0) if Q else None
-    return up, low
+def model_boards(P):
+    """Сколько плат МП в модели расчёта по параметрам (mslib): основная, нижняя (low) и третья над основной (top2)."""
+    t2 = getattr(D.mslib, "top2_params", None)
+    return 1 + (1 if D.mslib.low_params(P) else 0) + (1 if (t2 and t2(P)) else 0)
+
+
+POS_NAMES = {1: [""], 2: ["нижняя", "верхняя"], 3: ["нижняя", "средняя", "верхняя"]}   # имена плат, если их нет в данных
+PLATA = dict(nom="плата", acc="плату", gen="платы", dat="плате", ins="платой", prep="плате")
+ORD_GEN = {1: "первого", 2: "второго", 3: "третьего", 4: "четвёртого"}
+ORD_NOM = {1: "первый", 2: "второй", 3: "третий", 4: "четвёртый"}
+
+
+def adj_case(name, case="nom"):
+    """Имя платы («нижняя», «средняя», «верхняя», «третья») в падеже: nom, acc («нижнюю») и косвенные gen, dat, ins,
+    prep («нижней»). Слова с другими окончаниями не меняются."""
+    if case == "nom" or not name:
+        return name
+    form = getattr(D, "name_acc" if case == "acc" else "name_gen", None)   # формы имён плат из pkg_mpdata
+    if form is not None:
+        try:
+            v = form(name)
+            if v and v != name:
+                return v
+        except Exception:                            # noqa: BLE001
+            pass
+    out = []
+    for w in name.split(" "):
+        for end, acc, obl in (("яя", "юю", "ей"), ("ая", "ую", "ой"), ("ья", "ью", "ьей")):
+            if w.endswith(end):
+                w = w[:-len(end)] + (acc if case == "acc" else obl)
+                break
+        out.append(w)
+    return " ".join(out)
+
+
+def plata(b, case="nom", single="плата МП"):
+    """Плата словами в падеже: «нижняя плата», «среднюю плату», у МП из одной платы «плата МП» («плату МП»)."""
+    nm = (b or {}).get("name") or ""
+    if not nm:
+        return single.replace("плата", PLATA[case], 1)
+    return "%s %s" % (adj_case(nm, case), PLATA[case])
+
+
+def join_and(xs, last=" и "):
+    """«а, б и в»."""
+    xs = [x for x in xs if x]
+    return (", ".join(xs[:-1]) + last + xs[-1]) if len(xs) > 1 else (xs[0] if xs else "")
+
+
+def n_boards_words(n, case="gen"):
+    """«из одной платы», «из двух плат», «из трёх плат»."""
+    return "%s %s" % (NUM_GEN.get(n, str(n)), "платы" if n == 1 else "плат")
 
 
 def item_layers(it, e=None):
-    """Платы МП снизу вверх: boards[] словаря характеристик (role, name, designation, gm, Sm, ...); у словаря старого
-    формата без boards двухслойная МП восстанавливается по params["low"] (обозначение только у верхней платы)."""
+    """Платы МП снизу вверх: boards[] словаря характеристик pkg_mpdata (role, name, designation, gm, Sm, ...), одна,
+    две или три. Если у платы МП из нескольких плат в данных нет имени, оно даётся по месту (нижняя, средняя,
+    верхняя). У словаря старого формата без boards платы восстанавливаются по описанию набора (без обозначений)."""
     bl = it.get("boards")
-    if bl:
-        return bl
-    top = dict(it["board"], name="", designation=it.get("designation") or "")
-    Q = low_P(e["board"]["P"]) if e is not None else None
-    if not Q:
-        return [top]
-    return [dict(name="нижняя", designation="", gm=float(Q["gm"]), Sm=float(Q["Sm"])),
-            dict(top, name="верхняя")]
+    if not bl:
+        top = dict(it["board"], designation=it.get("designation") or "")
+        lay = (e["board"].get("layers") if e is not None else None) or []
+        if len(lay) > 1:
+            bl = [dict(name=L.get("name") or "", role=L.get("role"), designation=L.get("designation") or "",
+                       gm=float(L["gm"]), Sm=float(L["Sm"]), tm=float(L["tm"])) for L in lay]
+        else:
+            bl = [top]
+    n = len(bl)
+    if n > 1 and (any(not b.get("name") for b in bl) or len({b.get("name") for b in bl}) < n):
+        nm = D.board_names(n) if hasattr(D, "board_names") else (
+            POS_NAMES.get(n) or ["%d-я снизу" % (k + 1) for k in range(n)])
+        bl = [dict(b, name=nm[k]) for k, b in enumerate(bl)]
+    elif n == 1 and bl[0].get("name"):
+        bl = [dict(bl[0], name="")]
+    return bl
+
+
+def item_boards(e, it, hand, l0):
+    """Платы МП снизу вверх (одна, две или три) с классом рисунка (board_class): геометрия по описанию плат
+    pkg_mpdata (layers словаря платы), имя, обозначение и ключ или метка из boards[] характеристик."""
+    lay = e["board"].get("layers") or []
+    Ps = [L["P"] for L in lay] or [e["board"]["P"]]
+    bjs = item_layers(it, e)
+    out = []
+    for k, Pb in enumerate(Ps):
+        bj = bjs[k] if k < len(bjs) else {}
+        bc = board_class(Pb, bj, hand, l0)
+        bc.update(name=bj.get("name") or "", bj=bj, des=bj.get("designation") or "", k=k,
+                  side=int(Pb.get("ms_side") or 1))
+        out.append(bc)
+    return out
 
 
 def two_board_mount(P):
@@ -1075,9 +1166,14 @@ def fig_polarization(path, X):
     x = np.linspace(-90, 90, 721)
     kes = [(1.0, "КЭ = 1 (круговая)", INK, "-")]
     kes.append((D.KE_THR, "КЭ = %s (порог)" % fc(D.KE_THR, 1), BASEC, GP.DASH))
+    lin_shown = False
     for e, lab in X["pol_examples"]:
+        if abs(e) < 0.005:                         # пример совпадает с линейной поляризацией: одна кривая, не две
+            lab = lab.replace(")", ", линейная)") if lab.endswith(")") else lab + " (линейная)"
+            lin_shown = True
         kes.append((e, lab, X["pol_ex_color"], "-"))
-    kes.append((0.0, "КЭ = 0 (линейная)", MUTED, GP.DOT))
+    if not lin_shown:
+        kes.append((0.0, "КЭ = 0 (линейная)", MUTED, GP.DOT))
     for e, lab, col, ls in kes:
         y = 10 * np.log10(np.maximum(np.cos(np.radians(x)) ** 2 + e * e * np.sin(np.radians(x)) ** 2, 1e-4))
         ax2.plot(x, y, color=col, lw=1.3 if ls == "-" else 1.1, ls=ls, label=lab)
@@ -1109,8 +1205,9 @@ def draw_top(ax, P, rings, Sm, title, bjson=None, uv=True):
     for x, y in D.mslib.HOLES:
         ax.add_patch(Circle((x, y), kh["corner_d"] / 2, fc="white", ec=INK2, lw=0.6, zorder=6))
     b = bjson or {}
-    if (b.get("key") or {}).get("use"):
-        ax.add_patch(Circle(tuple(kh["key"]), kh["key_d"] / 2, fc="white", ec=INK2, lw=0.6, zorder=6))
+    if (b.get("key") or {}).get("use"):                # ось ключа платы из характеристик (штатная или смещённая)
+        ax.add_patch(Circle(tuple(b["key"].get("xy") or kh["key"]), kh["key_d"] / 2, fc="white", ec=INK2, lw=0.6,
+                            zorder=6))
     elif b.get("mark") and not b.get("sym90") and (b["mark"].get("side") or 1) == 1:
         mx, my = b["mark"]["xy"]
         a = 3.5
@@ -1135,42 +1232,68 @@ def draw_top(ax, P, rings, Sm, title, bjson=None, uv=True):
     ax.text(0.5, 1.0, title, transform=ax.transAxes, fontsize=8.0, ha="center", va="bottom")
 
 
-LETTERS = "абвгдежзиклмн"
+LETTERS = "абвгдежзиклмнопрстуфхцшщэюя"
 
 
 def layout_panels(X):
-    """Панели общего рисунка раскладки: по одной на каждую плату МП снизу вверх, у каждой МП свои буквы."""
+    """Панели общего рисунка плат: по одной на каждую плату МП снизу вверх (вид сверху), а если в наборе есть МП из
+    нескольких плат, ещё вид сбоку каждой МП с высотами плат. У каждой МП свои буквы подряд."""
     out, letters = [], {}
+    multi = any(len(X["boards"][it["key"]]) > 1 for _, it in X["items"])
     for e, it in X["items"]:
-        P = e["board"]["P"]
-        Q = low_P(P)
-        bjs = it.get("boards") or [it["board"]]
-        lay = [("нижняя", Q, bjs[0]), ("верхняя", P, bjs[-1])] if Q else [("", P, bjs[-1])]
-        for nm, Pb, bj in lay:
+        bcs = X["boards"][it["key"]]
+        for bc in bcs:
             k = len(out)
-            out.append(dict(key=it["key"], name=nm, P=Pb, bj=bj, letter=LETTERS[k],
-                            des=bj.get("designation") or it.get("designation") or ""))
+            out.append(dict(kind="top", key=it["key"], name=bc["name"], P=bc["P"], bj=bc["bj"], letter=LETTERS[k],
+                            gm=bc["gm"], des=bc["des"] or it.get("designation") or ""))
             letters.setdefault(it["key"], []).append(LETTERS[k])
+        if multi:
+            k = len(out)
+            out.append(dict(kind="side", key=it["key"], name="вид сбоку", boards=bcs, letter=LETTERS[k]))
+            letters[it["key"]].append(LETTERS[k])
     return out, letters
 
 
 def fig_layouts(path, X):
-    """Раскладка всех плат набора одним рисунком, вид сверху (зазоры над патчем даны в тексте и таблице крепления)."""
+    """Платы набора одним рисунком. Набор из одноплатных МП: виды сверху в ряд (зазоры даны в тексте и таблице
+    крепления). Если есть МП из двух или трёх плат: строка на каждую МП, слева виды сверху её плат снизу вверх,
+    справа вид сбоку в масштабе с высотами плат над медью патча."""
     pans = X["lay_panels"]
-    n = len(pans)
-    per = n if n <= 5 else 3 if n in (6, 9) else 4      # до пяти плат в один ряд
-    nr = (n + per - 1) // per
-    W = 6.5
-    pw = W / per
-    th = 0.2
-    ph = min(pw, 1.62) + th
-    H = nr * ph
+    W, th = 6.5, 0.2
+    if not any(pn["kind"] == "side" for pn in pans):
+        n = len(pans)
+        per = n if n <= 5 else 3 if n in (6, 9) else 4      # до пяти плат в один ряд
+        nr = (n + per - 1) // per
+        pw = W / per
+        ph = min(pw, 1.62) + th
+        H = nr * ph
+        fig = plt.figure(figsize=(W, H))
+        for k, pn in enumerate(pans):
+            r, c = divmod(k, per)
+            ax = fig.add_axes([c / per, 1 - (r + 1) * ph / H, 1.0 / per, (ph - th) / H])
+            ttl = "%s) %s%s" % (pn["letter"], pn["key"], (", " + pn["name"]) if pn["name"] else "")
+            draw_top(ax, pn["P"], D.mslib.ring_polys(pn["P"]), float(pn["P"]["Sm"]), ttl, pn["bj"])
+        return _save(fig, path)
+    rows = []
+    for e, it in X["items"]:
+        rows.append([pn for pn in pans if pn["key"] == it["key"]])
+    nb = max(len(r) - 1 for r in rows)                   # наибольшее число плат у одной МП
+    pw = 1.42 if nb >= 3 else 1.5                        # ширина вида сверху, дюймы
+    ws = W - nb * pw                                     # ширина вида сбоку
+    ztop = max(bc["gm"] + bc["tm"] for r in rows for bc in r[-1]["boards"])
+    ph = pw + th
+    H = len(rows) * ph
     fig = plt.figure(figsize=(W, H))
-    for k, pn in enumerate(pans):
-        r, c = divmod(k, per)
-        ax = fig.add_axes([c / per, 1 - (r + 1) * ph / H, 1.0 / per, (ph - th) / H])
-        ttl = "%s) %s%s" % (pn["letter"], pn["key"], (", " + pn["name"]) if pn["name"] else "")
-        draw_top(ax, pn["P"], D.mslib.ring_polys(pn["P"]), float(pn["P"]["Sm"]), ttl, pn["bj"])
+    for r, row in enumerate(rows):
+        y0 = 1 - (r + 1) * ph / H
+        for c, pn in enumerate(row[:-1]):
+            ax = fig.add_axes([c * pw / W, y0, pw / W, (ph - th) / H])
+            ttl = "%s) %s%s" % (pn["letter"], pn["key"], (", " + pn["name"]) if pn["name"] else "")
+            draw_top(ax, pn["P"], D.mslib.ring_polys(pn["P"]), float(pn["P"]["Sm"]), ttl, pn["bj"])
+        sd = row[-1]
+        ax = fig.add_axes([nb * pw / W, y0, ws / W, (ph - th) / H])
+        draw_side(ax, sd["boards"], "%s) %s, вид сбоку, мм" % (sd["letter"], sd["key"]), ztop=ztop,
+                  box=(ws, ph - th))
     return _save(fig, path)
 
 
@@ -1186,17 +1309,20 @@ def _decollide(zs, gap):
     return out
 
 
-def draw_side(ax, P, title):
-    """Вид сбоку: земля, стойки, плата патча, втулки, плата(ы) МП, медь колец в проекции на ось x; зазоры размерами."""
+def draw_side(ax, boards, title, ztop=None, box=None):
+    """Вид сбоку в масштабе: земля, стойки, плата патча, втулки, платы МП снизу вверх (boards: описания item_boards),
+    медь колец в проекции на ось x, высоты низа плат над медью патча размерами. ztop: наибольшая высота верха плат
+    по набору (один масштаб у всех МП), box: размер панели в дюймах (ширина, высота)."""
     P0 = D.ms_full({})
     G, hb, ga, td, h = (float(P0[k]) for k in ("G", "hb", "ga", "td", "h"))
-    tcu = 0.35                                          # медь условно утолщена
+    tcu = 0.45                                          # медь условно утолщена
     xh = abs(D.mslib.HOLES[0][0])
-    boards = []
-    Q = low_P(P)
-    for B in ([Q] if Q else []) + [P]:
+    bds = []
+    for bc in boards:
+        B = bc["P"]
         zb = h + float(P0["tcu"]) + float(B["gm"])
-        boards.append(dict(B=B, zb=zb, zt=zb + float(B["tm"]), Sm=float(B["Sm"]), side=int(B.get("ms_side") or 1)))
+        bds.append(dict(B=B, zb=zb, zt=zb + float(B["tm"]), Sm=float(B["Sm"]), side=int(B.get("ms_side") or 1),
+                        name=bc.get("name") or "", gm=float(B["gm"])))
     ax.add_patch(Rectangle((-G / 2, -tcu), G, tcu, fc=CU, ec=CUE, lw=0.4, zorder=3))
     ax.add_patch(Rectangle((-G / 2, 0), G, hb, fc=FR4C, ec=FR4E, lw=0.6, zorder=3))
     ax.add_patch(Rectangle((-G / 2, hb + ga), G, td, fc=FR4C, ec=FR4E, lw=0.6, zorder=3))
@@ -1212,7 +1338,7 @@ def draw_side(ax, P, title):
     ax.add_patch(Rectangle((xf - 6.35, -tcu - 1.6), 12.7, 1.6, fc="#d9b25a", ec="#8a6a1f", lw=0.5, zorder=3))
     ax.add_patch(Rectangle((xf - 3.2, -tcu - 7.5), 6.4, 5.9, fc="#d9b25a", ec="#8a6a1f", lw=0.5, zorder=3))
     zprev = h
-    for bd in boards:
+    for bd in bds:
         if bd["zb"] - zprev > 0.3:
             for s in (-1, 1):
                 ax.add_patch(Rectangle((s * xh - 2.5, zprev), 5.0, bd["zb"] - zprev, fc=NYC, ec=NYE, lw=0.5,
@@ -1230,74 +1356,66 @@ def draw_side(ax, P, title):
         for lo, hi in merged:
             ax.add_patch(Rectangle((lo, zc), hi - lo, tcu, fc=CU, ec=CUE, lw=0.4, zorder=4))
         zprev = bd["zt"]
-    ztop = boards[-1]["zt"]
-    for s in (-1, 1):
-        ax.add_patch(Rectangle((s * xh - 2.3, ztop), 4.6, 1.6, fc=NYC, ec=NYE, lw=0.5, zorder=3))
-    xr = max([G / 2] + [bd["Sm"] / 2 for bd in boards]) + 3.5
+    zmax = bds[-1]["zt"]
+    for s in (-1, 1):                                   # гайка или головка винта сверху
+        ax.add_patch(Rectangle((s * xh - 2.3, zmax), 4.6, 1.6, fc=NYC, ec=NYE, lw=0.5, zorder=3))
+    xr = max([G / 2] + [bd["Sm"] / 2 for bd in bds]) + 3.0
     zref = h + float(P0["tcu"])
+    step = 7.5                                          # шаг размерных линий по x, мм
     ndim = 0
-    for bd in boards:
-        g = float(bd["B"]["gm"])
+    lying = False
+    for bd in bds:
+        g = bd["gm"]
         if g < D.GM_MIN:
             ax.text(bd["Sm"] / 2 + 1.0, (bd["zb"] + bd["zt"]) / 2, "на плате патча", fontsize=6.8, ha="left",
                     va="center", color=INK)
+            lying = True
             continue
-        x = xr + 6.5 * ndim
+        x = xr + step * ndim
         ndim += 1
         ax.annotate("", xy=(x, bd["zb"]), xytext=(x, zref), arrowprops=dict(arrowstyle="<|-|>", lw=0.6, color=INK,
                                                                            mutation_scale=5, shrinkA=0, shrinkB=0))
         ax.plot([bd["Sm"] / 2 + 0.5, x + 1.0], [bd["zb"], bd["zb"]], color=INK2, lw=0.4)
-        ax.text(x + 1.0, (bd["zb"] + zref) / 2, fg(round(g, 2)), fontsize=6.8, rotation=0, ha="left", va="center",
-                color=INK)
+        txt = fg(round(g, 2))
+        if g >= 3.4 * len(txt) + 3.0:                   # подпись вдоль размерной линии, слева от неё
+            ax.text(x - 0.7, (bd["zb"] + zref) / 2, txt, fontsize=6.8, rotation=90, ha="right", va="center",
+                    color=INK)
+        else:                                           # короткий размер: подпись под размерной линией
+            ax.text(x, zref - 1.2, txt, fontsize=6.8, ha="center", va="top", color=INK)
     if ndim:
-        ax.plot([G / 2 + 0.5, xr + 6.5 * ndim - 5.5], [zref, zref], color=INK2, lw=0.4)
+        ax.plot([G / 2 + 0.5, xr + step * (ndim - 1) + 1.0], [zref, zref], color=INK2, lw=0.4)
     labs = [(0.5 * hb, -G / 2, "земля"), (h, -G / 2, "патч")]
-    for k, bd in enumerate(boards):
-        nm = "плата МП" if len(boards) == 1 else ("нижняя плата" if k == 0 else "верхняя плата")
-        labs.append(((bd["zb"] + bd["zt"]) / 2, -bd["Sm"] / 2, nm))
-    zl = _decollide([z for z, _, _ in labs], 3.4)
+    for bd in bds:
+        labs.append(((bd["zb"] + bd["zt"]) / 2, -bd["Sm"] / 2, bd["name"] or "плата МП"))
+    zl = _decollide([z for z, _, _ in labs], 4.6)
     xl = min(x for _, x, _ in labs) - 2.0
     for (z, xe, t), z2 in zip(labs, zl):
         ax.text(xl, z2, t, fontsize=6.8, ha="right", va="center", color=INK2)
         ax.plot([xl + 0.4, xe], [z2, z], color=INK2, lw=0.4)
-    ax.set_xlim(xl - 21, xr + 6.5 * max(ndim, 1) + (12 if any(float(bd["B"]["gm"]) < D.GM_MIN for bd in boards)
-                                                   else 0))
-    ax.set_ylim(-9, max(ztop + 3, max(zl) + 3))
+    x0, x1 = xl - 17.0, xr + step * (max(ndim, 1) - 1) + 4.0 + (16 if lying else 0)
+    zhi = max(zmax, (h + float(P0["tcu"]) + ztop) if ztop else zmax) + 3.5
+    y0, y1 = -9.0, max(zhi, max(zl) + 3)
+    if box:                                             # панель заполняется целиком, масштаб по x и y один
+        need = (y1 - y0) * box[0] / box[1]
+        if need > x1 - x0:
+            pad = (need - (x1 - x0)) / 2
+            x0, x1 = x0 - pad, x1 + pad
+        else:
+            y1 = y0 + (x1 - x0) * box[1] / box[0]
+    ax.set_xlim(x0, x1)
+    ax.set_ylim(y0, y1)
     ax.set_aspect("equal")
     ax.axis("off")
     ax.text(0.5, 1.0, title, transform=ax.transAxes, fontsize=8.0, ha="center", va="bottom")
 
 
-def fig_layout(path, e, it, X):
-    P = e["board"]["P"]
-    Q = low_P(P)
-    up_rings = D.mslib.ring_polys(P)
-    H = 1.65
-    fig = plt.figure(figsize=(6.5, H))
-    if Q:
-        wt = 1.85 / 6.5
-        ax1 = fig.add_axes([0.0, 0.0, wt, 0.9])
-        draw_top(ax1, Q, D.mslib.ring_polys(Q), float(Q["Sm"]), "а) нижняя плата", None)
-        ax2 = fig.add_axes([wt, 0.0, wt, 0.9])
-        draw_top(ax2, P, up_rings, float(P["Sm"]), "б) верхняя плата", it["board"])
-        ax3 = fig.add_axes([2 * wt + 0.01, 0.0, 1 - 2 * wt - 0.01, 0.9])
-        draw_side(ax3, P, "в) вид сбоку, размеры в мм")
-    else:
-        wt = 1.95 / 6.5
-        ax1 = fig.add_axes([0.02, 0.0, wt, 0.9])
-        draw_top(ax1, P, up_rings, float(P["Sm"]), "а) вид сверху", it["board"])
-        ax3 = fig.add_axes([wt + 0.05, 0.0, 1 - wt - 0.06, 0.9])
-        draw_side(ax3, P, "б) вид сбоку, размеры в мм")
-    return _save(fig, path)
-
-
 def scene_item(e, it):
     """Описание МП для pkg_simple.exploded_scene (как в pkg_simple.build): платы снизу вверх и крепление."""
     P = SM.full_params(e["item"].get("params") or e["run"].params)
-    bjs = it.get("boards") or [it["board"]]
+    bjs = item_layers(it, e)
     boards = []
     for (role, Pb), bj in zip(D.board_params(P), bjs):
-        boards.append(dict(role=role, name=bj.get("name") or D.ROLE_RU.get(role, ""), P=Pb, bj=bj,
+        boards.append(dict(role=role, name=bj.get("name") or "", P=Pb, bj=bj,
                            gi=SM.geom_info(Pb, bj), gm=float(Pb["gm"]), des=bj.get("designation") or ""))
     return dict(key=it["key"], P=P, boards=boards, two=len(boards) > 1, gi=boards[-1]["gi"], mt=it["mount"])
 
@@ -1375,7 +1493,7 @@ def fig_mockup(path, X):
     u0, v0, u1, v1 = scene.bbox()
     top = X.get("photo_top")
     photo = (X.get("meas") or {}).get("photo")
-    H = 2.55
+    H = 2.55 if len(si["boards"]) <= 2 else 3.05      # три платы: сцена выше
     fig = plt.figure(figsize=(6.5, H))
     wl = 0.6 if (top is not None or photo) else 1.0
     ax = fig.add_axes([0.0, 0.0, wl, 0.92])
@@ -1385,14 +1503,16 @@ def fig_mockup(path, X):
     tiers = list((si["mt"] or {}).get("tiers") or [])
     right = [("W", "шпилька М2,5\nс гайкой" if fastener_of(it) == "stud" else "винт М2,5")]
     for li, b in enumerate(si["boards"]):
-        right.append(("M%d" % li, ("%s плата МП" % b["name"]) if si["two"] else "плата МП"))
+        right.append(("M%d" % li, ("%s плата МП" % b["name"]) if b["name"] else "плата МП"))
         if li < len(tiers):                             # выноска к нижней втулке яруса («G0_0»; прежде «G0»)
             ga = "G%d_0" % li if ("G%d_0" % li) in A else "G%d" % li
             right.append((ga, tier_label(tiers[li]) or "втулка"))
     right += [("M", "плата МП"), ("G", "втулка"), ("cut", "срезанные\nуглы патча")]
     gis = [b["gi"] for b in si["boards"]]
     if "keyline" in A:
-        left.append(("keyline", "ключи ⌀%s\nна одной оси" % fg(D.key_hole()["key_d"]) if all(g["key"] for g in gis)
+        left.append(("keyline", "ключи ⌀%s\nна одной оси" % fg(D.key_hole()["key_d"])
+                     if all(g["key"] and not g.get("key_shift") for g in gis)
+                     else ("ключи ⌀%s у одной\nкромки" % fg(D.key_hole()["key_d"])) if all(g["key"] for g in gis)
                      else "ключ платы патча\n(на плате МП метка)"))
     span = v1 - v0
     du = u1 - u0
@@ -1422,7 +1542,8 @@ def fig_mockup(path, X):
     ax.text(0.5, 1.0, "а) разнесённый вид (%s)" % it["key"], transform=ax.transAxes, fontsize=8.2, ha="center",
             va="bottom")
     if top is not None:
-        ax2 = fig.add_axes([wl + 0.015, 0.02, 1 - wl - 0.02, 0.86])
+        hp = min(0.86, (1 - wl - 0.02) * 6.5 / H)       # фото квадратное, по центру высоты
+        ax2 = fig.add_axes([wl + 0.015, 0.02 + (0.86 - hp) / 2, 1 - wl - 0.02, hp])
         _photo_panel(ax2, top, X["P0"])
         ax2.text(0.5, 1.015, "б) изготовленный патч, вид сверху", transform=ax2.transAxes, fontsize=8.2,
                  ha="center", va="bottom")
@@ -1542,13 +1663,13 @@ def fig_expected(path, X):
     cb = ch["curves"]["base"]
     n = len(items)
     W = 6.5
-    top, rt, rh, xt, bot = 0.22, 0.18, 0.62, 0.22, 0.5
+    top, rt, rh, xt, bot = 0.22, 0.18, 0.62, 0.22, 0.64      # низ под легенду в две строки
     H = top + n * (rt + rh + xt) + bot
     fig = plt.figure(figsize=(W, H))
     L, Rm, gx = 0.083, 0.012, 0.085
     w = (1 - L - Rm - 2 * gx) / 3
     for j, t in enumerate([r"$K_{\mathrm{ст}U}$", "КЭ на оси и худший в конусе 45°",
-                           r"КУ $G_R$ и КНД $D_R$ в зените, дБи"]):
+                           r"КУ $G_R$, $G$ и КНД $D_R$, дБи"]):
         fig.text(L + j * (w + gx) + w / 2, 1 - 0.12 / H, t, fontsize=8.0, ha="center", va="center", color=INK)
     for r, (e, it) in enumerate(items):
         col = it["color"]
@@ -1556,7 +1677,7 @@ def fig_expected(path, X):
         y0 = top + r * (rt + rh + xt)
         des = [L_.get("designation") for L_ in item_layers(it, e) if L_.get("designation")] or [it["designation"]]
         fig.text(0.012, 1 - (y0 + rt * 0.55) / H, "%s, %s %s" % (it["label"], "платы" if len(des) > 1 else "плата",
-                                                                  " и ".join(des)),
+                                                                  join_and(des)),
                  fontsize=7.8, weight="bold", color=INK, va="center")
         axs = [fig.add_axes([L + j * (w + gx), 1 - (y0 + rt + rh) / H, w, rh / H]) for j in range(3)]
         for a in axs:
@@ -1570,12 +1691,18 @@ def fig_expected(path, X):
             a1.plot(np.asarray(c_["f"]) / f0, c_["K"], color=cl, lw=lw, zorder=3 if cl == BASEC else 4)
             if c_.get("ke_axis") is not None:
                 a2.plot(np.asarray(c_["fa"]) / f0, c_["ke_axis"], color=cl, lw=lw, zorder=4)
-                a2.plot(np.asarray(c_["fa"]) / f0, c_["ke_cone"], color=cl, lw=lw * 0.75, ls=GP.DASH, zorder=3)
+                # у МП с линейной поляризацией в конусе показан наибольший |КЭ| (худший для линейной)
+                kc_ = c_["ke_cone_abs"] if (c_ is cm and it["kind"] == "pol" and c_.get("ke_cone_abs") is not None) \
+                    else c_["ke_cone"]
+                a2.plot(np.asarray(c_["fa"]) / f0, kc_, color=cl, lw=lw * 0.75, ls=GP.DASH, zorder=3)
             ff = np.asarray(c_["ff"], float)
             gr = np.array([np.nan if v is None else v for v in c_["GR"]], float)
             dr = np.array([np.nan if v is None else v for v in c_["DR"]], float)
+            gt_ = np.array([np.nan if v is None else v for v in (c_.get("Gtot") or [None] * len(ff))], float)
             a3.plot(ff / f0, gr, color=cl, lw=lw, marker="o", ms=2.4, zorder=4)
             a3.plot(ff / f0, dr, color=cl, lw=lw * 0.75, ls=GP.DASH, zorder=3)
+            # КУ по обеим поляризациям G (его измеряют в опыте 3): штрихпунктир
+            a3.plot(ff / f0, gt_, color=cl, lw=lw * 0.8, ls=(0, (5, 1.6, 1.2, 1.6)), zorder=5)
         for t in D.K_THR:
             a1.axhline(t, color=MUTED, lw=0.8, ls=GP.DOT)
         a1.set_ylim(1.0, 3.0)
@@ -1591,16 +1718,18 @@ def fig_expected(path, X):
         for a in axs:
             _ff0_axis(a, win[0], win[1], f0, label=(r == n - 1), width_in=w * W)
     hl = [Line2D([], [], color="#333333", lw=1.6), Line2D([], [], color=BASEC, lw=1.1),
-          Line2D([], [], color="#333333", lw=1.2, ls=GP.DASH), Patch(color=BANDC),
+          Line2D([], [], color="#333333", lw=1.2, ls=GP.DASH),
+          Line2D([], [], color="#333333", lw=1.3, ls=(0, (5, 1.6, 1.2, 1.6))), Patch(color=BANDC),
           Line2D([], [], color=MUTED, lw=0.8, ls=GP.DOT)]
     same_band = all(it["band"] == ch["base"]["band"] for _, it in items)
-    labs = ["с МП (цвет строки)", "патч без МП", "КЭ в конусе 45°, КНД $D_R$",
+    labs = ["с МП (цвет строки), КЭ на оси, $G_R$", "патч без МП", "КЭ в конусе 45°, КНД $D_R$",
+            "КУ по обеим поляризациям $G$",
             ("рабочая полоса %s ГГц" % D.band_text_ghz(ch["base"]["band"])) if same_band else "рабочая полоса платы",
             "пороги"]
     if not same_band:
         hl.append(Patch(facecolor="none", edgecolor="#c9c7bd", hatch="\\\\\\\\"))
         labs.append("полоса патча")
-    fig.legend(hl, labs, loc="lower center", ncol=len(labs), fontsize=6.7, handlelength=1.7, columnspacing=0.8,
+    fig.legend(hl, labs, loc="lower center", ncol=3, fontsize=6.7, handlelength=2.4, columnspacing=1.2,
                handletextpad=0.4, bbox_to_anchor=(0.5, 0.0))
     return _save(fig, path)
 
@@ -1618,6 +1747,9 @@ def cut3(run, fq, p0):
                 S=10 * np.log10(np.maximum(tot / tot.max(), 1e-12)), full=bool(c["full"]))
 
 
+DN_SUM_LS = (0, (6, 1.6, 1.3, 1.6))               # штрихпунктир суммы R + L на рисунке ДН (её меряют в опыте 4)
+
+
 def dn_panel(ax, run_m, run_b, fq, p0, col, show_x, show_y):
     """Панель ДН: с МП правая КП (сплошная), левая (штриховая), сумма R + L (пунктир); патч без МП правая КП (серая);
     уровень -3 дБ и стрелка 2θ0,5р правой КП платы. Обозначение стрелки дано в легенде рисунка, на панели подписи нет,
@@ -1627,12 +1759,13 @@ def dn_panel(ax, run_m, run_b, fq, p0, col, show_x, show_y):
     cb = cut3(run_b, fq, p0)
     if cb is not None:
         ax.plot(cb["th"], cb["R"], color=BASEC, lw=1.15, zorder=3)
+        ax.plot(cb["th"], cb["S"], color=BASEC, lw=1.0, ls=DN_SUM_LS, zorder=3)     # сумма R + L без МП
         ymax = max(ymax, float(np.max(cb["R"])))
     cm = cut3(run_m, fq, p0)
     if cm is not None:
         ax.plot(cm["th"], cm["L"], color=col, lw=1.0, ls=GP.DASH, zorder=4)
-        ax.plot(cm["th"], cm["S"], color=col, lw=1.25, ls=(0, (1.0, 1.4)), zorder=5)
-        ax.plot(cm["th"], cm["R"], color=col, lw=1.6, zorder=6)
+        ax.plot(cm["th"], cm["R"], color=col, lw=1.6, zorder=5)
+        ax.plot(cm["th"], cm["S"], color="#111111", lw=1.15, ls=DN_SUM_LS, zorder=6)  # сумма R + L с МП (тёмная)
         ymax = max(ymax, float(np.max(cm["R"])), float(np.max(cm["S"])))
         b = D.hpbw(cm["th"], cm["R"])
         if b.get("w") is not None:
@@ -1664,7 +1797,7 @@ def fig_dn(path, X):
     per = min(3, n)                                      # плат в ряду
     nr = (n + per - 1) // per
     W = 6.5
-    top, rt, ph, xt, bot = 0.03, 0.2, 0.9, 0.34, 0.42
+    top, rt, ph, xt, bot = 0.03, 0.2, 0.9, 0.34, 0.56       # низ под легенду в три строки
     H = top + nr * (rt + ph + xt) + bot
     fig = plt.figure(figsize=(W, H))
     L, gi_, go_, Rm = 0.082, 0.012, 0.035, 0.008       # слева место под подпись оси F(θ), дБ
@@ -1678,13 +1811,15 @@ def fig_dn(path, X):
             ax = fig.add_axes([x, 1 - (y0 + rt + ph) / H, w, ph / H])
             dn_panel(ax, e["run"], kit["base"], it["f0"], p0, it["color"], last, c == 0 and j == 0)
             ax.set_title("%s, φ = %d°" % (it["key"], p0), fontsize=6.8, loc="left", pad=2)
-    hl = [Line2D([], [], color="#333333", lw=1.6), Line2D([], [], color="#333333", lw=1.0, ls=GP.DASH),
-          Line2D([], [], color="#333333", lw=1.25, ls=(0, (1.0, 1.4))), Line2D([], [], color=BASEC, lw=1.15),
+    hl = [Line2D([], [], color="#777777", lw=1.6), Line2D([], [], color="#777777", lw=1.0, ls=GP.DASH),
+          Line2D([], [], color="#111111", lw=1.15, ls=DN_SUM_LS), Line2D([], [], color=BASEC, lw=1.15),
+          Line2D([], [], color=BASEC, lw=1.0, ls=DN_SUM_LS),
           Line2D([], [], color=MUTED, lw=0.9, ls=GP.DOT),
           Line2D([], [], color="#333333", ls="none", marker=r"$\leftrightarrow$", ms=13, mew=0.3)]
-    labs = ["с МП, правая КП (цвет платы)", "с МП, левая КП", "с МП, сумма R + L", "патч без МП, правая КП",
-            "уровень −3 дБ", r"ширина луча $2\theta_{0{,}5\mathrm{р}}$ правой КП с МП"]
-    fig.legend(hl, labs, loc="lower center", ncol=3, fontsize=6.6, handlelength=2.2, columnspacing=1.6,
+    labs = ["с МП, правая КП (цвет платы)", "с МП, левая КП (цвет платы)", "с МП, сумма R + L (чёрный штрихпунктир)",
+            "патч без МП, правая КП", "патч без МП, сумма R + L", "уровень −3 дБ",
+            r"ширина луча $2\theta_{0{,}5\mathrm{р}}$ правой КП с МП"]
+    fig.legend(hl, labs, loc="lower center", ncol=3, fontsize=6.6, handlelength=2.6, columnspacing=1.6,
                handletextpad=0.5, bbox_to_anchor=(0.5, 0.0))
     fig.savefig(path, dpi=DPI, facecolor="white", bbox_inches="tight", pad_inches=0.03)   # подпись оси не режется
     plt.close(fig)
@@ -2176,9 +2311,10 @@ class Builder:
         trPr.append(th)
         for i, row in enumerate(rows):
             tr = t.rows[i + 1]
-            cs = OxmlElement("w:cantSplit")
-            cs.set(qn("w:val"), "true")
-            tr._tr.get_or_add_trPr().append(cs)
+            if not split:                            # у таблицы с длинными ячейками (split) строка может перейти на
+                cs = OxmlElement("w:cantSplit")      # следующую страницу (шапка повторяется): иначе высокая строка
+                cs.set(qn("w:val"), "true")          # уходит на новую страницу целиком и оставляет пустоту
+                tr._tr.get_or_add_trPr().append(cs)
             cells = list(tr.cells)
             for j, val in enumerate(row):
                 if val is None:                      # None: ячейка сливается с левой
@@ -2359,10 +2495,10 @@ def sec_goal(B, X):
     B.p("Цель работы состоит в том, чтобы изучить, как метаповерхность из печатных медных колец и петель, "
         "установленная над патч-антенной с %s круговой поляризацией в её ближней зоне, меняет поляризацию и "
         "направленность излучения антенны и её согласование с линией передачи, и проверить это измерением." % hw["adj"])
-    B.p("%s набора рассчитана так, чтобы показать одно свойство и при этом сохранить остальные характеристики "
-        "патча. В работе проверяют и само свойство, и то, что остальные характеристики сохраняются (таблица %s)." % (
-            "Метаповерхность" if n == 1 else "Каждая из %s метаповерхностей" % NUM_GEN.get(n, str(n)),
-            B.tref("verdict")))
+    B.p("%s набора рассчитана так, чтобы ярко показать одно свойство и при этом сохранить остальные характеристики "
+        "патча. В работе проверяют и само свойство, и то, что остальные характеристики сохраняются (таблицы %s и "
+        "%s)." % ("Метаповерхность" if n == 1 else "Каждая из %s метаповерхностей" % NUM_GEN.get(n, str(n)),
+                  B.tref("props"), B.tref("verdict")))
     B.p("В работе выполняют четыре опыта.")
     B.items(["Измеряют коэффициент стоячей волны по напряжению %s исследуемой антенны без метаповерхности и с каждой "
              "метаповерхностью набора, находят полосы %s ≤ %s и %s ≤ %s и частоты минимумов %s." % (
@@ -2387,7 +2523,7 @@ def sec_theory(B, X):
         % (KST, B.cite("sazonov")))
     B.formula("gam", r"Г = \frac{Z_{2} − Z_{1}}{Z_{2} + Z_{1}},\quad K_{\text{ст}U} = \frac{1 + |Г|}{1 − |Г|},")
     k1, k2 = D.K_THR
-    B.p("где *Z*_{1} – волновое сопротивление линии передачи (50 Ом), *Z*_{2} – входное сопротивление антенны. От "
+    B.p("где *Z*_{1} это волновое сопротивление линии передачи (50 Ом), *Z*_{2} это входное сопротивление антенны. От "
         "входа отражается доля |Г|² подведённой мощности, поэтому реализованный КУ меньше КУ на потери "
         "рассогласования −10lg(1 − |Г|²) дБ. Порог %s ≤ %s соответствует |Г| ≤ %s, при этом отражается не более "
         "%s %% мощности, а потери рассогласования не больше %s дБ. Это требование к исследуемому патчу в рабочей "
@@ -2401,7 +2537,7 @@ def sec_theory(B, X):
         "той же излучаемой мощностью. Коэффициент усиления (КУ) учитывает ещё потери в антенне, а реализованный КУ "
         "и потери рассогласования")
     B.formula("gain", r"G = ηD,\quad G_{\text{р}} = (1 − |Г|^{2})\,ηD = η_{\text{п}}D,")
-    B.p("где η – КПД антенны, η_{п} = (1 − |Г|²)η – полный КПД. КНД и КУ выражают в децибелах относительно "
+    B.p("где η это КПД антенны, η_{п} = (1 − |Г|²)η это полный КПД. КНД и КУ выражают в децибелах относительно "
         "изотропной антенны (дБи). У антенны с круговой поляризацией их находят отдельно по правой и левой круговым "
         "составляющим поля. В работе %s и %s это реализованный КУ и КНД по правой круговой составляющей в зените, "
         "%s = %s/η_{п}." % (GR, DR, DR, GR), indent=False)
@@ -2418,7 +2554,7 @@ def sec_theory(B, X):
     B.formula("ke", r"\text{КЭ} = \frac{b}{a},\quad r = \frac{a}{b} = \frac{1}{\text{КЭ}},\quad "
                     r"r_{\text{дБ}} = 20\lg r,")
     rdb = 20 * math.log10(1 / D.KE_THR)
-    B.pl("где КЭ – коэффициент эллиптичности (от 0 у линейной до 1 у круговой поляризации), *r* – осевое отношение. "
+    B.pl("где КЭ это коэффициент эллиптичности (от 0 у линейной до 1 у круговой поляризации), *r* это осевое отношение. "
         "Порогу КЭ ≥ %s, по которому в работе определяют полосу КП, соответствует *r* ≤ %s дБ. В расчёте КЭ находят "
         "через амплитуды правой и левой круговых составляющих поля %s и %s" % (fc(D.KE_THR, 1), fc(rdb, 1), ER, EL),
         indent=False)
@@ -2453,7 +2589,7 @@ def sec_theory(B, X):
                                                                             FU))
     B.formula("modes", r"E_{u} = \frac{A_{u}}{1 + jQ_{u}\left(\frac{f}{f_{u}} − \frac{f_{u}}{f}\right)},\quad "
                        r"E_{v} = \frac{A_{v}}{1 + jQ_{v}\left(\frac{f}{f_{v}} − \frac{f_{v}}{f}\right)},")
-    B.p("где *A*_{u}, *A*_{v} – амплитуды возбуждения мод, %s, %s – собственные частоты, %s, %s – добротности мод."
+    B.p("где *A*_{u}, *A*_{v} это амплитуды возбуждения мод, %s, %s собственные частоты, %s, %s добротности мод."
         % (FU, FV, QU, QV), indent=False)
     B.pl("На частотах между %s и %s мода *u* возбуждается выше своей собственной частоты и отстаёт по фазе, мода *v* "
         "ниже своей и опережает. Волна имеет круговую поляризацию (КП), если составляющие поля по двум диагоналям "
@@ -2524,6 +2660,25 @@ def sec_ms(B, X):
     loop_gen = "петли или кольца" if both else "кольца" if sq else "петли"
     loop_gpl = "петель и колец" if both else "колец" if sq else "петель"
     cites = B.cite("ta2015", "patent", "nasim2016", "chaimool_pier")
+    # сколько плат с петлёй или кольцом стоит над патчем у каждой МП (по данным набора)
+    nl = [(it["key"], [bc for bc in bb if bc["kind"] == "loop"]) for _, it, bb in arr]
+    nl = [(k, v) for k, v in nl if v]
+    stacks = [(k, v) for k, v in nl if len(v) > 1]        # МП с двумя и более такими платами одна над другой
+    if stacks:
+        grp = {}
+        for k, v in nl:
+            grp.setdefault(len(v), []).append(k)
+        cnt_w = {1: "одна", 2: "две", 3: "три"}
+        cnt_po = {1: "по одной", 2: "по две", 3: "по три"}
+        if len(grp) == 1:
+            n_ = next(iter(grp))
+            above_w = "%s платы, каждая с %s" % (cnt_po.get(n_, "по %d" % n_), loop_ins)
+        else:
+            above_w = "платы с %s (%s)" % (loop_ins, ", ".join(
+                "у %s %s" % (join_and(ks), (cnt_po if len(ks) > 1 else cnt_w).get(n_, str(n_)))
+                for n_, ks in sorted(grp.items())))
+    else:
+        above_w = "платы с %s" % loop_ins
     t = ("Метаповерхностью (МП) называют тонкую структуру из малых по сравнению с длиной волны элементов, "
          "расположенных с малым шагом. ")
     if arrs:
@@ -2531,8 +2686,8 @@ def sec_ms(B, X):
               "Платы с решётками стоят над патчем на %s мм (до %s λ_{0}), в ближней реактивной зоне патча, где "
               "запасённая энергия поля больше излучаемой, поэтому решётка работает как часть резонатора и меняет "
               "частоты, добротности и поля мод *u* и *v* %s." % (
-                  rng(pms, fg), rng([x / l0 for x in pms], None, 2), fc(l0, 0), F0S,
-                  (", над которыми стоят платы с %s" % loop_ins) if loops else "",
+                  rng(pms, lambda v: fg(round(v, 2))), rng([x / l0 for x in pms], None, 2), fc(l0, 0), F0S,
+                  (", над которыми стоят %s" % above_w) if loops else "",
                   rng(gz, lambda v: fg(round(v, 2))), fc(max(gz) / l0, 2), cites))
     else:
         t += "В работе это платы FR4 с %s над патчем %s." % (loop_ins, cites)
@@ -2559,16 +2714,17 @@ def sec_ms(B, X):
                 rng(rings_am, lambda v: fg(round(v, 2))), rng([p_ / l0 for p_ in rp], None, 2),
                 fc(efac ** 2, 2), fc(max(rp) / l0 * efac, 2), fc(C_MMGHZ / (max(rp) * efac), 1),
                 B.cite("bahl1982"),
-                (" В МП набора над решёткой стоит ещё %s, вся структура связана, и частоты мод по расчёту смещаются "
-                 "не только вниз (таблица %s)." % (loop_nom, B.tref("modes"))) if (ups and loops) else ""))
+                (" В МП набора над решёткой стоят ещё платы с %s, вся структура связана, и частоты мод по расчёту "
+                 "смещаются не только вниз (таблица %s)." % (loop_short, B.tref("modes"))) if (ups and loops) else ""))
         if any(bc.get("n_corner") for bc in arrs):
             B.p("**Анизотропия решётки.** У решёток набора нет колец у двух противоположных углов, поэтому вдоль "
                 "диагоналей *u* и *v* решётка устроена по-разному и на моды действует по-разному. Так МП меняет "
                 "отношение амплитуд и сдвиг фаз составляющих поля по диагоналям, то есть условие %s, а с ним и КЭ. "
-                "Какую моду решётка смещает сильнее, по одному расположению колец сказать нельзя, так как она работает "
-                "вместе с верхней платой. Что получилось по расчёту, показывают таблицы %s и %s. Анизотропная МП меняет "
-                "поляризацию и в обратную сторону, из линейной в круговую %s." % (
-                    B.eref("cp"), B.tref("modes"), B.tref("rho"), B.cite("zhu2013")))
+                "Какую моду решётка смещает сильнее, по одному расположению колец сказать нельзя%s. Что получилось по "
+                "расчёту, показывают таблицы %s и %s. Анизотропная МП меняет поляризацию и в обратную сторону, из "
+                "линейной в круговую %s." % (
+                    B.eref("cp"), ", так как она работает вместе с платами над ней" if loops else "",
+                    B.tref("modes"), B.tref("rho"), B.cite("zhu2013")))
     if loops:
         t = ("**%s над патчем.** Наведённый ток %s переизлучает волну, которая в зените складывается с волной патча, "
              "как у директора волнового канала %s. Директор настраивают выше рабочей частоты, тогда его сопротивление "
@@ -2585,6 +2741,19 @@ def sec_ms(B, X):
             d_ = eld[0]["along"]
             t += (" Петля, вытянутая вдоль диагонали *%s*, связана с модами по-разному, по геометрии сильнее с модой "
                   "*%s*." % (d_, d_))
+        if stacks:
+            # два элемента один над другим: второй директор (теория волнового канала), размеры по данным набора
+            down = [k for k, v in stacks if all(bc.get("square") for bc in v) and
+                    all(v[i + 1]["perim"] < v[i]["perim"] - 1e-6 for i in range(len(v) - 1))]
+            t += (" У %s таких элементов %s, один над другим, как несколько директоров волнового канала. Каждый "
+                  "следующий директор сужает луч и поднимает КНД меньше предыдущего, и директоры обычно делают тем "
+                  "короче, чем дальше они от излучателя %s.%s Вклад каждой платы отдельно в расчёте не определялся." % (
+                      join_and([k for k, _ in stacks]),
+                      "два" if all(len(v) == 2 for _, v in stacks) else "два или три", B.cite("balanis"),
+                      (" У %s верхнее кольцо меньше нижнего (%s)." % (
+                          join_and(down), ", ".join("%s мм" % " и ".join(
+                              fg(round(bc["long"], 2)) for bc in reversed(v)) for k, v in stacks if k in down)))
+                      if down else ""))
         B.p(t)
     rows = [["без МП"] + _fit_cells(fb)]
     for e, it in X["items"]:
@@ -2628,19 +2797,205 @@ def _fit_cells(fit):
             str(sep_mhz(fit)), fc(fit["qd"], 2), fc(100 * fit["resid"], 1)]
 
 
+def kit_structure(X):
+    """Состав МП набора одной фразой по данным: сколько плат у каждой МП, что на нижней плате и на платах над ней,
+    куда обращена медь. Пусто, если все МП из одной платы."""
+    bbs = [(it["key"], X["boards"][it["key"]]) for _, it in X["items"]]
+    if all(len(bb) == 1 for _, bb in bbs):
+        return ""
+    grp = {}
+    for k, bb in bbs:
+        grp.setdefault(len(bb), []).append(k)
+    if len(grp) == 1:
+        n_ = next(iter(grp))
+        t = "%s состоит из %s." % ("Каждая МП" if len(bbs) > 1 else "МП", n_boards_words(n_))
+    else:
+        t = cap(join_and(["%s %s из %s" % (join_and(ks), "состоят" if len(ks) > 1 else "состоит", n_boards_words(n_))
+                          for n_, ks in sorted(grp.items())], last=", ")) + "."
+    multi = [bb for _, bb in bbs if len(bb) > 1]
+    if all(bb[0]["kind"] == "array" and all(bc["kind"] == "loop" for bc in bb[1:]) for bb in multi):
+        ups = [bc for bb in multi for bc in bb[1:]]
+        sq, el = any(bc.get("square") for bc in ups), any(not bc.get("square") for bc in ups)
+        t += " На нижней плате решётка колец, на каждой плате над ней %s." % (
+            "одна петля или одно кольцо" if (sq and el) else "одно кольцо" if sq else "одна петля")
+    sides = {bc["side"] for _, bb in bbs for bc in bb}
+    if sides == {1}:
+        t += " Все платы стоят медью вверх."
+    elif sides == {-1}:
+        t += " Все платы стоят медью к патчу."
+    return t
+
+
+def kit_contrast(X):
+    """Свойства МП набора рядом: по столбцу на главную величину каждого вида МП набора (совместная полоса, G_R и
+    ширина луча, КЭ на оси в рабочей полосе) и наибольший K_стU в рабочей полосе, строки без МП и с каждой МП. Своя
+    величина каждой МП выделена жирным. -> (шапка, строки, ширины, фразы «что даёт МП» по напечатанным числам) или
+    None, если видов с такой величиной в наборе нет."""
+    items = [it for _, it in X["items"]]
+    kinds = []
+    for it in items:
+        if it["kind"] in ("wide", "gain", "pol") and it["kind"] not in kinds:
+            kinds.append(it["kind"])
+    if not kinds:
+        return None
+    ch = X["ch"]
+
+    def beam(c, f0):
+        d = c["DN"]["hpbw_R"].get(fk(f0)) or {}
+        return [(d.get(p) or {}).get("w") for p in ("0", "90")]
+
+    def cell(c, f0, k):
+        if k == "wide":
+            j = joint_band(c)
+            return [("%d" % j["mhz"]) if j else "нет"]
+        if k == "gain":
+            g, ws = D.at(c, "G", "GR_at", f0), beam(c, f0)
+            return [NODATA if g is None else fc(g, G_ND),
+                    NODATA if None in ws else "%s° / %s°" % (fc(ws[0], 0), fc(ws[1], 0))]
+        lo, hi = c["KE"]["axis_range_band"]
+        return [NODATA if None in (lo, hi) else "от %s до %s" % (fthr(lo, D.KE_THR), fthr(hi, D.KE_THR))]
+    head = {"wide": ["Совместная полоса %s ≤ %s и КЭ ≥ %s, МГц" % (KST, fc(D.K_THR[0], 1), fc(D.KE_THR, 1))],
+            "gain": ["%s на %s, дБи" % (GR, F0S), "%s правой КП на %s, φ = 0° / 90°" % (W05, F0S)],
+            "pol": ["КЭ на оси в рабочей полосе"]}
+    wid = {"wide": [3.0], "gain": [2.0, 2.9], "pol": [3.3]}
+    header = ["Антенна"] + [h for k in kinds for h in head[k]] + ["Наибольший %s в рабочей полосе" % KST]
+    w0 = [w for k in kinds for w in wid[k]] + [2.9]
+    sc = (TW_CM - 1.7) / sum(w0)
+    widths = [1.7] + [round(w * sc, 2) for w in w0]
+    bc = ch["base"]["chars"]
+    rows = [["без МП"] + [v for k in kinds for v in cell(bc, ch["base"]["f0"], k)] +
+            [fthr(bc["K"]["max_band"]["K"], D.K_THR[0])]]
+    says = []
+    for it in items:
+        mp, b, f0 = it["mp"], it["base"], it["f0"]
+        r = [it["key"]]
+        for k in kinds:
+            v = cell(mp, f0, k)
+            r += [("**%s**" % x) if (k == it["kind"] and x not in (NODATA,)) else x for x in v]
+        r.append(fthr(mp["K"]["max_band"]["K"], D.K_THR[0]))
+        rows.append(r)
+        if it["kind"] == "wide":
+            jm, jb = joint_band(mp), joint_band(b)
+            if jm and jb:
+                says.append("%s расширяет совместную полосу согласования и круговой поляризации в %s раза (%d против "
+                            "%d МГц)" % (it["key"], fc(jm["mhz"] / float(jb["mhz"]), 1), jm["mhz"], jb["mhz"]))
+            elif jm:
+                says.append("%s даёт совместную полосу согласования и круговой поляризации %d МГц, которой у патча "
+                            "нет" % (it["key"], jm["mhz"]))
+        elif it["kind"] == "gain":
+            g1, g2 = D.at(mp, "G", "GR_at", f0), D.at(b, "G", "GR_at", f0)
+            ws, wb = beam(mp, f0), beam(b, f0)
+            if None not in (g1, g2):
+                t = "%s %s %s на %s дБ" % (it["key"], "поднимает" if g1 >= g2 else "снижает", GR,
+                                           fc(abs(rdp(g1, g2, G_ND)), G_ND))
+                if None not in ws + wb:
+                    t += " и %s" % narrower(list(zip(wb, ws))).replace("уже на", "сужает луч на").replace(
+                        "шире на", "расширяет луч на").replace("меняется на", "меняет ширину луча на")
+                says.append(t)
+        elif it["kind"] == "pol":
+            lo, hi = mp["KE"]["axis_range_band"]
+            if None not in (lo, hi):
+                em = max(abs(lo), abs(hi), 1e-6)
+                says.append("%s делает поляризацию %s, |КЭ| в рабочей полосе не больше %s (осевое отношение не меньше "
+                            "%s дБ)" % (it["key"], "почти линейной" if em <= D.VERDICT["pol_lin"][0] else
+                                        "эллиптической", fc(em, 2), fc(20 * math.log10(1 / em), 1)))
+    # различимость свойств: показывает ли какая-нибудь МП чужое свойство по порогам пакета (pkg_mpdata.VERDICT)
+    V = getattr(D, "VERDICT", {})
+    thr_j = float((V.get("joint_mhz") or (20.0,))[0])
+    thr_g = float((V.get("gain_db") or (1.0,))[0])
+    thr_p = float((V.get("pol_lin") or (0.3,))[0])
+    names = {"wide": "совместная полоса шире, чем у патча, не меньше чем на %s МГц" % fc(thr_j, 0),
+             "gain": "%s выше не меньше чем на %s дБ" % (GR, fc(thr_g, 0)),
+             "pol": "|КЭ| на оси в рабочей полосе не больше %s" % fc(thr_p, 1)}
+    extra = []
+    for it in items:
+        mp, b, f0 = it["mp"], it["base"], it["f0"]
+        for k in kinds:
+            if k == it["kind"]:
+                continue
+            if k == "wide":
+                jm, jb = joint_band(mp), joint_band(b)
+                hit = bool(jm) and (jm["mhz"] - (jb["mhz"] if jb else 0)) >= thr_j
+                w = "расширяет и совместную полосу (%s МГц)" % (jm["mhz"] if jm else "")
+            elif k == "gain":
+                g1, g2 = D.at(mp, "G", "GR_at", f0), D.at(b, "G", "GR_at", f0)
+                hit = None not in (g1, g2) and rdp(g1, g2, G_ND) >= thr_g
+                w = "поднимает и %s (на %s дБ)" % (GR, fc(rdp(g1, g2, G_ND), G_ND) if hit else "")
+            else:
+                lo, hi = mp["KE"]["axis_range_band"]
+                hit = None not in (lo, hi) and max(abs(lo), abs(hi)) <= thr_p
+                w = "делает и поляризацию почти линейной"
+            if hit:
+                extra.append("%s %s" % (it["key"], w))
+    # то же по величинам, которые измеряют в опытах 3 и 4: КУ по обеим поляризациям G и луч суммы R + L
+    meas_x, why_x = [], []
+    gains = [it for it in items if it["kind"] == "gain"]
+    for it in items:
+        if it["kind"] == "gain":
+            continue
+        mp, b, f0 = it["mp"], it["base"], it["f0"]
+        gt, gb = D.at(mp, "G", "Gtot_at", f0), D.at(b, "G", "Gtot_at", f0)
+        if None in (gt, gb) or rdp(gt, gb, G_ND) < thr_g:
+            continue
+        hs = (X.get("hp_sum") or {}).get(it["key"]) or {}
+        ds = [((hs.get("b") or {}).get(p), (hs.get("m") or {}).get(p)) for p in ("0", "90")]
+        bt = (", луч суммы R + L %s" % narrower(ds)) if all(None not in x for x in ds) else ""
+        meas_x.append("%s (*G* выше на %s дБ%s)" % (it["key"], fc(rdp(gt, gb, G_ND), G_ND), bt))
+        g1, g2 = D.at(mp, "G", "GR_at", f0), D.at(b, "G", "GR_at", f0)
+        if None not in (g1, g2) and g1 < g2:
+            why_x.append("у %s по правой КП усиление падает (%s %s против %s дБи у патча)" % (
+                it["key"], GR, fc(g1, G_ND), fc(g2, G_ND)))
+    if len(items) > 1 and len(kinds) > 1:
+        crit = join_and([names[k] for k in kinds], last=", ")
+        if extra:
+            cross = "По принятым порогам (%s) кроме своего свойства %s." % (crit, join_and(extra))
+        else:
+            cross = "По принятым порогам (%s) каждая МП показывает только своё свойство." % crit
+        if meas_x:
+            cross += (" Но в опытах 3 и 4 измеряют не %s, а КУ по обеим поляризациям *G* и луч суммы R + L, и по ним "
+                      "направленной выглядит и %s. Её свойством остаётся поляризация, потому что %s%s. Различает "
+                      "такие МП опыт 2 (КЭ)." % (
+                          GR, join_and(meas_x), join_and(why_x) if why_x else "главное изменение у неё в КЭ",
+                          (", а у %s растёт" % join_and([g_["key"] for g_ in gains])) if (gains and why_x) else ""))
+    else:
+        cross = ""
+    return header, rows, widths, says, cross
+
+
 def sec_boards(B, X):
     B.h(2, "2.5 Метаповерхности набора")
-    two = all(X["boards"][it["key"]][1] is not None for _, it in X["items"])
-    B.p("Рисунки плат набора показаны на рисунке %s (штрихом патч под платой, точкой штырь питания, диагонали *u* и "
-        "*v* как на рисунке %s), высоты плат над патчем даны в тексте и в таблице %s.%s Разности величин с МП и без "
-        "МП вычислены по приведённым (округлённым) значениям. Что каждая МП сохраняет из характеристик патча и чем "
-        "за свойство заплачено, показано в таблице %s." % (
-            B.fref("lay"), B.fref("patch"), B.tref("mount"),
-            (" Каждая МП состоит из двух плат, нижней с решёткой колец и верхней с петлёй или кольцом, обе медью вверх."
-             if two else ""), B.tref("verdict")))
-    cap_ = "Раскладка плат МП, вид сверху: " + ", ".join(
-        "%s) %s, %sплата %s" % (pn["letter"], pn["key"], (pn["name"] + " ") if pn["name"] else "", pn["des"])
-        for pn in X["lay_panels"])
+    side_any = any(pn["kind"] == "side" for pn in X["lay_panels"])
+    st = kit_structure(X)
+    B.p("Платы набора показаны на рисунке %s (штрихом патч под платой, точкой штырь питания, диагонали *u* и *v* как "
+        "на рисунке %s)%s, высоты плат над патчем даны также в таблице %s.%s Разности величин с МП и без МП вычислены "
+        "по приведённым (округлённым) значениям." % (
+            B.fref("lay"), B.fref("patch"),
+            ", справа в каждой строке вид сбоку в одном масштабе с высотами низа плат над медью патча" if side_any
+            else "", B.tref("mount"), (" " + st) if st else ""))
+    kc = kit_contrast(X)
+    if kc:
+        header, rows_c, widths, says, cross = kc
+        n = len(X["items"])
+        B.p("%s рассчитана так, чтобы ярко показать одно свойство и при этом сохранить остальные характеристики "
+            "патча. Главные величины свойств сведены в таблицу %s, своя величина каждой МП выделена жирным.%s%s Что "
+            "каждая МП сохраняет из характеристик патча и чем за свойство заплачено, перечислено в таблице %s." % (
+                "Метаповерхность" if n == 1 else "Каждая МП", B.tref("props"),
+                (" По расчёту %s." % join_and(says, last=", ")) if says else "", (" " + cross) if cross else "",
+                B.tref("verdict")))
+        B.table("props", "Свойства МП набора рядом с патчем без МП по расчёту", header, rows_c, widths, font=9)
+    else:
+        B.p("Что каждая МП сохраняет из характеристик патча и чем за свойство заплачено, показано в таблице %s."
+            % B.tref("verdict"))
+    lets = X["lay_letters"]
+
+    def span(ls):
+        return ls[0] if len(ls) == 1 else "%s), %s" % (ls[0], ls[1]) if len(ls) == 2 else "%s)-%s" % (ls[0], ls[-1])
+    if side_any:
+        cap_ = ("Платы МП, виды сверху (платы каждой МП снизу вверх) и вид сбоку с высотами низа плат над медью "
+                "патча в мм: " + ", ".join("%s) %s" % (span(lets[it["key"]]), it["key"]) for _, it in X["items"]))
+    else:
+        cap_ = "Раскладка плат МП, вид сверху: " + ", ".join(
+            "%s) %s, плата %s" % (pn["letter"], pn["key"], pn["des"]) for pn in X["lay_panels"])
     for n, (e, it) in enumerate(X["items"]):
         B.h(3, "2.5.%d %s" % (n + 1, label_of(it)))
         pars = mp_paragraphs(B, X, e, it)
@@ -2693,13 +3048,17 @@ def _mode_words(fit, fb, tmodes, esep, f0):
 def lay_ref(B, X, it):
     """Ссылка на панели платы в общем рисунке раскладки: «3, а и б»."""
     ls = X["lay_letters"].get(it["key"]) or []
+    if len(ls) > 2:
+        return "%s, %s-%s" % (B.fref("lay"), ls[0], ls[-1])
     return "%s, %s" % (B.fref("lay"), " и ".join(ls)) if ls else B.fref("lay")
 
 
 def mech_text(B, X, e, it):
     """Механизм по данным расчёта: отношение составляющих поля по диагоналям (таблица rho), подгонка мод, действие
-    верхней платы как директора (по КУ и ширине луча). Без утверждений, которых данные не подтверждают."""
-    up, low = X["boards"][it["key"]]
+    плат с петлёй или кольцом как директоров (по КУ и ширине луча). Без утверждений, которых данные не
+    подтверждают."""
+    bcs = X["boards"][it["key"]]
+    loops = [bc for bc in bcs if bc["kind"] == "loop"]
     mp, b = it["mp"], it["base"]
     f0, ref = it["f0"], it["ref_freqs"]
     ts = []
@@ -2731,39 +3090,62 @@ def mech_text(B, X, e, it):
         ts.append(mw)
     gt, gb = D.at(mp, "G", "Gtot_at", f0), D.at(b, "G", "Gtot_at", f0)
     hs = X["hp_sum"].get(it["key"]) or {}
-    if up["kind"] == "loop" and None not in (gt, gb) and hs:
+    if loops and None not in (gt, gb) and hs:
         dg = rdp(gt, gb, G_ND)
         ds = [(hs["b"].get(p), hs["m"].get(p)) for p in ("0", "90")]
         if dg >= D.VERDICT["gain_db"][1] and all(None not in x for x in ds) and any(
                 rdp(x[0], x[1], 0) > 0 for x in ds):
             lin = e0 is not None and abs(e0) <= D.VERDICT["pol_lin"][1]
+            l0 = lam0(f0)
+            sq = all(bc.get("square") for bc in loops)
+            if len(loops) == 1:
+                bc = loops[0]
+                who = ("директора, роль которого по геометрии может играть %s %s на высоте %s λ_{0}" % (
+                    "кольцо" if sq else "петля", plata(bc, "gen", "платы МП"), fc(bc["gm"] / l0, 2)))
+            else:
+                who = ("директоров волнового канала, роль которых по геометрии могут играть %s %s плат на высотах %s "
+                       "λ_{0}" % ("кольца" if sq else "петли и кольца",
+                                  join_and([adj_case(bc["name"], "gen") for bc in loops]),
+                                  join_and([fc(bc["gm"] / l0, 2) for bc in loops])))
             ts.append("КУ по обеим поляризациям на %s ГГц выше на %s дБ, луч суммы R + L в сечениях φ = 0° и 90° %s%s. "
-                      "Это согласуется с действием директора, роль которого по геометрии может играть %s верхней "
-                      "платы на высоте %s λ_{0} (вклад каждой платы отдельно не рассчитывался)." % (
+                      "Это согласуется с действием %s (вклад каждой платы отдельно не рассчитывался)." % (
                           fc(f0, 2), fc(dg, G_ND), narrower(ds),
                           " (у почти линейной поляризации ширина луча в двух главных плоскостях разная)" if lin else "",
-                          "кольцо" if up.get("square") else "петля", fc(up["gm"] / lam0(f0), 2)))
+                          who))
     return " ".join(ts)
 
 
 def mp_paragraphs(B, X, e, it):
     """Абзацы подраздела МП: что на платах, механизм по данным (поле по диагоналям, моды, КУ), ожидаемое по расчёту."""
-    up, low = X["boards"][it["key"]]
-    bjs = it.get("boards") or [it["board"]]
+    bcs = X["boards"][it["key"]]
+    up = bcs[-1]
     out = []
-    side_w = "медью вверх" if int(up["P"].get("ms_side") or 1) > 0 else "медью к патчу"
-    if low:
-        out.append("Нижняя плата FR4 %s×%s×%s мм стоит на высоте %s мм над патчем, на ней %s. Верхняя плата "
-                   "%s×%s×%s мм стоит на высоте %s мм над патчем, на ней %s (рисунок %s)." % (
-                       fg(low["Sm"]), fg(low["Sm"]), fg(low["tm"]), fg(low["gm"]), board_words(low, bjs[0]),
-                       fg(up["Sm"]), fg(up["Sm"]), fg(up["tm"]), fg(up["gm"]), board_words(up, bjs[-1]),
-                       lay_ref(B, X, it)))
+    side_w = "медью вверх" if up["side"] > 0 else "медью к патчу"
+    if len(bcs) > 1:
+        same = len({(bc["Sm"], bc["tm"]) for bc in bcs}) == 1
+        if same:
+            t = "МП состоит из %s FR4 %s×%s×%s мм (рисунок %s), высоты даны по низу платы над медью патча." % (
+                n_boards_words(len(bcs)), fg(up["Sm"]), fg(up["Sm"]), fg(up["tm"]), lay_ref(B, X, it))
+        else:
+            t = "МП состоит из %s FR4 (рисунок %s), высоты даны по низу платы над медью патча." % (
+                n_boards_words(len(bcs)), lay_ref(B, X, it))
+        mixed = len({bc["side"] for bc in bcs}) > 1       # медь у плат этой МП с разных сторон
+        for bc in bcs:
+            size = "" if same else " %s×%s×%s мм" % (fg(bc["Sm"]), fg(bc["Sm"]), fg(bc["tm"]))
+            if bc["gm"] < D.GM_MIN:
+                where = "лежит на плате патча" if bc["k"] == 0 else "лежит на плате под ней"
+            else:
+                where = "стоит на высоте %s мм" % fg(round(bc["gm"], 2))
+            if mixed:
+                where += ", медью вверх" if bc["side"] > 0 else ", медью к патчу"
+            t += " %s%s %s, на ней %s." % (cap(plata(bc)), size, where, board_words(bc, bc["bj"]))
+        out.append(t)
     elif up["gm"] < D.GM_MIN:
         out.append("Плата FR4 %s×%s×%s мм лежит прямо на плате патча, %s, на ней %s (рисунок %s)." % (
-            fg(up["Sm"]), fg(up["Sm"]), fg(up["tm"]), side_w, board_words(up, bjs[-1]), lay_ref(B, X, it)))
+            fg(up["Sm"]), fg(up["Sm"]), fg(up["tm"]), side_w, board_words(up, up["bj"]), lay_ref(B, X, it)))
     else:
         out.append("Плата FR4 %s×%s×%s мм на высоте %s мм над патчем, %s, на ней %s (рисунок %s)." % (
-            fg(up["Sm"]), fg(up["Sm"]), fg(up["tm"]), fg(round(up["gm"], 2)), side_w, board_words(up, bjs[-1]),
+            fg(up["Sm"]), fg(up["Sm"]), fg(up["tm"]), fg(round(up["gm"], 2)), side_w, board_words(up, up["bj"]),
             lay_ref(B, X, it)))
     t = mech_text(B, X, e, it)
     if t:
@@ -2851,11 +3233,7 @@ def result_sentences(X, it):
     else:
         res.append("По расчёту " + band_sent(kt, mp["K"]["band_1.4"], b["K"]["band_1.4"], low=True))
         res.append(band_sent(et, mp["KE"]["band_axis_0.7"], b["KE"]["band_axis_0.7"]))
-    if st:
-        res.append("Свойство «%s» по расчёту %s." % (kind_title(it), v.get("status_text") or verdict_words(st)))
-    ws = [x for x in v.get("worse_short") or []]
-    if ws and st in ("есть", "слабо"):
-        res.append("Хуже, чем у патча без МП, стало следующее. %s." % cap(", ".join(ws)))
+    # вывод о свойстве, что сохранено и что стало хуже, даны один раз в сводной таблице раздела 6 (verdict_cells)
     return res
 
 
@@ -2886,7 +3264,8 @@ def tol_words(it):
                 a_, b_ = fc(min(vals), nd + 1), fc(max(vals), nd + 1)
             return ("%s%s" % (a_, unit)) if a_ == b_ else ("от %s до %s%s" % (a_, b_, unit))
         du = unit if dunit is None else dunit
-        lo, hi = min(vals) - nv, max(vals) - nv
+        # разности по напечатанным значениям (как в таблице допусков паспорта): 0,05 и 0,01 это +0,04
+        lo, hi = rnd(min(vals), nd) - rnd(nv, nd), rnd(max(vals), nd) - rnd(nv, nd)
         if fc(max(abs(lo), abs(hi)), nd) == fc(0, nd):
             return "меняется меньше чем на %s%s" % (fc(10.0 ** -nd, nd), du)
         if lo < 0 < hi and fc(-lo, nd) == fc(hi, nd):
@@ -2909,24 +3288,110 @@ def tol_words(it):
     ks = [((t.get("K_max") or {}).get("K"), t.get("label") or "") for t in tl]
     ks = [x for x in ks if x[0] is not None]
     if ks:
-        thr = D.K_THR[0]
+        # запас до требования: те же данные и то же правило, что в разделе допусков паспорта (pkg_mpdata.tol_margin)
+        mg = D.tol_margin(tl)
+        thr = mg["req"]
         lo, hi = min(x[0] for x in ks), max(x[0] for x in ks)
         nk = (nom.get("K_max") or {}).get("K") if nom else None
-        t = "наибольший %s в рабочей полосе от %s до %s" % (KST, fthr(lo, thr), fthr(hi, thr))
+        km = ((it.get("mp") or {}).get("K") or {}).get("max_band", {}).get("K")    # номинал на основной сетке
+        t = "наибольший %s в рабочей полосе от %s до %s" % (KST, fc(lo, 2), fc(hi, 2))
+        level = hi > thr + 1e-9 and fc(hi, 2) == fc(thr, 2)        # до сотых равно порогу, в третьем знаке выше
         if nk is not None:
-            t += " при номинале %s" % fthr(nk, thr)
-            worst = max(ks, key=lambda x: abs(x[0] - nk))
-            if hi > thr + 1e-9 and nk <= thr + 1e-9:
-                km = ((it.get("mp") or {}).get("K") or {}).get("max_band", {}).get("K")
+            if km is not None and fc(km, 2) != fc(nk, 2):          # номинал на сетке допусков не тот, что в других
+                t += " при номинале %s на сетке расчёта допусков (на основной сетке номинал %s)" % (    # таблицах
+                    fc(nk, 2), fc(km, 2))
+            else:
+                t += " при номинале %s" % fc(nk, 2)
+            worst = max(ks, key=lambda x: x[0])                    # отклонение, при котором K_стU наибольший
+
+            def k3(ts):
+                return "%s %s" % ("отклонении" if len(ts) == 1 else "отклонениях", join_and(
+                    ["«%s» (до округления %s)" % (t_.get("label") or "", fc(t_["K_max"]["K"], 3)) for t_ in ts]))
+
+            def near_txt(ts):                                      # как в паспорте: один запас числом, иначе «меньше»
+                if len(ts) == 1:
+                    return "запас до требования %s всего %s при %s" % (
+                        fc(thr, 1), fc(thr - float(ts[0]["K_max"]["K"]), 3), k3(ts))
+                return "запас до требования %s меньше %s при %s" % (fc(thr, 1), fc(D.TOL_NEAR_K, 2), k3(ts))
+            said = False
+            if level:                                              # все отклонения с превышением в третьем знаке
+                t += ", верхнее значение на уровне требования %s, превышение только в третьем знаке при %s%s" % (
+                    fc(thr, 1), k3(mg["over"]), (", " + near_txt(mg["near"]).replace(
+                        "запас до требования %s " % fc(thr, 1), "запас ")) if mg["near"] else "")
+                said = True
+            elif hi > thr + 1e-9 and nk <= thr + 1e-9:
+                # все отклонения, выводящие за требование: то же правило и те же данные, что в паспорте
+                # (pkg_mpdata.tol_sens: значение, округлённое до сотых, больше требования)
+                over = [((t_.get("K_max") or {}).get("K"), t_.get("label") or "") for t_ in D.tol_over(tl)]
                 dk = rdp(worst[0], nk, 2)
-                t += ", на сетке расчёта допусков выше порога %s при отклонении «%s»" % (fc(thr, 1), worst[1])
+                t += ", на сетке расчёта допусков выше требования %s при %s %s" % (
+                    fc(thr, 1), "отклонении" if len(over) == 1 else "отклонениях",
+                    join_and(["«%s» (%s)" % (x[1], fc(x[0], 2)) for x in over]))
                 if km is not None and fc(km, 2) != fc(nk, 2):
-                    t += " (прирост %s, на основной сетке при номинале %s это около %s)" % (
+                    t += ", прирост до %s, на основной сетке при номинале %s это около %s" % (
                         fc(dk, 2), fc(km, 2), fc(rnd(km, 2) + dk, 2))
+                else:
+                    t += ", прирост до %s" % fc(dk, 2)
+                said = True
+            elif mg["near"] and not mg["over"]:                    # требование выполнено, запас мал: названы все
+                t += ", требование %s выполнено, %s" % (fc(thr, 1), near_txt(mg["near"]).replace(
+                    "запас до требования %s " % fc(thr, 1), "запас "))
+                said = True
             elif fc(abs(worst[0] - nk), 2) != fc(0, 2):
-                t += ", сильнее всего влияет отклонение «%s»" % worst[1]
+                t += ", наибольшее значение при отклонении «%s»" % worst[1]
+            if hi <= thr + 1e-9 and not said and nk <= thr + 1e-9:   # «на грани» и «на уровне» уже сказано выше
+                t += ", ни одно отклонение не выводит его за требование %s" % fc(thr, 1)
         out.append(t)
     return ", ".join(out)
+
+
+def tol_kinds(it):
+    """Какие отклонения посчитаны у МП, по подписям расчётов допусков: «зазоры плат», «ε FR4 плат МП», «размер колец
+    нижней платы (±0,05 мм)». Только то, что есть в данных, в порядке появления."""
+    out = []
+    for t in it.get("tol") or []:
+        if t.get("missing"):
+            continue
+        lb = (t.get("label") or "").strip()
+        m = re.match(r"^кольц[ао] (.*?) ?(?:меньше|больше) на ([\d,]+) мм$", lb)
+        if m:
+            w = "размер колец%s (±%s мм)" % ((" " + m.group(1)) if m.group(1) else "", m.group(2))
+        elif re.search(r"плата .*(ниже|выше) на", lb) or re.search(r"зазор", lb):
+            w = "зазоры плат"
+        elif "ε" in lb:
+            w = "ε FR4 плат МП"
+        else:
+            w = lb
+        if w and w not in out:
+            out.append(w)
+    return out
+
+
+def tol_scope(X):
+    """Абзац о расчёте допусков из данных: у каждой МП свои отклонения (tol_kinds) и своя сетка расчёта допусков, от
+    чего отсчитан разброс (номинал на той же сетке или сами значения). Пустая строка, если допуски не считались."""
+    parts = []
+    for _, it in X["items"]:
+        tl = [t for t in it.get("tol") or [] if not t.get("missing")]
+        if not tl:
+            continue
+        ns = sorted({X["mesh_nwl"].get(t.get("mesh")) for t in tl if X["mesh_nwl"].get(t.get("mesh"))})
+        mesh = " и ".join("%s %s" % (n_, D.plural(n_, ("ячейка", "ячейки", "ячеек"))) for n_ in ns)
+        nom = bool(it.get("tol_nom")) and not it["tol_nom"].get("missing")
+        parts.append((it["key"], join_and(tol_kinds(it)), mesh, nom))
+    if not parts:
+        return ""
+    all_nom, no_nom = all(p[3] for p in parts), not any(p[3] for p in parts)
+    segs = []
+    for k, kinds, mesh, nom in parts:
+        s = "у %s %s" % (k, kinds)
+        if mesh:
+            s += " на сетке %s на длину волны" % mesh
+        if not all_nom and not no_nom:
+            s += " (отсчёт от номинала на той же сетке)" if nom else " (даны сами значения)"
+        segs.append(s)
+    return "Разброс при допусках получен расчётом отклонений%s: %s." % (
+        ", он отсчитан от номинала на той же сетке" if all_nom else "", ", ".join(segs))
 
 
 def verdict_cells(X, it):
@@ -2938,7 +3403,10 @@ def verdict_cells(X, it):
 
     def sents(xs):
         return " ".join(cap(x) + "." for x in xs or [])
-    prop = "%s. Свойство %s." % (cap(kind_title(it)), v.get("status_text") or verdict_words(st))
+    stt = D.VERDICT_WORDS.get(st, verdict_words(st))           # коротко: что сохранено и что хуже, в столбцах справа
+    if v.get("cost_names") and st in ("есть", "слабо"):
+        stt += " ценой " + join_and(v["cost_names"])
+    prop = "%s, свойство %s." % (cap(kind_title(it)), stt)
     if v.get("text"):
         prop += " %s." % cap(v["text"])
     kept = sents(v.get("kept_short"))
@@ -2958,6 +3426,9 @@ def fastener_of(it):
 
 
 def _orient_one(b):
+    if (b.get("key") or {}).get("use") and D.key_shift(b):
+        return "ключ ⌀%s рядом с ключом платы патча (смещён на %s мм %s)" % (
+            fg(b["key"]["d"]), fg(abs(D.key_shift(b))), D.key_side(D.key_shift(b)))
     if (b.get("key") or {}).get("use"):
         return "ключ ⌀%s над ключом платы патча" % fg(b["key"]["d"])
     if b.get("sym90"):
@@ -2968,19 +3439,27 @@ def _orient_one(b):
 
 
 def orient_short(it):
-    """Ориентация платы (у двухслойной МП каждой платы) по ключу, метке или симметрии из характеристик."""
-    bl = it.get("boards") or []
+    """Ориентация платы (у МП из нескольких плат каждой платы) по ключу, метке или симметрии из характеристик.
+    Платы с одинаковой ориентацией названы вместе («средняя и верхняя: ...»)."""
+    bl = item_layers(it)
     if len(bl) > 1:
-        same = {_orient_one(L) for L in bl}
-        if len(same) == 1:
-            return "обе платы: " + _orient_one(bl[0])
-        return ", ".join("%s: %s" % (L["name"], _orient_one(L)) for L in bl)
+        grp = []
+        for L in bl:
+            o = _orient_one(L)
+            g = next((g for g in grp if g[0] == o), None)
+            if g is None:
+                grp.append((o, [L["name"]]))
+            else:
+                g[1].append(L["name"])
+        if len(grp) == 1:
+            return "%s платы: %s" % ("обе" if len(bl) == 2 else "все", grp[0][0])
+        return ", ".join("%s: %s" % (join_and(ns), o) for o, ns in grp)
     return _orient_one(it["board"])
 
 
 def flip_cons(X):
     """Что делает с платами набора зеркальное отражение при перевороте (по рисункам плат)."""
-    allb = [bc for _, it in X["items"] for bc in X["boards"][it["key"]] if bc]
+    allb = [bc for _, it in X["items"] for bc in X["boards"][it["key"]]]
     cons = []
     if any(bc["kind"] == "array" and bc.get("n_corner") for bc in allb):
         cons.append("решётка без колец над срезанными углами оказывается тогда без колец над целыми углами, как у "
@@ -2999,7 +3478,7 @@ def sec_object(B, X):
     B.p("Макет состоит из изготовленной патч-антенны %s и сменных плат метаповерхностей (таблица %s), вместе они "
         "образуют антенну %s. Патч не разбирают и не меняют, над ним по очереди ставят платы МП." % (
             ch["patch"], B.tref("parts"), ch["assembly"]))
-    B.p("Патч-антенна собрана из двух плат FR4 толщиной %s мм на нейлоновых стойках %s мм. Нижняя плата несёт медь "
+    B.p("Патч-антенна собрана из двух плат FR4 толщиной %s мм на полиамидных (нейлон) стойках %s мм. Нижняя плата несёт медь "
         "земли %s×%s мм, на верхней сверху патч %s×%s мм со срезанными углами (катет %s мм), а снизу ёмкостный "
         "диск ⌀%s мм, к которому подходит центральный проводник розетки SMA (*x* = %s мм). В центре патч соединён с "
         "землёй перемычкой ⌀%s мм. Медь патча находится на высоте %s мм над медью земли (рисунок %s). Сторону "
@@ -3008,32 +3487,45 @@ def sec_object(B, X):
             fg(P0["hb"]), fg(P0["ga"]), fg(P0["G"]), fg(P0["G"]), fg(P0["Lx"]), fg(P0["Ly"]), fg(P0["c"]),
             fg(2 * P0["rd"]), fg(P0["xf"]), fg(2 * P0["rsh"]), fg(P0["h"]), B.fref("mock"),
             int(D.rhu(10 * X["f0"]))))
-    rows = [["1", ch["patch"], "Антенна (патч КП %s ГГц), изготовлена" % fc(X["f0"], 2), "1", "опорная, без МП"]]
-    pos = 2
-    for n, (e, it) in enumerate(X["items"]):
-        layers = item_layers(it, e)
-        if len(layers) > 1:                          # двухслойная МП: строка на каждую плату
-            for k, L in enumerate(layers):
-                rows.append([str(pos), L.get("designation") or "-", "Плата %s, %s" % (label_of(it), L["name"]),
-                             "1", purpose(it) if k == 0 else "вместе с нижней платой"])
-                pos += 1
+    # позиции те же, что в таблице состава сборочного чертежа, паспорте и на наглядном листе (D.parts_of)
+    rows = []
+    for r_ in D.parts_of(ch):
+        if r_["kind"] == "asm":
+            rows.append([str(r_["pos"]), r_["des"] or ch["patch"],
+                         "Антенна (патч КП %s ГГц), изготовлена" % fc(X["f0"], 2), "1", "опорная, без МП"])
+        elif r_["kind"] == "board":
+            e, it = X["items"][r_["j"]]
+            layers = item_layers(it, e)
+            L = layers[r_["bi"]] if r_["bi"] < len(layers) else {}
+            nm = ("Плата %s, %s" % (label_of(it), L.get("name"))) if (len(layers) > 1 and L.get("name")) else \
+                "Плата %s" % label_of(it)
+            rows.append([str(r_["pos"]), r_["des"] or "-", nm, "1",
+                         purpose(it) if r_["bi"] == 0 else "вместе с %s" % plata(layers[0], "ins")])
         else:
-            rows.append([str(pos), it["designation"], "Плата %s" % label_of(it), "1", purpose(it)])
-            pos += 1
-    B.table("parts", "Состав макета", ["Поз.", "Обозначение", "Наименование", "Кол.", "Назначение МП"], rows,
-            [1.0, 3.1, 5.0, 1.2, 6.2], font=9, align=["center", "left", "left", "center", "left"])
+            # наименование позиции дословно как в паспорте и на сборочном чертеже (pkg_mpdata.parts_list)
+            rows.append([str(r_["pos"]), "", r_["name"], str(sum(r_["q"])), "крепление " + join_and(r_["keys"])])
+    rows_parts = rows
     epss = sorted({fc(it["board"]["eps_m"], 1) for _, it in X["items"]})
     tands = sorted({fc(it["board"]["tand_m"], 3) for _, it in X["items"]})
     emin, emax = getattr(D, "ENGAGE_MIN", None), getattr(D, "ENGAGE_MAX", None)
     eng = ("%s-%s" % (fc(emin, 1), fc(emax, 1))) if (emin and emax) else fc(D.ENGAGE, 1)
     kinds = {fastener_of(it) for _, it in X["items"]}
-    fast_w = ("нейлоновыми винтами М2,5" if kinds == {"screw"} else
-              "нейлоновыми шпильками М2,5 с гайкой сверху" if kinds == {"stud"} else
-              "нейлоновыми винтами М2,5, а при большом зазоре (длинных винтов нет) шпильками М2,5 с гайкой сверху")
+    fast_w = ("полиамидными винтами М2,5" if kinds == {"screw"} else
+              "полиамидными шпильками М2,5 с гайкой сверху" if kinds == {"stud"} else
+              "полиамидными винтами М2,5, а при большом зазоре (длинных винтов нет) шпильками М2,5 с гайкой сверху")
+    nbmax = max(len(X["boards"][it["key"]]) for _, it in X["items"])
     B.p("Платы МП изготовлены из FR4 (в расчёте ε = %s, tg δ = %s) с медью на одной стороне. Рисунок каждой платы "
-        "описан в 2.5. Плату МП ставят на нейлоновые втулки ⌀5/⌀2,7 мм над угловыми отверстиями платы патча и крепят "
-        "%s, которые ввинчиваются в верхние концы стоек патча на %s мм (таблица %s). Металлический крепёж не "
-        "применяют, он искажает поле." % ("/".join(epss), "/".join(tands), fast_w, eng, B.tref("mount")))
+        "описан в 2.5. Плату МП ставят на полиамидные втулки ⌀5/⌀2,7 мм над угловыми отверстиями платы патча%s и крепят "
+        "%s, которые ввинчиваются в верхние концы стоек патча на %s мм (таблица %s)%s. Металлический крепёж не "
+        "применяют, он искажает поле." % (
+            "/".join(epss), "/".join(tands),
+            ", следующую плату на втулки над отверстиями платы под ней (ярус втулок на каждую плату)" if nbmax > 1
+            else "", fast_w, eng, B.tref("mount"),
+            (", а если свободной резьбы в стойке меньше расчётной, то не меньше чем на %d оборота (%s мм, порядок "
+             "сборки в 3.2)" % (D.STUD_TURNS_MIN, fc(D.STUD_TURNS_MIN * D.PITCH, 2))) if "stud" in kinds else ""))
+    B.table("parts", "Состав макета (позиции как в сборочном чертеже %sСБ)" % ch["assembly"],
+            ["Поз.", "Обозначение", "Наименование", "Кол.", "Назначение"], rows_parts,
+            [1.0, 3.1, 5.0, 1.2, 6.2], font=9, align=["center", "left", "left", "center", "left"])
     rows = []
     for e, it in X["items"]:
         m = it["mount"]
@@ -3046,15 +3538,28 @@ def sec_object(B, X):
             scr = m["screw_short"] if fastener_of(it) == "stud" else (m.get("fast_short") or m["screw_short"])
         gaps = " / ".join(fg(round(float(L["gm"]), 2)) for L in item_layers(it, e))
         rows.append([it["key"], gaps, sp, scr, orient_short(it)])
-    B.table("mount", "Крепление и ориентация плат МП", ["МП", "Зазор над патчем, мм",
+    B.table("mount", "Крепление и ориентация плат МП", ["МП", "Высота плат над патчем, мм" if nbmax > 1 else
+                                                       "Зазор над патчем, мм",
                                                        "Втулки на каждую стойку", "Крепёж, 4 шт.", "Ориентация"],
-            rows, [1.3, 1.8, 5.3, 4.1, 4.0], font=9, align=["center", "center", "left", "left", "left"])
+            rows, [1.3, 2.2, 5.2, 3.9, 3.9] if nbmax > 2 else [1.3, 1.8, 5.3, 4.1, 4.0], font=9,
+            align=["center", "center", "left", "left", "left"])
     tiers = [t for _, it in X["items"] for t in (it["mount"].get("tiers") or [])]
     alts = [(it["key"], it["mount"].get("alt") or {}) for _, it in X["items"]]
     alts = [(k, a) for k, a in alts if a.get("short")]
     t = ""
-    if tiers and not any(t_.get("cut") for t_ in tiers):
-        t = "Все втулки стандартной длины, подрезать их не нужно."
+    if nbmax > 1:
+        t = ("Высоты в таблице даны по низу каждой платы над медью патча, платы перечислены снизу вверх, как и ярусы "
+             "втулок. ")
+    cut_keys = [it["key"] for _, it in X["items"] if any(t_.get("cut") for t_ in (it["mount"].get("tiers") or []))]
+    if tiers and not cut_keys:
+        t += "Все втулки стандартной длины, подрезать их не нужно."
+    elif cut_keys:
+        tol_sp = getattr(D, "SPACER_TOL", None)
+        t += ("Высоты плат %s не набираются из втулок стандартного ряда (%s мм), поэтому по одной втулке на стойку в "
+              "ярусе укорачивают до размера из таблицы%s, все четыре втулки яруса до одной длины, торцы "
+              "перпендикулярно оси. Перекос платы меняет зазор, от которого зависят характеристики." % (
+                  join_and(cut_keys), ", ".join(str(s_) for s_ in getattr(D, "SPACERS", ())),
+                  (" с допуском ±%s мм" % fc(tol_sp, 1)) if tol_sp else ""))
     if alts:
         em = max(float(a.get("max_err") or 0.0) for _, a in alts)
         t += (" Если полиамидного резьбового прутка М2,5 для шпилек нет, шпильку с гайкой заменяют колонкой из "
@@ -3077,43 +3582,103 @@ def sec_object(B, X):
              if X["figs"].get("mock_top") else
              ("Макет: а) разнесённый вид с %s, б) изготовленный патч без МП" % it_m["key"])
              if X["figs"].get("mock_photo") else "Макет, разнесённый вид с %s" % it_m["key"])
-    singles = [it for e, it in X["items"] if X["boards"][it["key"]][1] is None]
-    twos = [it for e, it in X["items"] if X["boards"][it["key"]][1] is not None]
-    keys = lambda L: (", ".join(it["key"] for it in L[:-1]) + " и " + L[-1]["key"]) if len(L) > 1 else \
-        L[0]["key"]                                              # noqa: E731
+    nbs = {it["key"]: len(X["boards"][it["key"]]) for _, it in X["items"]}
+    singles = [it for e, it in X["items"] if nbs[it["key"]] == 1]
+    twos = [it for e, it in X["items"] if nbs[it["key"]] > 1]            # МП из двух и трёх плат
+    keys = lambda L: join_and([it["key"] for it in L])                  # noqa: E731
     sc = [it for it in singles if fastener_of(it) == "screw"]
     sd = [it for it in singles if fastener_of(it) == "stud"]
     ts = [it for it in twos if fastener_of(it) == "stud"]
     tw = [it for it in twos if fastener_of(it) != "stud"]
     turns = next((it["mount"].get("turns") for it in sd + ts if it["mount"].get("turns")), 4)
     steps = ["Вывернуть 4 верхних винта платы патча (их сохраняют для работы без МП, нижние винты не трогают)."]
+    dchk = next((it["mount"].get("depth_short") for it in sd + ts + sc + tw if it["mount"].get("depth_short")), "")
+    if dchk:                                         # глубина резьбы стоек: одна формулировка с паспортом набора
+        steps[0] += " " + dchk.rstrip(". ").replace("резьбы стойки: ввернуть", "резьбы стойки, для этого ввернуть") + "."
+    # число оборотов шпильки в шаге сборки согласовано с проверкой глубины резьбы в шаге 1
+    less_t = " (или меньше, на число оборотов, найденное в п. 1, если свободной резьбы не хватает)" if dchk else ""
+
+    def who(L):
+        """«МП из двух плат (МП-1) и из трёх плат (МП-2 и МП-3)»."""
+        grp = {}
+        for it in L:
+            grp.setdefault(nbs[it["key"]], []).append(it["key"])
+        return "МП " + join_and(["из %s (%s)" % (n_boards_words(n_), join_and(ks)) for n_, ks in sorted(grp.items())])
+
+    def tier_seq(L, acc=True):
+        """«втулки первого яруса и нижнюю плату, затем втулки второго яруса и среднюю плату, ...» по МП с наибольшим
+        числом плат (имена плат из данных); у МП с меньшим числом плат ярусов меньше."""
+        top = max(L, key=lambda it: nbs[it["key"]])
+        lay = item_layers(top)
+        seq = ["втулки %s яруса и %s" % (ORD_GEN.get(k + 1, "%d-го" % (k + 1)), plata(b, "acc"))
+               for k, b in enumerate(lay)]
+        t = seq[0] + "".join(", затем " + s_ for s_ in seq[1:])
+        less = {}
+        for it in L:
+            if nbs[it["key"]] < len(lay):
+                less.setdefault(nbs[it["key"]], []).append(it)
+        note = ""
+        if less:
+            parts = []
+            for n_, its in sorted(less.items()):
+                nm = join_and([b.get("name") or "" for b in item_layers(its[0])])
+                parts.append("%s %s %s%s" % (join_and([it["key"] for it in its]),
+                                             {2: "два", 3: "три", 4: "четыре"}.get(n_, str(n_)),
+                                             "ярусов" if n_ > 4 else "яруса",
+                                             (" (платы %s)" % nm) if nm else ""))
+            note = " У %s." % join_and(parts)
+        return t, note
     if sc:
         steps.append("%s на винтах (%s) поставить на угловые отверстия платы патча втулки по таблице %s, положить "
                      "плату МП медью вверх с ориентацией по той же таблице, пропустить винты сквозь плату МП, втулки и "
                      "плату патча и ввернуть в стойки до прилегания головки, без усилия." % (
-                         "Для однослойной платы" if twos else "Для платы", keys(sc), B.tref("mount")))
+                         "Для МП из одной платы" if twos else "Для платы", keys(sc), B.tref("mount")))
     if sd:
         steps.append("%s на шпильках (%s) ввернуть шпильки сквозь угловые отверстия платы патча в стойки на %d "
-                     "оборота, надеть на них втулки по таблице %s и плату МП медью вверх с ориентацией по той же "
+                     "оборота%s, надеть на них втулки по таблице %s и плату МП медью вверх с ориентацией по той же "
                      "таблице, навернуть гайки до прилегания, без усилия." % (
-                         "Для однослойной платы" if twos else "Для платы", keys(sd), turns, B.tref("mount")))
-    if ts:
-        ors = {_orient_one(L) for it in ts for L in (it.get("boards") or [it["board"]])}
-        o1 = ("медью вверх, %s" % ors.pop()) if len(ors) == 1 else "медью вверх с ориентацией по таблице %s" % \
-            B.tref("mount")
-        steps.append("Двухслойн%s %s собирают ярусами снизу вверх. Шпильки ввернуть сквозь угловые "
-                     "отверстия платы патча в стойки на %d оборота, надеть втулки нижнего яруса и нижнюю плату %s, "
-                     "затем втулки верхнего яруса и так же верхнюю плату (втулки по таблице %s) и навернуть гайки до "
-                     "прилегания, без усилия." % ("ые" if len(ts) > 1 else "ую", keys(ts), turns, o1,
-                                                  B.tref("mount")))
-    if tw:
-        steps.append("Двухслойн%s %s собирают ярусами снизу вверх. На угловые отверстия платы патча ставят втулки "
-                     "нижнего яруса и нижнюю плату медью вверх, на её отверстия втулки верхнего яруса и верхнюю плату "
-                     "медью вверх (втулки и ориентация плат по таблице %s), затем сквозь обе платы, втулки и плату "
-                     "патча пропускают общие винты и ввинчивают их в стойки до прилегания головки." % (
-                         "ые" if len(tw) > 1 else "ую", keys(tw), B.tref("mount")))
-    steps.append("Для смены МП снять гайки или вывернуть винты, снять платы, втулки и шпильки. Без МП вернуть на место "
-                 "исходные винты." + (" В опыте 3 шпильки оставляют в стойках (5.3)." if sd + ts else ""))
+                         "Для МП из одной платы" if twos else "Для платы", keys(sd), turns, less_t, B.tref("mount")))
+    for L, stud in ((ts, True), (tw, False)):
+        if not L:
+            continue
+        ors = {_orient_one(b) for it in L for b in item_layers(it)}
+        o1 = ("медью вверх, %s" % ors.pop()) if len(ors) == 1 else (
+            "медью вверх с ориентацией по таблице %s" % B.tref("mount"))
+        seq, note = tier_seq(L)
+        if stud:
+            steps.append("%s собирают ярусами снизу вверх. Шпильки ввернуть сквозь угловые отверстия платы патча в "
+                         "стойки на %d оборота%s. На шпильки надеть %s (втулки по таблице %s), каждую плату %s. Сверху "
+                         "навернуть гайки до прилегания, без усилия.%s" % (cap(who(L)), turns, less_t, seq,
+                                                                         B.tref("mount"), o1, note))
+        else:
+            steps.append("%s собирают ярусами снизу вверх. На угловые отверстия платы патча поставить %s (втулки по "
+                         "таблице %s), каждую плату %s. Затем сквозь все платы, втулки и плату патча пропустить общие "
+                         "винты и ввернуть их в стойки до прилегания головки, без усилия.%s" % (
+                             cap(who(L)), seq, B.tref("mount"), o1, note))
+    for _, it in X["items"]:                         # ключ платы смещён вдоль кромки: как её класть
+        for b in item_layers(it):
+            dx = D.key_shift(b)
+            if not dx:
+                continue
+            nm = ("%s платы %s" % (D.name_gen(b["name"]), it["key"])) if b.get("name") else ("платы %s" % it["key"])
+            steps.append("У %s ключевое отверстие ⌀%s стоит не на оси платы: оно смещено на %s мм %s%s, если смотреть "
+                         "на макет сверху при ключе платы патча у дальней кромки. На оси у этой платы проходит медь "
+                         "колец. Плату кладут так, чтобы её ключ оказался рядом с ключом платы патча, на %s мм %s него."
+                         % (nm, fg(b["key"]["d"]), fg(abs(dx)), D.key_side(dx),
+                            ", к углу платы без колец" if b["key"].get("free_corner") else "", fg(abs(dx)),
+                            "правее" if dx > 0 else "левее"))
+    if ts or tw:
+        htop = max(bc["gm"] + bc["tm"] for it in ts + tw for bc in X["boards"][it["key"]])
+        steps.append("После сборки проверить, что платы параллельны плате патча (зазоры у четырёх стоек одинаковы) и "
+                     "втулки каждого яруса сели на плату без перекоса.%s" % (
+                         (" Стопа плат высотой до %s мм держится на полиамидном крепеже, поэтому проверку повторяют, "
+                          "когда антенна закреплена на мачте осью горизонтально (опыты 2-4): платы не должны "
+                          "провисать." % fc(htop, 0)) if htop >= 40.0 else ""))
+    studs_any, screws_any = bool(sd + ts), bool(sc + tw)
+    off = ("снять гайки или вывернуть винты, снять платы, втулки и шпильки" if (studs_any and screws_any) else
+           "снять гайки, платы, втулки и вывернуть шпильки" if studs_any else "вывернуть винты, снять платы и втулки")
+    steps.append("Для смены МП %s. Без МП вернуть на место исходные винты.%s" % (
+        off, " В опыте 3 шпильки оставляют в стойках (5.3)." if studs_any else ""))
     B.p("Платы МП ставят в следующем порядке.")
     B.items(steps)
     cons = flip_cons(X)
@@ -3145,7 +3710,7 @@ def sec_equipment(B, X):
              "Устройство поворота вспомогательной антенны вокруг линии визирования с отсчётом угла не хуже 1° и, если "
              "есть, поворотное устройство для исследуемой антенны (ДН).",
              "Стойки из пенопласта или дерева, радиопоглощающий материал (РПМ), рулетка, макет с набором плат МП и "
-             "нейлоновым крепежом (таблицы %s и %s), отвёртка, штангенциркуль." % (
+             "полиамидным крепежом (таблицы %s и %s), отвёртка, штангенциркуль." % (
                  B.tref("parts"), B.tref("mount"))])
     B.p("**Меры безопасности.** Приборы включают в сеть с заземлением по инструкции, выходную мощность ВАЦ не "
         "повышают. Перед подключением кабеля к порту ВАЦ снимают статический заряд (заземлённый браслет), разъёмы SMA "
@@ -3158,12 +3723,14 @@ def sec_procedure(B, X):
     ni = len(X["items"])
     npsi = int(round(180 / STEP_PSI))
     B.h(1, "5 Порядок выполнения работы")
-    n_two = sum(1 for _, it in X["items"] if X["boards"][it["key"]][1] is not None)
+    nbs = [len(X["boards"][it["key"]]) for _, it in X["items"]]
     e3 = []
-    if n_two < ni:
-        e3.append("около %d мин с однослойной платой" % T_EXP["e3_one"])
-    if n_two:
-        e3.append(("%d-%d мин" if n_two == ni else "%d-%d мин с двухслойной МП") % T_EXP["e3_two"])
+    for n_, tm_ in ((1, T_EXP["e3_one"]), (2, T_EXP["e3_two"]), (3, T_EXP["e3_three"])):
+        if not any((nb == n_) or (n_ == 3 and nb > 3) for nb in nbs):
+            continue
+        tt = ("около %d мин" % tm_) if isinstance(tm_, int) else "%d-%d мин" % tm_
+        e3.append(tt if len(set(nbs)) == 1 else "%s с МП из %s" % (tt, n_boards_words(n_)))
+    t_e1 = T_EXP["e1"] + T_EXP["e1_more"] * sum(1 for nb in nbs if nb > 2)
     B.p("Перед опытами включить ВАЦ и прогреть его по инструкции к прибору, проверить макет (стойки и винты затянуты "
         "без перекоса, плата патча не прогнута, разъём SMA чистый). Платы МП брать за края, медь не трогать. Работу "
         "выполняет бригада из %d-%d студентов. Опыт 1 проводят с патчем без МП и со всеми МП (%d %s), опыты 2, 3 и 4 "
@@ -3172,8 +3739,8 @@ def sec_procedure(B, X):
         "оборот, %d %s, около %d мин), опыт 3 %s (%s повтора Δ*G*, в каждом платы ставят и снимают), опыт 4 "
         "около %d мин на одно сечение ДН одной конфигурации." % (
             NBRIG[0], NBRIG[1], ni + 1, D.plural(ni + 1, ("конфигурация", "конфигурации", "конфигураций")),
-            T_EXP["e1"], T_EXP["e2"], npsi, D.plural(npsi, POS_W), 2 * npsi, D.plural(2 * npsi, POS_W),
-            T_EXP["e2_full"], " и ".join(e3), NUMW.get(N_REP, N_REP), T_EXP["e4"]))
+            t_e1, T_EXP["e2"], npsi, D.plural(npsi, POS_W), 2 * npsi, D.plural(2 * npsi, POS_W),
+            T_EXP["e2_full"], join_and(e3), NUMW.get(N_REP, N_REP), T_EXP["e4"]))
     B.h(2, "5.1 Опыт 1. Измерение %s" % KST)
     l0 = lam0(X["f0"])
     npts = 401
@@ -3211,11 +3778,12 @@ def sec_procedure(B, X):
         "дальней зоне %s" % (B.fref("setup"), B.cite("fradin")))
     B.formula("far", r"R ≥ \frac{2(L_{1} + L_{2})^{2}}{λ},\quad R ≫ λ,")
     rr = far["rows"]
-    B.p("где %s = %s мм – наибольший размер исследуемой антенны (диагональ платы %s×%s мм), %s – наибольший размер "
-        "вспомогательной антенны, λ – длина волны (%s-%s мм в полосе %s-%s ГГц). В опыте 3 %s это больший из размеров "
+    B.p("где %s = %s мм это наибольший размер исследуемой антенны (диагональ объёма %s×%s×%s мм, который занимает "
+        "антенна с самой высокой МП набора от земли до верхней платы), %s это наибольший размер "
+        "вспомогательной антенны, λ это длина волны (%s-%s мм в полосе %s-%s ГГц). В опыте 3 %s это больший из размеров "
         "исследуемой и эталонной антенн. Расстояния по первому условию даны в таблице %s, а второе условие "
         "выполняется при *R* ≥ 10λ = %s м." % (
-            L1S, fc(far["L1"], 0), fg(far["side"]), fg(far["side"]), L2S, fc(far["lmin"], 0),
+            L1S, fc(far["L1"], 0), fg(far["side"]), fg(far["side"]), fc(far["height"], 0), L2S, fc(far["lmin"], 0),
             fc(far["lmax"], 0), fc(far["fl"], 2), fc(far["fh"], 2), L1S, B.tref("far"), fc(far["r10"], 2)),
         indent=False)
     rows = []
@@ -3241,9 +3809,12 @@ def sec_procedure(B, X):
     if lowk:
         it_, e_ = lowk
         dep = -20 * math.log10(max(abs(e_), 1e-6))
-        t += (" Минимум *P*(ψ) у %s (КЭ %s на %s ГГц) ниже максимума ещё на %s дБ, поэтому с запасом 10 дБ "
-              "динамический диапазон ВАЦ нужен не меньше %s дБ без учёта КУ антенн." % (
-                  it_["key"], fc(abs(e_), 2), fc(it_["f0"], 2), fc(dep, 0), fc(lfs + dep + 10, 0)))
+        xp_ = -XPOL_DB[1]                      # глубину минимума на образце ограничивает развязка вспомогательной антенны
+        t += (" Минимум *P*(ψ) у %s по расчёту ниже максимума на %s дБ (КЭ %s на %s ГГц), но это оценка для одной "
+              "частоты. На образце глубину минимума ограничивает поляризационная развязка вспомогательной антенны, "
+              "%s-%s дБ. Поэтому с запасом 10 дБ достаточно динамического диапазона ВАЦ около %s дБ без учёта КУ "
+              "антенн." % (it_["key"], fc(dep, 0), fc(abs(e_), 2), fc(it_["f0"], 2), fc(-XPOL_DB[0], 0), fc(xp_, 0),
+                           fc(rnd(lfs, 0) + xp_ + 10, 0)))
     B.p(t)
     B.figure("setup", X["figs"]["setup"], "Схема установки для опытов 2 и 3")
     B.p("Основной способ использует всю частотную характеристику при каждом положении вспомогательной антенны.")
@@ -3262,7 +3833,7 @@ def sec_procedure(B, X):
     B.p("При равномерном шаге по ψ подгонка сводится к суммам")
     B.formula("fit", r"A = \frac{1}{N}\sum P_{k},\quad B\cos 2τ = \frac{2}{N}\sum P_{k}\cos 2ψ_{k},\quad "
                      r"B\sin 2τ = \frac{2}{N}\sum P_{k}\sin 2ψ_{k},")
-    B.p("где *N* = %d (на полном обороте %d) – число положений, ψ_{k} – угол поворота. По *A* и *B* из %s находят "
+    B.p("где *N* = %d (на полном обороте %d) это число положений, ψ_{k} это угол поворота. По *A* и *B* из %s находят "
         "КЭ(*f*) и *r*(*f*), угол τ с учётом знаков обеих сумм. Строят КЭ(*f*) и τ(*f*), находят полосу КЭ ≥ %s и "
         "сравнивают с таблицей %s и рисунком %s, для одной-двух частот строят *P*(ψ), как на рисунке %s, б. Подгонка "
         "по всем точкам не требует попадать в минимум *P*(ψ), и промах по углу на результат почти не влияет." % (
@@ -3297,10 +3868,17 @@ def sec_procedure(B, X):
               fc(-REFL_DB[1], 0), fc(rf["r"][1][0], 2), fc(rf["r"][1][1], 2)))
     xp = pe.get("xpol")
     if xp:
+        def ar_rng(r_):
+            # верхняя граница выше 80 дБ это полное взаимное гашение (предел счёта), а не физическая граница
+            if r_[1] > 80.0:
+                return "не меньше %s дБ" % fc(r_[0], 1)
+            return "от %s до %s дБ" % (fc(r_[0], 1), fc(r_[1], 1))
         t += (" Для почти линейной поляризации (%s) важна развязка самой вспомогательной антенны, при развязке %s дБ "
-              "осевое отношение %s дБ (КЭ %s) измеряется в пределах от %s до %s дБ, при %s дБ от %s до %s дБ." % (xp["key"], fc(-XPOL_DB[0], 0), fc(xp["rdb"], 1), fc(xp["e"], 2),
-                             fc(xp["r"][0][0], 1), fc(xp["r"][0][1], 1), fc(-XPOL_DB[1], 0), fc(xp["r"][1][0], 1),
-                             fc(xp["r"][1][1], 1)))
+              "осевое отношение %s дБ (КЭ %s) измеряется как %s, при %s дБ %s%s." % (
+                  xp["key"], fc(-XPOL_DB[0], 0), fc(xp["rdb"], 1), fc(xp["e"], 2), ar_rng(xp["r"][0]),
+                  fc(-XPOL_DB[1], 0), ar_rng(xp["r"][1]),
+                  " (сверху оно не ограничено, при взаимном гашении сколь угодно велико)"
+                  if max(xp["r"][0][1], xp["r"][1][1]) > 80.0 else ""))
     B.p(t)
     span = hi - lo
     gw = X["gate"]
@@ -3341,7 +3919,7 @@ def sec_procedure(B, X):
     B.formula("gcmp", r"G = G_{\text{эт}} + 10\lg(1 − |Г_{\text{эт}}|^{2}) + |S_{21}|_{\text{иссл}} − "
                       r"|S_{21}|_{\text{эт}}\quad\text{[дБ]},")
     lowk = X.get("lowke")
-    B.pl("где Г_{эт} – коэффициент отражения эталона (поправка нужна, если КУ эталона в паспорте указан без потерь "
+    B.pl("где Г_{эт} это коэффициент отражения эталона (поправка нужна, если КУ эталона в паспорте указан без потерь "
         "рассогласования). Поляризация исследуемой антенны в общем случае эллиптическая%s, поэтому её КУ измеряют "
         "при двух ортогональных положениях линейной вспомогательной антенны. Эталон измеряют при каждом из этих "
         "положений, поворачивая его вместе со вспомогательной антенной, КУ *G*_{1} и *G*_{2} находят по %s и "
@@ -3349,8 +3927,8 @@ def sec_procedure(B, X):
         indent=False)
     B.formula("gsum", r"G = 10\lg\left(10^{0,1G_{1}} + 10^{0,1G_{2}}\right),\quad "
                       r"G_{R} = G + 10\lg\frac{(1 + \text{КЭ})^{2}}{2(1 + \text{КЭ}^{2})},")
-    B.pl("где *G*_{1}, *G*_{2} – КУ при двух положениях, *G* – КУ по обеим поляризациям, %s – КУ по правой круговой "
-        "составляющей, КЭ – из опыта 2. Формула для %s "
+    B.pl("где *G*_{1}, *G*_{2} это КУ при двух положениях, *G* это КУ по обеим поляризациям, %s это КУ по правой "
+        "круговой составляющей, КЭ берут из опыта 2. Формула для %s "
         "верна при преобладании правой составляющей (КЭ > 0, проверяют по фазе, 5.2), измеренный КУ включает потери "
         "рассогласования, как реализованный КУ расчёта. Без эталона КУ двух одинаковых линейных антенн находят по "
         "формуле Фрииса из одного измерения между ними после калибровки на проход" % (GR, GR), indent=False)
@@ -3404,7 +3982,8 @@ def sec_procedure(B, X):
                                                                           D.plural(npts, POS_W)),
              "На %s для каждого θ сложить мощности двух положений, нормировать к наибольшему значению и построить "
              "*F*(θ), дБ, в декартовых координатах с линией уровня −3 дБ. Это ДН суммы правой и левой составляющих "
-             "(R + L), её сравнивают с пунктиром рисунка %s." % (f0w, B.fref("dn")),
+             "(R + L), её сравнивают со штрихпунктирной кривой рисунка %s (сумма R + L с МП чёрным, без МП серым)." % (
+                 f0w, B.fref("dn")),
              "Найти ширину луча %s как разность углов, при которых *F*(θ) пересекает уровень −3 дБ по обе стороны от "
              "максимума (линейная интерполяция между соседними точками)." % W05,
              "Не меняя расстояния и положения вспомогательной антенны, повторить измерение с МП по заданию "
@@ -3418,7 +3997,7 @@ def sec_procedure(B, X):
                  fc(-REFL_DB[0], 0), fc(rp[0], 1), fc(de["err"][0], 0), fc(-REFL_DB[1], 0), fc(rp[1], 1),
                  fc(de["err"][1], 0), fc(-DN_FIT_DB, 0)))
         B.formula("dnfit", r"F(θ) ≈ F_{0} − k(θ − θ_{0})^{2},\quad 2θ_{0,5\text{р}} = 2\sqrt{\frac{3}{k}},")
-        t = ("где *F*_{0} и θ_{0} – уровень и направление максимума, *k* – кривизна вершины лепестка, дБ/град². "
+        t = ("где *F*_{0} и θ_{0} это уровень и направление максимума, *k* это кривизна вершины лепестка, дБ/град². "
              "Парабола усредняет быстрые пульсации уровня%s. Медленные пульсации с периодом по θ порядка ширины луча "
              "она не убирает, от них помогают РПМ и одинаковые условия измерения с МП и без неё." % (
                  (", а ширина луча по ней отличается от точной не больше чем на %s° (по расчётным ДН)" %
@@ -3455,17 +4034,17 @@ def sec_expected(B, X):
     B.p("Характеристики рассчитаны в CST Studio Suite 2026 во временной области для каждой МП над одним и тем же "
         "патчем, %s. Модель повторяет изготовленный образец, включая разъём SMA (фланец %s мм) и кабель %s мм, FR4 "
         "ε = %s, tg δ = %s. Полосы найдены по правилу 5.1, если %s в полосу не попадает, указан ближайший участок и "
-        "его перекрытие с рабочей полосой. КЭ на оси и худший КЭ в конусе θ = 45° (по восьми азимутам) рассчитаны в "
-        "дальней зоне." % (mesh_t, fg(P0["fl"]), fg(P0["Lcx"]), fc(P0["eps"], 1), fc(P0["tand"], 3),
-                            F0S if same_f0 else "рабочая частота"))
+        "его перекрытие с рабочей полосой. КЭ на оси и худший КЭ в конусе θ = 45° (наименьший по восьми азимутам) "
+        "рассчитаны в дальней зоне." % (mesh_t, fg(P0["fl"]), fg(P0["Lcx"]), fc(P0["eps"], 1), fc(P0["tand"], 3),
+                                        F0S if same_f0 else "рабочая частота"))
     mu = X.get("mesh")
     if mu:
         def and_(xs):
             return (", ".join(xs[:-1]) + " и " + xs[-1]) if len(xs) > 1 else xs[0]
         many = len(mu["who"]) > 1
         t = ("Неопределённость расчёта оценена по разнице сеток. %s %s на сетке %s %s на длину волны %s от основн%s не "
-             "больше чем на %s МГц по краям полос %s ≤ %s и КЭ ≥ %s, на %s по %s, на %s по КЭ, на %s дБ по КУ и на %s° "
-             "по ширине луча." % (
+             "больше чем на %s МГц по краям полос %s ≤ %s и КЭ ≥ %s, на %s по %s, на %s по КЭ, на %s дБ по КУ (разности "
+             "значений с двумя знаками, как в паспорте набора) и на %s° по ширине луча." % (
                  "Расчёты" if many else "Расчёт", and_(mu["who"]), mu["nwl"],
                  D.plural(mu["nwl"], ("ячейка", "ячейки", "ячеек")), "отличаются" if many else "отличается",
                  "ых" if many else "ого", fc(mu["df"], 0), KST, fc(D.K_THR[0], 1), fc(D.KE_THR, 1), fc(mu["dK"], 2),
@@ -3499,6 +4078,7 @@ def sec_expected(B, X):
     # ---- КЭ (строки считаются до абзаца: пояснение «не опр.» стоит в абзаце перед таблицами, не под таблицей)
     rows_ke = []
     undef = False
+    pol_note = False
     for nm, it, c, src in runs:
         ref = src["ref_freqs"]
         E = c["KE"]
@@ -3513,14 +4093,26 @@ def sec_expected(B, X):
                 undef = True
             else:
                 taus.append("%s°" % fc(tv, 0))
-        rows_ke.append([nm, trio(E["axis_at"], ref, thr=D.KE_THR), "%s на %s" % (fc(E["axis_max"]["KE"], 2),
-                                                                                 fmhz(E["axis_max"]["f"])),
-                        band_cell(E["band_axis_0.7"], True), trio(E["cone_at"], ref, thr=D.KE_THR), " / ".join(taus)])
+        is_pol = it is not None and it["kind"] == "pol"
+        if is_pol and E.get("axis_range_band") and E.get("cone_abs_at"):
+            # у линейной поляризации показатель это наибольший |КЭ|: на оси в рабочей полосе и по азимутам конуса
+            rb_ = E["axis_range_band"]
+            kmax_c = "|КЭ| до %s в рабочей полосе" % fc(max(abs(rb_[0]), abs(rb_[1])), 2)
+            cone_c = "|КЭ| до " + trio(E["cone_abs_at"], ref)
+            pol_note = True
+        else:
+            kmax_c = "%s на %s" % (fc(E["axis_max"]["KE"], 2), fmhz(E["axis_max"]["f"]))
+            cone_c = trio(E["cone_at"], ref, thr=D.KE_THR)
+        rows_ke.append([nm, trio(E["axis_at"], ref, thr=D.KE_THR), kmax_c,
+                        band_cell(E["band_axis_0.7"], True), cone_c, " / ".join(taus)])
     B.p("Ожидаемые значения %s и КЭ даны в таблицах %s и %s на опорных частотах *f*_{1}, %s, *f*_{2} (края и середина "
         "рабочей полосы), кривые на рисунке %s в зависимости от *f*/%s, %s = %s ГГц.%s" % (
             KST, B.tref("K"), B.tref("KE"), F0S, B.fref("exp"), F0S, F0S, fc(X["f0"], 2),
             (" При |КЭ| > %s эллипс почти круг, и наклон его оси τ не определён (в таблице %s «не опр.»)." % (
-                fc(D.TAU_KE_MAX, 1), B.tref("KE"))) if undef else ""))
+                fc(D.TAU_KE_MAX, 1), B.tref("KE"))) if undef else "") + (
+            (" У МП с линейной поляризацией худшим считается не наименьший КЭ, а наибольший |КЭ|, поэтому для неё в "
+             "таблице %s и на рисунке %s (штриховая линия) дан наибольший |КЭ| на оси в рабочей полосе и по азимутам "
+             "конуса 45°." % (B.tref("KE"), B.fref("exp"))) if pol_note else ""))
     tail_h = ["Наибольший в рабочей полосе", "Полоса %s ≤ %s, МГц" % (KST, fc(D.K_THR[0], 1)),
               "Полоса %s ≤ %s, МГц" % (KST, fc(D.K_THR[1], 0)), "Минимумы %s, МГц" % KST]
     if same_ref:                                 # опорные частоты у всех одни: в шапке, без отдельного столбца
@@ -3536,7 +4128,7 @@ def sec_expected(B, X):
              "Наклон большой оси τ"],
             rows_ke, [1.4, 2.6, 2.6, 4.6, 2.6, 2.7], font=9)
     B.figure("exp", X["figs"]["exp"], "Ожидаемые %s, КЭ и КУ с каждой МП (цвет) и без МП (серый). Отрицательный "
-             "КЭ означает преобладание левой КП" % KST)
+             "КЭ означает преобладание левой КП. В опыте 3 измеряют *G* (штрихпунктир)" % KST)
     B.p("Положение минимумов %s относительно рабочей полосы %s ГГц по расчёту такое. Без МП %s. %s" % (
         KST, D.band_text_ghz(base["band"]), mins_words(bc, base["band"]),
         " ".join("С %s %s." % (it["key"], mins_words(it["mp"], it["band"])) for _, it in X["items"])))
@@ -3572,11 +4164,33 @@ def sec_expected(B, X):
         rows_w.append([nm, wt(hs), dws, wt(ws), dwr])
     f0w = ("%s = %s ГГц" % (F0S, fc(X["f0"], 2))) if same_f0 else "рабочей частоте МП"
     mg = X.get("mesh")
+    # связь прироста G_R и ΔG через КЭ (формула gsum): называется у МП, которые заметно меняют КЭ на оси
+    pf_t = ""
+    pfs = []
+    for _, it in X["items"]:
+        em, eb = D.at(it["mp"], "KE", "axis_at", it["f0"]), D.at(it["base"], "KE", "axis_at", it["f0"])
+        if None in (em, eb):
+            continue
+        pm_, pb_ = pol_factor_db(rnd(em, 2)), pol_factor_db(rnd(eb, 2))
+        if abs(pm_ - pb_) >= D.KEEP.get("g_same", 0.3):
+            gq = [D.at(it[s_], "G", n_, it["f0"]) for s_ in ("mp", "base") for n_ in ("Gtot_at", "GR_at")]
+            # разность ΔG и прироста G_R по напечатанным в таблице числам
+            dtab = None if None in gq else rdp(gq[0], gq[2], G_ND) - rdp(gq[1], gq[3], G_ND)
+            pfs.append((it["key"], em, pm_, eb, pb_, dtab))
+    if pfs:
+        pf_t = (" %s отличается от *G* на поляризационную поправку формулы %s, поэтому прирост %s равен Δ*G* только "
+                "при неизменном КЭ. %s" % (GR, B.eref("gsum"), GR, " ".join(
+                    "У %s при КЭ %s поправка %s дБ против %s дБ у патча (КЭ %s), поэтому прирост %s %s Δ*G* примерно "
+                    "на %s дБ%s."
+                    % (k, sg_txt(em), sg_txt(pm_), sg_txt(pb_), sg_txt(eb), GR,
+                       "меньше" if pm_ < pb_ else "больше", fc(abs(pm_ - pb_), 0),
+                       (" (по числам таблицы на %s дБ)" % fc(abs(dtab), 2)) if dtab is not None else "")
+                    for k, em, pm_, eb, pb_, dtab in pfs)))
     B.p("КУ, КНД и разность Δ*G* КУ по обеим поляризациям с МП и без МП (её измеряют в опыте 3) даны в таблице %s. КУ "
-        "и КНД даны с двумя знаками%s, Δ*G* равна разности напечатанных *G*. Ширина луча на %s дана в таблице %s, ДН на "
-        "рисунке %s (левая КП нормирована к максимуму правой, сумма R + L к своему максимуму). В опыте 4 измеряют ДН "
-        "суммы R + L, поэтому с измерением сравнивают ширину луча суммы и её изменение от МП." % (
-            B.tref("G"), (" (разница сеток по КУ %s дБ)" % fc(mg["dg"], 2)) if mg else "", f0w, B.tref("W"),
+        "и КНД даны с двумя знаками%s, Δ*G* равна разности напечатанных *G*.%s Ширина луча на %s дана в таблице %s, ДН "
+        "на рисунке %s (левая КП нормирована к максимуму правой, сумма R + L к своему максимуму). В опыте 4 измеряют "
+        "ДН суммы R + L, поэтому с измерением сравнивают ширину луча суммы и её изменение от МП." % (
+            B.tref("G"), (" (разница сеток по КУ %s дБ)" % fc(mg["dg"], 2)) if mg else "", pf_t, f0w, B.tref("W"),
             B.fref("dn")))
     B.table("G", "КУ и КНД по расчёту (на опорных частотах из таблицы %s)" % B.tref("K"),
             ["Антенна", "%s, дБи" % GR, "%s, дБи" % DR, "*G*, дБи", "Δ*G*, дБ"],
@@ -3587,24 +4201,10 @@ def sec_expected(B, X):
     B.figure("dn", X["figs"]["dn"], "Нормированные ДН на %s в сечениях φ = 0° и 90°" % (
         ("%s = %s ГГц" % (F0S, fc(X["f0"], 2))) if same_f0 else "рабочей частоте МП"))
     rows = [verdict_cells(X, it) for _, it in X["items"]]
-    tol_mesh = sorted({t.get("mesh") for _, it in X["items"] for t in it.get("tol") or [] if t.get("mesh")})
-    tm_n = [X["mesh_nwl"].get(m) for m in tol_mesh if X["mesh_nwl"].get(m)]
-    with_tol = [it for _, it in X["items"] if any(not t.get("missing") for t in it.get("tol") or [])]
-    nom_k = [it["key"] for it in with_tol if it.get("tol_nom") and not it["tol_nom"].get("missing")]
-    if with_tol and len(nom_k) == len(with_tol):
-        nom_w = " и отсчитан от номинала на той же сетке"
-    elif nom_k:
-        nom_w = " (у %s отсчитан от номинала на той же сетке, у %s даны сами значения)" % (
-            ", ".join(nom_k), ", ".join(it["key"] for it in with_tol if it["key"] not in nom_k))
-    else:
-        nom_w = ""
+    tsc = tol_scope(X)
     B.p("Сводный вывод по расчёту, который нужно проверить на макете, приведён в таблице %s. Каждая МП должна "
         "показать своё свойство и сохранить остальные характеристики патча, поэтому в таблице названо и то, что "
-        "сохранено, и то, что стало хуже, чем у патча без МП.%s" % (
-            B.tref("verdict"), (" Разброс при допусках получен расчётом отклонений (зазоры плат, ε FR4 плат МП, размер "
-                                "колец) на сетке %s %s на длину волны%s." % (
-                                    tm_n[0], D.plural(tm_n[0], ("ячейка", "ячейки", "ячеек")), nom_w))
-            if tm_n else ""))
+        "сохранено, и то, что стало хуже, чем у патча без МП.%s" % (B.tref("verdict"), (" " + tsc) if tsc else ""))
     B.table("verdict", "Что показывает каждая МП по расчёту",
             ["МП", "Свойство по расчёту", "Что сохранено или стало лучше",
              "Что хуже, чем у патча, и разброс при допусках"], rows,
@@ -3652,10 +4252,10 @@ def expected_meas(B, X):
             sh += " У измеренной кривой %s, у расчётной %s." % (
                 D.plural(nm_, ("%d минимум", "%d минимума", "%d минимумов")) % nm_,
                 D.plural(nc_, ("%d минимум", "%d минимума", "%d минимумов")) % nc_)
-        B.p("Опорой опыта 1 служит измеренный %s патча без МП. Изготовленный образец измерен в диапазоне %d-%d МГц "
-            "(кривая снята с экрана ВАЦ), с расчётом его сравнивают таблица %s и рисунок %s.%s%s В паспорте патча это "
+        B.p("Изготовленный образец патча без МП (опора опыта 1, см. 5.1) уже измерен в диапазоне %d-%d МГц (кривая "
+            "%s снята с экрана ВАЦ), с расчётом его сравнивают таблица %s и рисунок %s.%s%s В паспорте патча это "
             "измерение сравнивается с расчётом на более грубой сетке, поэтому сдвиг краёв там немного другой." % (
-                KST, mhz_int(mc["rng"][0]), mhz_int(mc["rng"][1]), B.tref("meas"), B.fref("meas"), sh, var_t))
+                mhz_int(mc["rng"][0]), mhz_int(mc["rng"][1]), KST, B.tref("meas"), B.fref("meas"), sh, var_t))
         B.figure("meas", X["figs"]["meas"], "%s изготовленного патча без МП, измерение и расчёт" % KST)
         B.table("meas", "%s изготовленного патча без МП" % KST, ["Величина", "Измерение", "Расчёт"], rows,
                 [5.5, 5.5, 5.5], font=9, align=["left", "left", "left"])
@@ -3705,8 +4305,8 @@ def sec_report(B, X):
              "Опыт 4. Нормированные ДН *F*(θ), дБ, в декартовых координатах с уровнем −3 дБ, ширина луча %s без "
              "МП и с МП (по пересечению уровня и по параболе), её изменение, сравнение с таблицей %s." % (
                  W05, B.tref("W")),
-             "Выводы по каждой МП: выражено ли свойство, сохранились ли остальные характеристики патча (таблица %s), "
-             "причины расхождений с расчётом." % B.tref("verdict")])
+             "Выводы по каждой МП: выражено ли свойство, сохранились ли остальные характеристики патча (таблицы %s и "
+             "%s), причины расхождений с расчётом." % (B.tref("props"), B.tref("verdict"))])
 
 
 def questions(X):
@@ -3791,8 +4391,16 @@ def questions(X):
     de = X.get("dn_err") or {}
     if gain and de.get("narrow"):
         dd = de["delta"][de["narrow_key"]]
-        tx += (" Луч суммы R + L в сечениях φ = 0° и 90° уже на %s° и %s°. Вклад верхней платы отдельно не "
+        tx += (" Луч суммы R + L в сечениях φ = 0° и 90° уже на %s° и %s°. Вклад каждой платы отдельно не "
                "рассчитывался." % (fc(-dd[0], 0), fc(-dd[1], 0)))
+    if gain:
+        lp = [bc for bc in X["boards"][gain[0][1]["key"]] if bc["kind"] == "loop"]
+        if len(lp) > 1 and all(bc.get("square") for bc in lp):
+            dn_ = all(lp[i + 1]["long"] < lp[i]["long"] - 1e-6 for i in range(len(lp) - 1))
+            tx += (" У %s над решёткой %s одно над другим (%s мм снизу вверх)%s." % (
+                gain[0][1]["key"], {2: "два кольца", 3: "три кольца"}.get(len(lp), "%d колец" % len(lp)),
+                " и ".join(fg(round(bc["long"], 2)) for bc in lp),
+                ", верхнее меньше, как директоры волнового канала" if dn_ else ""))
     qa.append(("Что даёт петля или кольцо над патчем и почему их делают короче резонансных?",
                "Наведённый ток переизлучает волну. Элемент, настроенный выше рабочей частоты (короче резонансного), "
                "имеет ёмкостное сопротивление, его ток опережает по фазе, и с учётом набега фазы до него "
@@ -3804,12 +4412,27 @@ def questions(X):
     if gd and de.get("narrow") and de.get("err"):
         tw = (" Ширина луча эталона не требует, %s сужает луч на %s° при ошибке отсчёта около ±%s° (отражения "
               "−%s дБ)." % (gd[0], fc(de["narrow"], 0), fc(de["err"][-1], 0), fc(-REFL_DB[-1], 0)))
+    pq_, pa_ = "", ""
+    thr_g_ = float((getattr(D, "VERDICT", {}).get("gain_db") or (1.0,))[0])
+    for _, it_ in X["items"]:              # МП, которая по измеряемому G выглядит направленной, а по G_R нет
+        if it_["kind"] == "gain":
+            continue
+        f0_ = it_["f0"]
+        gt_, gb_ = D.at(it_["mp"], "G", "Gtot_at", f0_), D.at(it_["base"], "G", "Gtot_at", f0_)
+        g1_, g2_ = D.at(it_["mp"], "G", "GR_at", f0_), D.at(it_["base"], "G", "GR_at", f0_)
+        if None in (gt_, gb_, g1_, g2_) or rdp(gt_, gb_, G_ND) < thr_g_ or g1_ >= g2_:
+            continue
+        pq_ = " Почему %s с ростом *G* не называют направленной?" % it_["key"]
+        pa_ = (" У %s *G* выше на %s дБ, но %s ниже (%s против %s дБи у патча): мощность правой КП переходит в "
+               "линейную поляризацию, это и есть её свойство, а рост *G* попутный." % (
+                   it_["key"], fc(rdp(gt_, gb_, G_ND), G_ND), GR, fc(g1_, G_ND), fc(g2_, G_ND)))
+        break
     qa.append(("Зачем при измерении КУ нужны два ортогональных положения линейной антенны, как перейти к %s и "
-               "почему выигрыш от МП проверяют разностью Δ*G* и шириной луча?" % GR,
+               "почему выигрыш от МП проверяют разностью Δ*G* и шириной луча?%s" % (GR, pq_),
                "Линейная антенна принимает проекцию поля на свою ось, сумма мощностей при двух ортогональных "
                "положениях даёт *G*, множитель (1 + КЭ)²/(2(1 + КЭ²)) даёт %s по формуле %s при преобладании правой "
-               "КП. %s, а в разности, измеренной подряд, погрешность эталона сокращается.%s" % (
-                   GR, Bq.eref("gsum"), gain_answer(X), tw)))
+               "КП. %s, а в разности, измеренной подряд, погрешность эталона сокращается.%s%s" % (
+                   GR, Bq.eref("gsum"), gain_answer(X), tw, pa_)))
     r150 = far["rows"][1]
     qa.append(("Как выбрать расстояние между антеннами и почему в опыте 3 учитывают размер эталона?",
                "По формуле %s для антенн, которые реально используются. Эталон в опыте 3 тоже должен быть в дальней "
@@ -3865,15 +4488,15 @@ REFS = {
                "1104 p.",
     "sazonov": "Сазонов, Д. М. Антенны и устройства СВЧ : учебник для вузов / Д. М. Сазонов. Москва : Высшая школа, "
                "1988. 432 с.",
-    "fradin": "Фрадин, А. З. Измерение параметров антенно-фидерных устройств / А. З. Фрадин, Е. В. Рыжков. Москва : "
-              "Связь, 1972. 352 с.",
+    "fradin": "Фрадин, А. З. Измерение параметров антенно-фидерных устройств / А. З. Фрадин, Е. В. Рыжков. 2-е изд. "
+              "Москва : Связь, 1972. 352 с.",
     "ta2015": "Ta, S. X. Low-profile broadband circularly polarized patch antenna using metasurface / S. X. Ta, I. Park "
               "// IEEE Transactions on Antennas and Propagation. 2015. Vol. 63, no. 12. P. 5929-5934.",
     "patent": "Patent No. 9831557 B2 United States. Broadband circularly polarized antenna using metasurface : publ. "
               "28.11.2017 / I. Park, S. X. Ta.",
-    "nasim2016": "Nasimuddin. Bandwidth enhancement of a single-feed circularly polarized antenna using a metasurface / "
-                 "Nasimuddin, Z. N. Chen, X. Qing // IEEE Antennas and Propagation Magazine. 2016. Vol. 58, no. 2. "
-                 "P. 39-46.",
+    "nasim2016": "Nasimuddin. Bandwidth enhancement of a single-feed circularly polarized antenna using a metasurface : "
+                 "metamaterial-based wideband CP rectangular microstrip antenna / Nasimuddin, Z. N. Chen, X. Qing // "
+                 "IEEE Antennas and Propagation Magazine. 2016. Vol. 58, no. 2. P. 39-46.",
     "chaimool_pier": "Chaimool, S. Simultaneous gain and bandwidths enhancement of a single-feed circularly polarized "
                      "microstrip patch antenna using a metamaterial reflective surface / S. Chaimool, K. L. Chung, "
                      "P. Akkaraekthalin // Progress In Electromagnetics Research B. 2010. Vol. 22. P. 23-37.",
@@ -3899,8 +4522,9 @@ def sec_answers(B, X):
     B.h(1, "Приложение А", new_page=True, center=True)
     B.p("(справочное)", indent=False, align="center", after=2)
     B.p("Ответы на контрольные вопросы", indent=False, align="center", bold=True, after=4)
+    size = float((B.plan or {}).get("ans_size") or ANS_SIZE[0])     # кегль может быть поджат (короткий хвост)
     for n, (q, a) in enumerate(X["qa"]):
-        B.p("%d. %s" % (n + 1, a), size=11)
+        B.p("%d. %s" % (n + 1, a), size=size)
 
 
 def build_doc(X, plan=None):
@@ -3949,7 +4573,7 @@ def text_checks(B, X):
             continue
         errs.append("десятичная точка: «%s»" % txt[max(0, m.start() - 20):m.end() + 20].replace("\n", " "))
     en = txt.count("\u2013")
-    notes.append("коротких тире: %d (подписи рисунков и таблиц, расшифровки обозначений)" % en)
+    notes.append("коротких тире: %d (только подписи рисунков и таблиц)" % en)
     return errs, notes
 
 
@@ -4021,7 +4645,10 @@ def patch_docx_app(docx_path, stats):
 
 
 def _pdf_blocks(pdf_path):
-    import fitz
+    try:
+        import pymupdf as fitz                   # новое имя пакета (старое fitz выдаёт предупреждение в журнал)
+    except ImportError:
+        import fitz
     pages, H = [], 842.0
     with fitz.open(str(pdf_path)) as pdf:
         for page in pdf:
@@ -4080,6 +4707,15 @@ def find_voids(pdf_path, plan):
                         cap_h=cap["y1"] - cap["y0"] + 12, nxt=nxt, cap_y1=cap["y1"],
                         page_bottom=max(b["y1"] for b in nxt)))
     return out
+
+
+def tail_short(pdf_path):
+    """Последняя страница занята меньше чем на TAIL_PT (короткий хвост приложения)."""
+    pages, H = _pdf_blocks(pdf_path)
+    if len(pages) < 2 or not pages[-1]:
+        return False
+    top = 20 / 25.4 * 72
+    return max(b["y1"] for b in pages[-1]) - top < TAIL_PT
 
 
 def _nm(s):
@@ -4155,6 +4791,18 @@ def apply_void_fixes(fixes, plan, elems, log):
             if y is None or y - y0 > fx["free"] - 10:
                 break
             k = n
+        # абзац, который целиком в пустоту не помещается, может начаться в ней и продолжиться на следующей странице
+        # (перед рисунком или таблицей): длинный абзац (не меньше SPLIT_LINES[0] строк), в пустоте не меньше
+        # SPLIT_LINES[1] строк, абзац не связан с формулой после него. Висячих строк не будет: Word держит не меньше
+        # двух строк абзаца на каждой странице.
+        if k < len(rest) and rest[k]["t"] == "p":
+            nxt = rest[k + 1] if k + 1 < len(rest) else stop
+            ya = y0 if k == 0 else ypos(rest[k])
+            yb = ypos(nxt)
+            if ya is not None and cut_ok(rest[k], nxt) and \
+                    (yb is None or yb - ya >= SPLIT_LINES[0] * LINE_PT) and \
+                    fx["free"] - 10 - (ya - y0) >= SPLIT_LINES[1] * LINE_PT:
+                k += 1
         if k:
             plan["defer"][key] = cur + k
             log.append("пустота на стр. %d (%d пт): %s перенесён(а) за %d элемент(а) текста" % (
@@ -4167,9 +4815,12 @@ def apply_void_fixes(fixes, plan, elems, log):
 
 def pdf_pages_png(pdf_path, out_dir, dpi=80):
     try:
-        import fitz
+        import pymupdf as fitz
     except ImportError:
-        return []
+        try:
+            import fitz
+        except ImportError:
+            return []
     out = []
     for old in Path(out_dir).glob("стр_*.png"):      # страницы прежнего выпуска (их могло быть больше)
         old.unlink()
@@ -4219,7 +4870,10 @@ def far_table(ch, X):
     items = ch["items"]
     P = X["P0"]
     side = max([float(P["G"])] + [float(b["Sm"]) for it in items for b in (it.get("boards") or [it["board"]])])
-    L1 = side * math.sqrt(2)
+    # высота антенны от меди земли до верха самой высокой платы МП набора
+    tops = [float(b["gm"]) + float(b["tm"]) for it in items for b in (it.get("boards") or [it["board"]])]
+    height = float(P["h"]) + float(P["tcu"]) + (max(tops) if tops else 0.0)
+    L1 = math.sqrt(2 * side * side + height * height)
     fl = min([ch["base"]["band"][0]] + [it["band"][0] for it in items])
     fh = max([ch["base"]["band"][1]] + [it["band"][1] for it in items])
     lmin, lmax = C_MMGHZ / fh, C_MMGHZ / fl
@@ -4234,7 +4888,7 @@ def far_table(ch, X):
     r10 = 10.0 * lmax / 1000.0
     horn = next(x for x in rows if x["name"].startswith("рупор"))
     R_rec = max(horn["ref"][REF_HORNS[0]], r10)            # рупоры наименьшего раскрыва и эталон того же размера
-    return dict(side=side, L1=L1, fl=fl, fh=fh, lmin=lmin, lmax=lmax, rows=rows, r10=r10, R_rec=R_rec,
+    return dict(side=side, height=height, L1=L1, fl=fl, fh=fh, lmin=lmin, lmax=lmax, rows=rows, r10=r10, R_rec=R_rec,
                 half_loss=ap_loss_db(math.pi / 4))
 
 
@@ -4389,7 +5043,13 @@ def hp_sum(run, fq):
 
 
 def _strip_run(p):
-    return {k: v for k, v in (p or {}).items() if k not in D.RUN_KEYS}
+    """Параметры без настроек расчёта D.RUN_KEYS, в том числе во вложенных словарях плат (low, top2)."""
+    out = {}
+    for k, v in (p or {}).items():
+        if k in D.RUN_KEYS:
+            continue
+        out[k] = _strip_run(v) if isinstance(v, dict) else v
+    return out
 
 
 def _same_params(a, b):
@@ -4406,7 +5066,7 @@ def _same_params(a, b):
 
 
 MS_KEYS = ("Nm", "Nmy", "Sm", "am", "amy", "cm", "eps_m", "gm", "ms", "ms_shape", "ms_side", "pm", "pmy", "rot",
-           "tand_m", "tm", "wm", "low", "ccut", "cscale", "hcut")     # параметры платы МП (без МП не влияют)
+           "tand_m", "tm", "wm", "low", "top2", "ccut", "cscale", "hcut")     # параметры плат МП (без МП не влияют)
 
 
 def _model_params(p):
@@ -4508,10 +5168,10 @@ def mesh_unc(kit, ch):
             for sect, nmv, acc in (("KE", "axis_at", "dke"), ("G", "GR_at", "dg")):
                 a, b = D.at(c0, sect, nmv, q), D.at(c1, sect, nmv, q)
                 if None not in (a, b):
-                    if acc == "dke":
-                        dke = max(dke, abs(a - b))
+                    if acc == "dke":                               # по напечатанным КЭ (два знака, как в паспорте):
+                        dke = max(dke, abs(rdp(a, b, 2)))          # 0,68 и 0,64 это разница 0,04, а не 0,03
                     else:
-                        dg = max(dg, abs(a - b))
+                        dg = max(dg, abs(rdp(a, b, 2)))            # по напечатанным КУ (два знака)
         for p_ in ("0", "90"):
             a = ((c0["DN"]["hpbw_R"].get(fk(f0)) or {}).get(p_) or {}).get("w")
             b = ((c1["DN"]["hpbw_R"].get(fk(f0)) or {}).get(p_) or {}).get("w")
@@ -4576,7 +5236,7 @@ def prepare_context(kit, ch, opt, work):
     X["pol_examples"] = ex
     meas = read_measured(opt["--sample"])
     if meas:
-        meas["mc"] = meas_chars(meas, ch["base"])
+        meas["mc"] = meas_chars(meas, ch["base"], ch.get("patch_meas"))
     X["meas"] = meas
     X["photo_top"] = None
     if meas and meas.get("photo"):
@@ -4584,13 +5244,14 @@ def prepare_context(kit, ch, opt, work):
             X["photo_top"] = photo_top(meas["photo"])
         except (OSError, ValueError, np.linalg.LinAlgError):
             X["photo_top"] = None
-    # разнесённый вид: двухслойная МП (видны оба яруса), иначе плата с одной втулкой на ярус (без составных втулок)
+    # разнесённый вид: МП с наибольшим числом плат (видны все ярусы), из них лучше та, у которой на каждом ярусе одна
+    # втулка (без составных втулок)
     def one_piece(it):
         return all(len(t.get("pieces") or []) + (1 if t.get("cut") else 0) <= 1
                    for t in (it["mount"].get("tiers") or []))
-    pick = next(((e, it) for e, it in items if low_P(e["board"]["P"]) and one_piece(it)), None) or \
-        next(((e, it) for e, it in items if one_piece(it)), None) or items[0]
-    X["mock_item"] = pick
+    nbm = max(len(X["boards"][it["key"]]) for _, it in items)
+    most = [(e, it) for e, it in items if len(X["boards"][it["key"]]) == nbm]
+    X["mock_item"] = next(((e, it) for e, it in most if one_piece(it)), None) or most[0]
     figs = {}
     figs["patch"] = fig_patch_modes(work / "01_патч_моды.png", X)
     figs["pol"] = fig_polarization(work / "02_поляризация.png", X)
@@ -4622,6 +5283,17 @@ def main(argv):
         D.write_log(opt["--log"], log + ["ОШИБКА %s: %s" % (type(ex).__name__, ex)])
         return 2
     log.append("характеристики: %s" % src)
+    # все платы модели (основная, нижняя low, третья top2) должны быть описаны в характеристиках pkg_mpdata
+    bad = []
+    for e, it in zip(kit["items"], ch["items"]):
+        nm_, nl_, nb_ = model_boards(e["board"]["P"]), len(e["board"].get("layers") or [1]), len(it.get("boards") or [1])
+        if not (nm_ == nl_ == nb_):
+            bad.append("%s (в модели плат %d, в описании плат %d, в характеристиках %d)" % (it["key"], nm_, nl_, nb_))
+    if bad:
+        msg = "не все платы модели описаны в характеристиках набора (pkg_mpdata): %s" % "; ".join(bad)
+        print("ОШИБКА: " + msg)
+        D.write_log(opt["--log"], log + ["ОШИБКА " + msg])
+        return 2
     for x in ch["errors"]:
         print("ОШИБКА СБОРКИ %s" % x)
     if ch["errors"] and not opt["--draft"]:
@@ -4647,6 +5319,10 @@ def main(argv):
             X["lab_meta"] = {}
         if not X["lab_meta"].get("compiler"):
             log.append("титул: составитель не задан (раздел lab описания набора: compiler, faculty, department, udc)")
+        log.append("платы МП: %s; разнесённый вид с %s" % (", ".join(
+            "%s %d (%s)" % (it["key"], len(X["boards"][it["key"]]), ", ".join(
+                "%s %s мм" % (bc["name"] or "плата", fg(round(bc["gm"], 2))) for bc in X["boards"][it["key"]]))
+            for _, it in X["items"]), X["mock_item"][1]["key"]))
         fb = X["fit_base"]
         log.append("моды без МП: fu %.4f Qu %.2f fv %.4f Qv %.2f C %.3f невязка %.4f" % (
             fb["fu"], fb["Qu"], fb["fv"], fb["Qv"], fb["C"], fb["resid"]))
@@ -4695,6 +5371,27 @@ def main(argv):
                 break
             if not apply_void_fixes(fixes, plan, B2.elems, log):
                 break
+        # короткий хвост приложения на последней странице: кегль ответов уменьшается шагами, пока хвост не уйдёт; если
+        # и наименьший кегль страницу не убирает, возвращается обычный
+        if pages is not None and code != 2 and not opt["--no-pdf"]:
+            p_first = pages
+            while tail_short(pdf_p) and plan.get("ans_size", ANS_SIZE[0]) > ANS_SIZE[1] + 1e-9:
+                plan["ans_size"] = plan.get("ans_size", ANS_SIZE[0]) - ANS_SIZE[2]
+                B2 = build_doc(X, plan=plan)
+                B2.doc.save(str(docx_p))
+                wst.clear()
+                pages = to_pdf(docx_p.resolve(), pdf_p.resolve(), wst)
+                if pages < p_first:
+                    log.append("короткий хвост приложения: кегль ответов %s, страниц %d вместо %d" % (
+                        fc(plan["ans_size"], 1), pages, p_first))
+                    break
+            else:
+                if plan.get("ans_size") and pages >= p_first:
+                    plan.pop("ans_size")
+                    B2 = build_doc(X, plan=plan)
+                    B2.doc.save(str(docx_p))
+                    wst.clear()
+                    pages = to_pdf(docx_p.resolve(), pdf_p.resolve(), wst)
         if pages is not None and wst:                # статистика Word последней выгрузки в свойства DOCX
             patch_docx_app(docx_p, wst)
             log.append("app.xml: страниц %s, слов %s, знаков %s, Word %s" % (

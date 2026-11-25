@@ -19,7 +19,7 @@ import mslib  # noqa: E402
 import msobj  # noqa: E402
 
 STEPS = dict(gm=1.0, pm=1.0, pmy=1.0, am=1.0, amy=1.0, wm=0.5, cm=1.0, tm=0.3, Sm=8.0, rot=5.0, eps_m=0.4, cscale=0.4)
-LIM = dict(gm=(0.5, 60.0), pm=(5.0, 60.0), pmy=(5.0, 60.0), am=(3.0, 60.0), amy=(3.0, 60.0), wm=(0.3, 5.0),
+LIM = dict(gm=(0.5, 90.0), pm=(5.0, 60.0), pmy=(5.0, 60.0), am=(3.0, 60.0), amy=(3.0, 60.0), wm=(0.3, 5.0),
            cm=(0.0, 9.0), tm=(0.5, 3.2), Sm=(40.0, 200.0), rot=(-90.0, 180.0), eps_m=(2.0, 10.0), cscale=(0.0, 1.0))
 
 prefix = sys.argv[1]
@@ -96,11 +96,33 @@ MSKEYS = ("ms", "Nm", "pm", "pmy", "am", "amy", "wm", "cm", "rot", "ccut", "csca
           "ms_side", "eps_m", "tand_m")
 
 
+SUBS = ("low", "top2")                                   # вложенные платы: нижняя и третья (над основной)
+
+
+def _norm(d):
+    return json.dumps({k: (round(float(v), 3) if isinstance(v, (int, float)) else v) for k, v in d.items()},
+                      sort_keys=True) if d else ""
+
+
 def mskey(F):
-    lo = F.get("low")
-    if lo:
-        lo = {k: (round(float(v), 3) if isinstance(v, (int, float)) else v) for k, v in lo.items()}
-    return tuple(round(float(F.get(k) or 0.0), 3) for k in MSKEYS) + (json.dumps(lo, sort_keys=True) if lo else "",)
+    k = tuple(round(float(F.get(k) or 0.0), 3) for k in MSKEYS) + (_norm(F.get("low")),)
+    return k + ((_norm(F.get("top2")),) if F.get("top2") else ())
+
+
+def gv(P, v):
+    """Значение переменной v ("am", "low.am", "top2.gm") в словаре параметров."""
+    if "." in v:
+        b, k = v.split(".", 1)
+        return P[b][k]
+    return P[v]
+
+
+def sv(P, v, val):
+    if "." in v:
+        b, k = v.split(".", 1)
+        P[b][k] = val
+    else:
+        P[v] = val
 
 
 def existing():
@@ -121,16 +143,14 @@ state = dict(n=0, best=None)
 
 def evaluate(x):
     P = dict(start)
-    if "low" in P:
-        P["low"] = dict(P["low"])
+    for b in SUBS:
+        if b in P:
+            P[b] = dict(P[b])
     for v, val in zip(VARS, x):
         lo, hi = LIM[v.split(".")[-1]]
-        if v.startswith("low."):
-            P["low"][v[4:]] = round(float(np.clip(val, lo, hi)), 3)
-        else:
-            P[v] = round(float(np.clip(val, lo, hi)), 3)
+        sv(P, v, round(float(np.clip(val, lo, hi)), 3))
     out_pen = sum(max(0.0, LIM[v.split(".")[-1]][0] - val) + max(0.0, val - LIM[v.split(".")[-1]][1]) for v, val in zip(VARS, x))
-    key = tuple((P["low"][v[4:]] if v.startswith("low.") else P[v]) for v in VARS)
+    key = tuple(gv(P, v) for v in VARS)
     if key in cache:
         return cache[key] + out_pen
     F = full_params(P)
@@ -143,7 +163,7 @@ def evaluate(x):
             err = "плата меньше 53 мм, не встаёт на стойки"
     if err:
         J = 10.0 + 5 * out_pen
-        log("  нельзя:", err, {v: (P["low"][v[4:]] if v.startswith("low.") else P[v]) for v in VARS}, "J=%.2f" % J)
+        log("  нельзя:", err, {v: gv(P, v) for v in VARS}, "J=%.2f" % J)
         cache[key] = J
         return J
     old = existing().get(mskey(F))
@@ -162,7 +182,7 @@ def evaluate(x):
         return 20.0
     J, s = msobj.evaluate(MODE, msobj.load(tag), W)
     cache[key] = J
-    log("  %s %s | %s" % (tag, " ".join("%s=%g" % (v, P["low"][v[4:]] if v.startswith("low.") else P[v]) for v in VARS),
+    log("  %s %s | %s" % (tag, " ".join("%s=%g" % (v, gv(P, v)) for v in VARS),
                           " ".join("%s=%s" % (k, ("%.3f" % v) if isinstance(v, float) else
                                               ("%.3f-%.3f" % tuple(v) if isinstance(v, tuple) else v)) for k, v in s.items())))
     if state["best"] is None or J < state["best"][0]:
@@ -173,8 +193,8 @@ def evaluate(x):
     return J + out_pen
 
 
-x0 = np.array([float((start["low"].get(v[4:], 0.0) if v.startswith("low.") else start.get(v, mslib.MS_DEFAULT.get(v, 0.0))) or 0.0)
-               for v in VARS])
+x0 = np.array([float((start[v.split(".", 1)[0]].get(v.split(".", 1)[1], 0.0) if "." in v
+                      else start.get(v, mslib.MS_DEFAULT.get(v, 0.0))) or 0.0) for v in VARS])
 sim = [x0]
 for i, v in enumerate(VARS):
     x = x0.copy()

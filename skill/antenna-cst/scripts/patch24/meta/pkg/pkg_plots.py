@@ -18,7 +18,8 @@ pkg_mpdata: из файла --chars, если он построен по тем 
   Сводный_лист_МП.png  A3: все МП рядом (вид сверху, вывод, ключевые числа, K_стU, КЭ, КУ, ДН).
 Код выхода 0; 2 при ошибках сборки набора (тогда файлы не пишутся, с --draft пишутся), тире в подписях или наездах
 подписей делений осей (проверка tick_overlaps на каждом листе). Подписи концов кривых КУ ставятся все или никакие.
-У двухслойной МП на сводном листе обе платы рядом (нижняя и верхняя), описание обеих в столбце.
+У МП из двух или трёх плат на сводном листе все платы рядом (снизу вверх), описание каждой в столбце. Высота
+сводного листа растёт с объёмом текста столбцов (не меньше A3), строки графиков не сжимаются.
 Служебные сведения (теги прогонов, пути, источник чисел) только в журнале --log, на графиках их нет."""
 import sys
 
@@ -150,7 +151,7 @@ def boards_text(it):
     """«Плата МГТУ.758754.542» или «Платы МГТУ.758754.541 (нижняя) и МГТУ.758754.545 (верхняя)»."""
     bs = it.get("boards") or [it["board"]]
     if len(bs) > 1:
-        return "Платы %s" % " и ".join("%s (%s)" % (b.get("designation") or "-", b["name"]) for b in bs)
+        return "Платы %s" % D.join_and(["%s (%s)" % (b.get("designation") or "-", b["name"]) for b in bs])
     return "Плата %s" % (it["designation"] or "-")
 
 
@@ -701,9 +702,17 @@ def fig_KE(e, kit, path):
         rows.append(["КЭ ≤ -0,7 на оси (левая КП)", m["band_axisL_0.7"]["cell"], b["band_axisL_0.7"]["cell"]])
     rows += [["КЭ ≥ 0,7 в конусе 45°", m["band_cone_0.7"]["cell"], b["band_cone_0.7"]["cell"]],
              ["КЭ ≥ 0,6 в конусе 45°", m["band_cone_0.6"]["cell"], b["band_cone_0.6"]["cell"]],
-             ["На оси, %s" % ref_lab(ref), at_cell(m["axis_at"], ref), at_cell(b["axis_at"], ref)],
-             ["Конус 45°, %s" % ref_lab(ref), at_cell(m["cone_at"], ref), at_cell(b["cone_at"], ref)],
-             ["Наибольший на оси", kemax_cell(m), kemax_cell(b)]]
+             ["На оси, %s" % ref_lab(ref), at_cell(m["axis_at"], ref), at_cell(b["axis_at"], ref)]]
+    pol_abs = bool(ch["kind"] == "pol" and m.get("cone_abs_at") and r.ke_cone_abs is not None)
+    if pol_abs:      # у линейной поляризации худшим считается наибольший |КЭ| по азимутам, а не наименьший со знаком
+        rows += [["Конус 45°, %s\n(с %s наибольший |КЭ|, без МП наименьший КЭ)" % (ref_lab(ref), ch["key"]),
+                  at_cell(m["cone_abs_at"], ref), at_cell(b["cone_at"], ref)]]
+        rb_ = m.get("axis_range_band") or [0, 0]
+        rows += [["Наибольший на оси\n(с %s наибольший |КЭ| в рабочей полосе)" % ch["key"],
+                  "%s в %s ГГц" % (fc(max(abs(rb_[0]), abs(rb_[1])), 2), D.band_text_ghz(band)), kemax_cell(b)]]
+    else:
+        rows += [["Конус 45°, %s" % ref_lab(ref), at_cell(m["cone_at"], ref), at_cell(b["cone_at"], ref)],
+                 ["Наибольший на оси", kemax_cell(m), kemax_cell(b)]]
     rows = wrap_rows(rows, cx)
     sub0 = sub_text(e) + "\nКЭ равен отношению малой оси эллипса поляризации к большой (1 у круговой, 0 у линейной), " \
                          "знак плюс у правой КП."
@@ -718,10 +727,11 @@ def fig_KE(e, kit, path):
     lba, = ax.plot(base.fa, base.ke_axis, color=BASEC, lw=1.3, zorder=3)
     lbc, = ax.plot(base.fa, base.ke_cone, color=BASEC, lw=1.1, ls=DASH, zorder=3)
     lma, = ax.plot(r.fa, r.ke_axis, color=col, lw=1.9, zorder=4)
-    lmc, = ax.plot(r.fa, r.ke_cone, color=col, lw=1.5, ls=DASH, zorder=4)
+    rcone = r.ke_cone_abs if pol_abs else r.ke_cone
+    lmc, = ax.plot(r.fa, rcone, color=col, lw=1.5, ls=DASH, zorder=4)
     s1 = (r.fa >= win[0]) & (r.fa <= win[1])
     s2 = (base.fa >= win[0]) & (base.fa <= win[1])
-    lo = min(r.ke_cone[s1].min(), base.ke_cone[s2].min(), r.ke_axis[s1].min(), base.ke_axis[s2].min())
+    lo = min(rcone[s1].min(), base.ke_cone[s2].min(), r.ke_axis[s1].min(), base.ke_axis[s2].min())
     ax.set_ylim(max(min(0.0, np.floor(lo * 10) / 10 - 0.05), -1.0), 1.04)
     ax.yaxis.set_major_locator(MultipleLocator(0.1))
     ax.yaxis.set_major_formatter(cfmt(1))
@@ -730,6 +740,8 @@ def fig_KE(e, kit, path):
     marks = []
     for E, c in ((b, BASEC), (m, col)):
         mx = E["axis_max"]
+        if pol_abs and E is m:                    # у линейной поляризации максимум КЭ со знаком не показатель
+            continue
         if mx["in_window"]:
             ax.plot([mx["f"]], [mx["KE"]], "o", ms=6.5, mfc=c, mec="white", mew=1.1, zorder=6)
             marks.append((mx, c))
@@ -749,7 +761,8 @@ def fig_KE(e, kit, path):
     curve_label(pl, "с %s" % ch["key"], r.fa, r.ke_axis, xs_try(win), leader=col)
     curve_label(pl, "без МП", base.fa, base.ke_axis, xs_try(win), leader=BASEC)
     hs = [lma, lmc, lba, lbc, bnd, lt]
-    ls = ["с %s, на оси" % ch["key"], "с %s, худший в конусе 45°" % ch["key"], "без МП, на оси",
+    ls = ["с %s, на оси" % ch["key"], ("с %s, наибольший |КЭ| в конусе 45°" if pol_abs else
+                                       "с %s, худший в конусе 45°") % ch["key"], "без МП, на оси",
           "без МП, худший в конусе 45°", "рабочая полоса %s ГГц" % D.band_text_ghz(band), "порог 0,7"]
     if other:
         hs.append(Patch(facecolor="none", edgecolor="#c9c7bd", hatch="\\\\\\\\"))
@@ -760,12 +773,16 @@ def fig_KE(e, kit, path):
     fig.legend(hs, ls, loc="upper center", bbox_to_anchor=(0.5, L.legend_y), ncol=3, fontsize=8.8, handlelength=2.4,
                columnspacing=1.8)
     table(fig, L.table_y, cx, ["", "с %s" % ch["key"], "без МП"], rows, colors=(None, col, BASEC))
-    fig.text(0.075, L.note_y, wrap_in("Худший в конусе 45° это минимум по 8 зондам дальнего поля при θ = 45° (φ = 0, "
-                                      "45, ..., 315°). Полоса это участок, содержащий f₀ = %s ГГц, края по "
+    worst = ("Худший в конусе 45° это минимум по 8 зондам дальнего поля при θ = 45° (φ = 0, 45, ..., 315°)." if not
+             pol_abs else "В конусе 45° (8 зондов дальнего поля при θ = 45°) у патча без МП худший КЭ это наименьший, а у "
+             "%s с линейной поляризацией худшим считается наибольший |КЭ|, его и показывает штриховая кривая." %
+             ch["key"])
+    fig.text(0.075, L.note_y, wrap_in("%s Полоса это участок, содержащий f₀ = %s ГГц, края по "
                                       "интерполяции. Если такого участка нет, указан ближайший и перекрытие с рабочей "
-                                      "полосой.%s" % (fc(f0, 2), (" Совместная полоса это участок с f₀, где сразу %s "
-                                                                 "≤ 1,4 и КЭ на оси ≥ 0,7 (антенна и согласована, и "
-                                                                 "излучает круговую поляризацию)." % KSTU)
+                                      "полосой.%s" % (worst, fc(f0, 2),
+                                                      (" Совместная полоса это участок с f₀, где сразу %s "
+                                                       "≤ 1,4 и КЭ на оси ≥ 0,7 (антенна и согласована, и "
+                                                       "излучает круговую поляризацию)." % KSTU)
                                                       if show_joint else ""), 8.9, 8.2),
              fontsize=8.2, color=INK2, va="top", linespacing=1.35)
     return save(fig, path, pl.missed)
@@ -986,7 +1003,21 @@ def fig_DN(e, kit, path, basis="circ"):
     nrow = len(ref)
     top_in, ph_in, gap_in = 1.55, 3.05, 1.0
     sub0 = sub_text(e)
-    if basis == "circ":
+    pol = ch["kind"] == "pol"
+    if basis == "circ" and pol:
+        ttl = "%s: нормированные ДН, правая КП и левая КП" % ch["label"]
+        sub0 += ("\nНормировка к максимуму правой КП на каждой частоте, отдельно для каждой антенны, левая КП в той же "
+                 "нормировке. Сечение φ, при θ < 0 это сечение φ + 180°. У этой МП поляризация линейная, поэтому правая "
+                 "и левая КП близки по уровню и ни одна из них не кросс (левая может быть выше 0 дБ). Основная и "
+                 "кроссполяризационная составляющие показаны на листе ДН в линейном базисе.")
+        sm_ = ((ch["mp"]["DN"].get("hpbw_S") or {}).get(fk(ch["f0"])) or {})
+        ws_ = [(sm_.get(p_) or {}).get("w") for p_ in ("0", "90")]
+        dt_ = (ch["mp"]["G"].get("Dtot_at") or {}).get(fk(ch["f0"]))
+        if all(w_ is not None for w_ in ws_) and dt_ is not None:
+            sub0 += (" Ширина луча правой КП относится к приёму на антенну с правой КП. Луч суммы правой и левой КП "
+                     "на %s ГГц %s° / %s° (φ = 0° / 90°), КНД по обеим поляризациям %s дБи." % (
+                         fc(ch["f0"], 2), fc(ws_[0], 0), fc(ws_[1], 0), fc(dt_, 1)))
+    elif basis == "circ":
         ttl = "%s: нормированные ДН, правая КП (основная) и левая КП (кросс)" % ch["label"]
         sub0 += ("\nНормировка к максимуму правой КП на каждой частоте, отдельно для каждой антенны, левая КП в той же "
                  "нормировке. Сечение φ, при θ < 0 это сечение φ + 180°.")
@@ -1022,9 +1053,10 @@ def fig_DN(e, kit, path, basis="circ"):
             t2 = "%s ГГц, сечение φ = %d°" % (fc(fq, 2), p0)
             if basis == "lin":
                 t2 += ", τ = %s°" % fc(tau, 0)
-            ax.set_title("%s\n%s с %s %s, без МП %s" % (t2, W05, ch["key"], wtxt(res.get("m"), full.get("m") is not None),
-                                                        wtxt(res.get("b"), full.get("b") is not None)),
-                         fontsize=9.6, loc="left", linespacing=1.4)
+            ax.set_title("%s\n%s%s с %s %s, без МП %s" % (
+                t2, W05, " правой КП" if (pol and basis == "circ") else "", ch["key"],
+                wtxt(res.get("m"), full.get("m") is not None), wtxt(res.get("b"), full.get("b") is not None)),
+                fontsize=9.6, loc="left", linespacing=1.4)
             pl = Placer(ax)
             r_ = [(-3, 2, "right", "bottom"), (-3, -2, "right", "top")]
             l_ = [(3, 2, "left", "bottom"), (3, -2, "left", "top")]
@@ -1038,7 +1070,10 @@ def fig_DN(e, kit, path, basis="circ"):
                                                 (0, -24, "center", "top"), (0, -34, "center", "top")],
                          fontsize=9.5, must=False, record=False)       # ширина есть в заголовке панели
             missed += pl.missed
-    if basis == "circ":
+    if basis == "circ" and pol:
+        labels = ["с %s, правая КП" % ch["key"], "с %s, левая КП" % ch["key"],
+                  "без МП, правая КП (основная)", "без МП, левая КП (кросс)"]
+    elif basis == "circ":
         labels = ["с %s, правая КП (основная)" % ch["key"], "с %s, левая КП (кросс)" % ch["key"],
                   "без МП, правая КП (основная)", "без МП, левая КП (кросс)"]
     else:
@@ -1055,8 +1090,8 @@ def fig_DN(e, kit, path, basis="circ"):
     ll.append("уровень -3 дБ")
     fig.legend(hl, ll, loc="upper center", bbox_to_anchor=(0.5, 1 - y_leg / H), ncol=3,
                fontsize=9, handlelength=2.6, columnspacing=2.0)
-    note = "Стрелка на уровне -3 дБ показывает ширину главного лепестка %s с МП, ширины обеих антенн даны в " \
-           "заголовках панелей." % W05
+    note = "Стрелка на уровне -3 дБ показывает ширину главного лепестка %s%s с МП, ширины обеих антенн даны в " \
+           "заголовках панелей." % (W05, " правой КП" if (pol and basis == "circ") else "")
     if partial:
         who = {"m": "с МП", "b": "без МП"}
         names = [who[k] for k in ("m", "b") if k in partial]
@@ -1073,7 +1108,7 @@ def fig_DN(e, kit, path, basis="circ"):
 # ------------------------------------------------------------------ вид сверху
 def draw_board(ax, e, fs=7.5, layer=None, lim=None):
     """Вид сверху: плата патча, патч (штрих), плата МП с кольцами, отверстия стоек, ключ или метка, точка питания.
-    layer: одна плата двухслойной МП (из e["board"]["layers"]), иначе верхняя (единственная) плата."""
+    layer: одна плата МП из нескольких плат (из e["board"]["layers"]), иначе верхняя (единственная) плата."""
     bi = layer or e["board"]
     P = e["board"]["P"]
     G, Sm = float(P["G"]), bi["Sm"]
@@ -1092,7 +1127,7 @@ def draw_board(ax, e, fs=7.5, layer=None, lim=None):
     for x, y in D.mslib.HOLES:
         ax.add_patch(Circle((x, y), kh["corner_d"] / 2, fc="white", ec=INK2, lw=0.6, zorder=6))
     if bi["use_key"]:
-        ax.add_patch(Circle(kh["key"], kh["key_d"] / 2, fc="white", ec=INK2, lw=0.6, zorder=6))
+        ax.add_patch(Circle(kh["key"], kh["key_d"] / 2, fc="white", ec=INK2, lw=0.6, zorder=6))   # своё место
     elif bi.get("mark") and not bi.get("sym90") and (bi["mark"].get("side") or 1) == 1:
         mx, my = bi["mark"]["xy"]
         a = 3.5
@@ -1163,19 +1198,39 @@ def key_rows_ids(it):
         rows.append(("Совместная полоса\n(%s ≤ 1,4 и КЭ ≥ 0,7)" % KSTU, jn(mp), jn(b), "joint"))
     rows += [("КЭ на оси, %s ГГц" % f0s, fcn(mp["KE"]["axis_at"].get(fk(f0)), 2),
               fcn(b["KE"]["axis_at"].get(fk(f0)), 2), "KE_axis_f0"),
-             ("КЭ худший в конусе 45°, %s ГГц" % f0s, fcn((mp["KE"].get("cone_at") or {}).get(fk(f0)), 2),
-              fcn((b["KE"].get("cone_at") or {}).get(fk(f0)), 2), "KE_cone"),
+             (("|КЭ| наибольший в конусе 45°,\n%s ГГц (ближе к 0 лучше)" % f0s,   # один показатель у МП и патча
+               fcn((mp["KE"].get("cone_abs_at") or {}).get(fk(f0)), 2),
+               fcn((b["KE"].get("cone_abs_at") or {}).get(fk(f0)), 2), "KE_cone_abs")
+              if (k == "pol" and mp["KE"].get("cone_abs_at") and b["KE"].get("cone_abs_at")) else
+              ("КЭ худший в конусе 45°, %s ГГц" % f0s, fcn((mp["KE"].get("cone_at") or {}).get(fk(f0)), 2),
+               fcn((b["KE"].get("cone_at") or {}).get(fk(f0)), 2), "KE_cone")),
              ("$G_R$ на %s ГГц, дБи" % f0s, g(mp, "GR_at"), g(b, "GR_at"), "GR_f0"),
-             ("%s, %s ГГц, φ 0/90°" % (W05, f0s), beams(mp), beams(b), "hpbw_f0")]
+             ("%s%s, %s ГГц, φ 0/90°" % (W05, " правой КП" if k == "pol" else "", f0s), beams(mp), beams(b),
+              "hpbw_f0")]
     if k == "pol":
+
+        def sbeams(c):
+            d = (c["DN"].get("hpbw_S") or {}).get(fk(f0)) or {}
+            ws = [(d.get(p) or {}).get("w") for p in ("0", "90")]
+            return "н/д" if any(w_ is None for w_ in ws) else "/".join(fc(w_, 0) for w_ in ws) + "°"
+        if (mp["DN"].get("hpbw_S") or {}).get(fk(f0)):
+            rows.append(("%s суммы правой и левой КП, φ 0/90°" % W05, sbeams(mp), sbeams(b), "hpbw_S"))
+        if (mp["G"].get("Dtot_at") or {}).get(fk(f0)) is not None:
+            rows.append(("КНД обеих поляризаций, дБи", g(mp, "Dtot_at"), g(b, "Dtot_at"), "Dtot_f0"))
         rng, rb_ = mp["KE"].get("axis_range_band"), b["KE"].get("axis_range_band")
         if rng and rb_:
-            rows.append(("|КЭ| на оси в раб. полосе, до", fc(max(abs(rng[0]), abs(rng[1])), 2),
+            rows.append(("Наибольший |КЭ| на оси в раб. полосе", fc(max(abs(rng[0]), abs(rng[1])), 2),
                          fc(max(abs(rb_[0]), abs(rb_[1])), 2), "KE_abs_band"))
         rows.append(("Ось поляризации τ, %s ГГц" % f0s, tau_cell(mp), tau_cell(b), "tau_f0"))
         rows.append(("КУ обеих поляризаций, дБи", g(mp, "Gtot_at"), g(b, "Gtot_at"), "Gtot_f0"))
     if k == "gain":
         rows.insert(len(rows) - 1, ("$D_R$ на %s ГГц, дБи" % f0s, g(mp, "DR_at"), g(b, "DR_at"), "DR_f0"))
+    # полный КПД на той опорной частоте, где он сильнее всего ниже, чем у патча (те же два числа, что в выводе)
+    pe_ = [(q, mp["G"]["eff_at"].get(fk(q)), b["G"]["eff_at"].get(fk(q))) for q in it["ref_freqs"]]
+    pe_ = [x for x in pe_ if x[1] is not None and x[2] is not None]
+    if pe_:
+        qe_, ea_, eb_ = min(pe_, key=lambda x: x[1] - x[2])
+        rows.append(("Полный КПД на %s ГГц\n(наибольшее снижение)" % fc(qe_, 2), fcn(ea_, 2), fcn(eb_, 2), "eff"))
     if k == "tune":
         gm, gb = mp["K"]["global_min"], b["K"]["global_min"]
         rows.insert(0, ("f наименьшего %s, МГц" % KSTU, fmhz(gm["f"]), fmhz(gb["f"]), "K_minima"))
@@ -1215,14 +1270,13 @@ def fig_summary(kit, path):
     items, base = kit["items"], kit["base"]
     n = len(items)
     win = ch["window"]
-    W, H = 11.69, 16.54                                   # A3, книжная
+    W, H = 11.69, 16.54                                   # A3, книжная (высота растёт, если текста много)
     fig = plt.figure(figsize=(W, H))
-    fy = lambda inch: 1 - inch / H                          # noqa: E731
+    geo = {"H": H}
+    fy = lambda inch: 1 - inch / geo["H"]                   # noqa: E731
     L0, R0, gap = 0.062, 0.014, 0.03
     w = (1 - L0 - R0 - (n - 1) * gap) / n
     col_in = w * W
-    fig.text(0.04, fy(0.22), "Набор метаповерхностей к патчу 2,45 ГГц с правой круговой поляризацией",
-             fontsize=16, weight="bold", color=INK, va="top")
     dates = sorted({it["mp"]["calc"]["date"] for it in ch["items"]} | {ch["base"]["chars"]["calc"]["date"]})
     rngs = sorted({it["mp"]["calc"]["range_text"] for it in ch["items"]} | {ch["base"]["chars"]["calc"]["range_text"]})
     lay = [it for it in ch["items"] if it.get("two_layer")]
@@ -1230,23 +1284,33 @@ def fig_summary(kit, path):
     mnt = "платы МП ставятся над ним на полиамидных (нейлон) втулках"
     if flat:
         mnt += " (%s прямо на плате патча)" % D.join_and([it["key"] for it in flat])
-    if lay and len(lay) == len(ch["items"]) and len(lay) > 1:
-        mnt += ", у каждой МП две платы одна над другой"
-    elif lay:
-        mnt += ", у %s две платы одна над другой" % D.join_and([it["key"] for it in lay])
+    by_n = {}
+    for it in lay:
+        by_n.setdefault(len(it.get("boards") or [1, 2]), []).append(it["key"])
+    if len(by_n) == 1 and len(lay) == len(ch["items"]) and len(lay) > 1:
+        mnt += ", у каждой МП %s одна над другой" % D.n_boards_text(next(iter(by_n)))
+    elif by_n:
+        mnt += ", " + ", ".join("у %s %s%s" % (D.join_and(ks), "по " if len(ks) > 1 else "", D.n_boards_text(nb_))
+                                for nb_, ks in sorted(by_n.items())) + " одна над другой"
     mesh_t = D.mesh_text(ch)                              # сетка по расчётам, как в паспорте и на наглядном листе
     cav = D.mesh_caveat(ch).replace("K_стU", KSTU)
+    rule = D.mark_rule(ch["items"], KSTU)               # одно правило отметок с наглядным листом и паспортом
     sub = ("Патч %s не меняется, %s. Расчёт CST Studio Suite 2026 (%s, %s, %s). Цветом показан патч с МП, серым "
            "патч без МП. Сплошные линии это КЭ на оси и правая КП, штриховые это худший КЭ в конусе 45° и левая КП "
-           "(кросс). Полоса это участок, содержащий f₀ (если его нет, стоит «нет»), совместная полоса это участок, "
+           "(у поляризационной МП в конусе наибольший |КЭ|, а левая КП не кросс). Полоса это участок, содержащий f₀ "
+           "(если его нет, стоит «нет»), совместная полоса это участок, "
            "где сразу %s ≤ 1,4 и КЭ на оси ≥ 0,7. Жирным выделены строки, по которым сделан вывод. Значение с МП "
            "зелёное, если оно лучше, чем у патча, жёлтое, если хуже при выполненном требовании, красное, если "
-           "требование не выполнено. Модель патча: %s. На видах сверху (все в одном масштабе) кольца МП (медь), под "
-           "ними контур патча (штрих), отверстия стоек, ключ или метка ориентации и точка питания.%s" % (
-               ch["patch"], mnt, mesh_t, " и ".join(rngs), " и ".join(dates), KSTU,
-               ch.get("patch_model") or D.PATCH_MODEL, (" " + cav + ".") if cav else ""))
+           "требование не выполнено. Не окрашены отличия меньше порога (%s) и величины, у которых «лучше» и «хуже» "
+           "не определены: %s. %s. "
+           "Модель патча: %s. На видах сверху (все в одном масштабе) кольца МП (медь), под "
+           "ними контур патча (штрих), отверстия стоек, %s и точка питания.%s" % (
+               ch["patch"], mnt, mesh_t, " и ".join(rngs), " и ".join(dates), KSTU, rule["thr"], rule["skip"],
+               rule["minima"], ch.get("patch_model") or D.PATCH_MODEL,
+               "ключ или метка ориентации" if any(b_.get("mark") and not (b_.get("key") or {}).get("use")
+                                                  for it_ in ch["items"] for b_ in (it_.get("boards") or [it_["board"]]))
+               else "ключ ориентации", (" " + cav + ".") if cav else ""))
     sub_lines = wrap_px(fig, sub, 0.93 * W, 9.2)
-    fig.text(0.04, fy(0.56), "\n".join(sub_lines), fontsize=9.2, color=INK2, va="top", linespacing=1.45)
     y_head = 0.56 + 0.2 * len(sub_lines) + 0.2
     sk = 1.95 if n <= 3 else 1.6
     # кегли столбцов: при четырёх и более МП столбцы уже, текст мельче, подписи строк таблицы переносятся
@@ -1280,7 +1344,16 @@ def fig_summary(kit, path):
                          for lab, a, b, bold in key_rows(it)])
     dt = (max(len(t_) for t_ in titles) - 1) * fs_t / 72 * 1.2                 # заголовок МП в две строки
     y_view = y_head + 0.25 + dt + 0.145 * fs_h / 8.4 * max(len(h_) for h_ in heads) + 0.12   # виды плат под шапками
-    y_desc = y_view + sk + 0.1
+    # виды сверху: один размер и один масштаб у всех плат листа, у МП из нескольких плат виды рядом с подписями
+    nl_max = max(len(e_["board"].get("layers") or [e_["board"]]) for e_ in items)
+    lim_all = max(max(float(e_["board"]["P"]["G"]), float(l_["Sm"])) for e_ in items
+                  for l_ in (e_["board"].get("layers") or [e_["board"]])) / 2 + 1.5
+    vgap = 0.12
+    sk_one = min(sk - 0.3, (col_in - vgap * (nl_max - 1)) / nl_max) if nl_max > 1 else sk
+    cap_fs = 8.0 if nl_max <= 2 else 7.4
+    cap_n = 2 if nl_max <= 2 else 3                      # строк подписи под видом платы
+    cap_h = cap_n * cap_fs * 1.2 / 72 + 0.02
+    y_desc = y_view + ((sk_one + cap_h + 0.06) if nl_max > 1 else sk) + 0.1
     y_verd = y_desc + lh_x * max(len(d) for d in descs) + 0.08
     y_tab = y_verd + lh_x * max(len(d) for d in verds) + 0.12
     RS = 0.168 * fs_x / 8.2
@@ -1288,6 +1361,13 @@ def fig_summary(kit, path):
     # строки графиков: над осью (заголовок строки, шкала f/f0, заголовок панели), под осью (подписи оси x)
     deco = [0.26 + 0.44, 0.28, 0.28, 0.28 + 0.24]
     below = [0.16, 0.16, 0.46, 0.46]
+    AH_MIN = 1.15                                         # высота строки графиков не меньше, дюйм
+    H = max(H, y_end + 0.2 + sum(deco) + sum(below) + 4 * AH_MIN + 0.62)
+    geo["H"] = H
+    fig.set_size_inches(W, H)
+    fig.text(0.04, fy(0.22), "Набор метаповерхностей к патчу 2,45 ГГц с правой круговой поляризацией",
+             fontsize=16, weight="bold", color=INK, va="top")
+    fig.text(0.04, fy(0.56), "\n".join(sub_lines), fontsize=9.2, color=INK2, va="top", linespacing=1.45)
     legend_top = H - 0.62
     t = y_end + 0.2
     ah = (legend_top - t - sum(deco) - sum(below)) / 4
@@ -1303,9 +1383,11 @@ def fig_summary(kit, path):
         ymaxK = max(ymaxK, rr.K[s].max())
     ytopK = float(np.clip(ymaxK * 1.04, 2.3, K_TOP))
     kelo = 0.0
+    pol_runs = [e["run"] for e in items if e["ch"]["kind"] == "pol" and e["run"].ke_cone_abs is not None]
     for rr in [e["run"] for e in items] + [base]:
         s = (rr.fa >= win[0]) & (rr.fa <= win[1])
-        kelo = min(kelo, rr.ke_cone[s].min(), rr.ke_axis[s].min())
+        kelo = min(kelo, rr.ke_cone[s].min() if rr not in pol_runs else rr.ke_cone_abs[s].min(),
+                   rr.ke_axis[s].min())
     kelo = max(-1.0, np.floor(kelo * 10) / 10 - 0.05)
     # пределы оси G_R по рабочей полосе с запасом 0,1 ГГц, выбросы вне неё уходят за ось (кривые обрезаются)
     gall, gal2 = [], []
@@ -1334,22 +1416,20 @@ def fig_summary(kit, path):
         fig.text(x0 + 0.013, fy(y_head + 0.25 + dt), "\n".join(heads[ci]), fontsize=fs_h, color=INK2, va="top",
                  linespacing=1.2)
         layers = e["board"].get("layers") or [e["board"]]
-        all_l = [l_ for e_ in items for l_ in (e_["board"].get("layers") or [e_["board"]])]
-        two_any = any(len(e_["board"].get("layers") or [e_["board"]]) > 1 for e_ in items)
-        lim_all = max(max(float(e["board"]["P"]["G"]), float(l_["Sm"])) for l_ in all_l) / 2 + 1.5
-        sk_one = min(sk - 0.3, (col_in - 0.12) / 2) if two_any else sk     # один размер вида у всех плат листа
         if len(layers) == 1:
             axs = fig.add_axes([x0 + (w - sk_one / W) / 2, fy(y_view + sk_one), sk_one / W, sk_one / H])
             draw_board(axs, e, lim=lim_all)
-        else:                                          # двухслойная МП: обе платы рядом, подпись под видом
-            sk2 = sk_one
+        else:                                          # МП из нескольких плат: платы рядом, подпись под видом
+            sk2, nl_ = sk_one, len(layers)
             for li, lay_ in enumerate(layers):
-                xl = x0 + (w - (2 * sk2 + 0.12) / W) / 2 + li * (sk2 + 0.12) / W
+                xl = x0 + (w - (nl_ * sk2 + (nl_ - 1) * vgap) / W) / 2 + li * (sk2 + vgap) / W
                 axs = fig.add_axes([xl, fy(y_view + sk2), sk2 / W, sk2 / H])
-                draw_board(axs, e, fs=7.0, layer=lay_, lim=lim_all)
+                draw_board(axs, e, fs=7.0 if nl_max <= 2 else 6.4, layer=lay_, lim=lim_all)
                 bj = it["boards"][li]
-                fig.text(xl + sk2 / W / 2, fy(y_view + sk2 + 0.02), "%s плата\n%s мм над патчем" % (
-                    bj["name"], D.fg(bj["gm"])), fontsize=8.0, color=INK2, ha="center", va="top", linespacing=1.2)
+                cap_ = ("%s плата\n%s мм над патчем" if cap_n == 2 else "%s плата\n%s мм\nнад патчем") % (
+                    bj["name"], D.fg(bj["gm"]))
+                fig.text(xl + sk2 / W / 2, fy(y_view + sk2 + 0.02), cap_, fontsize=cap_fs, color=INK2, ha="center",
+                         va="top", linespacing=1.2)
         for k_, ln in enumerate(descs[ci]):
             fig.text(x0, fy(y_desc + lh_x * k_), ln, fontsize=fs_x, color=INK2, va="top")
         vcol = WARN if it["errors"] else GOODC.get(it["verdict"]["status"], INK)
@@ -1362,14 +1442,14 @@ def fig_summary(kit, path):
         fig.text(cx[1], fy(y_tab), "с МП", fontsize=fs_x + 0.1, color=INK, weight="bold", va="top")
         fig.text(cx[2], fy(y_tab), "без МП", fontsize=fs_x + 0.1, color=INK, weight="bold", va="top")
         yk = y_tab + 0.19
-        mk_ = it["verdict"].get("marks") or {}
+        vd_ = it["verdict"]                             # отметки строк: pkg_mpdata.row_mark, как на наглядном листе
         for (lab, a, b, bold), rid in zip(rows_all[ci], [r_[3] for r_ in key_rows_ids(it)]):
             yy = fy(yk)
             wt_ = "bold" if bold else "normal"
             fig.text(cx[0], yy, "\n".join(lab), fontsize=fs_x, color=INK if bold else INK2, weight=wt_, va="top",
                      linespacing=1.15)
             # значение с МП окрашено по своему изменению (лучше зелёным, хуже красным), как на наглядном листе
-            acol = {"good": GOODC["есть"], "cost": GOODC["слабо"], "bad": GOODC["нет"]}.get(mk_.get(rid), INK)
+            acol = {"good": GOODC["есть"], "cost": GOODC["слабо"], "bad": GOODC["нет"]}.get(D.row_mark(vd_, rid), INK)
             fig.text(cx[1], yy, a, fontsize=fs_x, color=acol, weight=wt_, va="top", linespacing=1.15)
             fig.text(cx[2], yy, b, fontsize=fs_x, color=INK2, weight=wt_, va="top", linespacing=1.15)
             yk += RS * len(lab) + 0.01
@@ -1446,7 +1526,7 @@ def fig_summary(kit, path):
         ax.plot(base.fa, base.ke_axis, color=BASEC, lw=1.1, zorder=3)
         ax.plot(base.fa, base.ke_cone, color=BASEC, lw=0.9, ls=DASH, zorder=3)
         ax.plot(r.fa, r.ke_axis, color=col, lw=1.6, zorder=4)
-        ax.plot(r.fa, r.ke_cone, color=col, lw=1.2, ls=DASH, zorder=4)
+        ax.plot(r.fa, r.ke_cone_abs if r in pol_runs else r.ke_cone, color=col, lw=1.2, ls=DASH, zorder=4)
         thr(ax, D.KE_THR)
         thr(ax, 0, color=AXIS, ls="-", lw=0.7)
         ax.set_ylim(kelo, 1.04)
@@ -1490,7 +1570,9 @@ def fig_summary(kit, path):
                                  ((bm["right"], bm["lvl"]), [(4, 2, "left", "bottom"), (4, -2, "left", "top")])],
                            fontsize=8.5, must=False, record=False)         # ширина есть в заголовке панели
         missed += pl.missed
-    for ty, txt_ in zip(titles_y, ("Согласование, %s" % KSTU, "Поляризация, КЭ на оси и худший в конусе 45°",
+    for ty, txt_ in zip(titles_y, ("Согласование, %s" % KSTU, "Поляризация, КЭ на оси и худший в конусе 45°" + (
+            " (у %s наибольший |КЭ|)" % D.join_and([e["ch"]["key"] for e in items if e["run"] in pol_runs])
+            if pol_runs else ""),
                                    "КУ правой КП в зените $G_R$",
                                    "ДН на f₀, сечение φ = 0°, нормировка к максимуму правой КП")):
         fig.text(L0, fy(ty), txt_, fontsize=10, weight="bold", color=INK, va="top")
@@ -1498,7 +1580,7 @@ def fig_summary(kit, path):
          [Line2D([], [], color=BASEC, lw=1.1), Line2D([], [], color=INK2, lw=1.1, ls=DASH),
           Patch(color=BANDC), Line2D([], [], color=MUTED, lw=0.9, ls=DOT)]
     bands = sorted({D.band_text_ghz(e["ch"]["band"]) for e in items})
-    ll = [e["ch"]["label"] for e in items] + ["без МП (патч один)", "конус 45° и левая КП (кросс)",
+    ll = [e["ch"]["label"] for e in items] + ["без МП (патч один)", "конус 45° и левая КП",
                                               "рабочая полоса %s ГГц" % ", ".join(bands),
                                               "пороги %s 1,4 и 2,0, КЭ 0,7, уровень -3 дБ" % KSTU]
     fig.legend(hl, ll, loc="upper center", bbox_to_anchor=(0.5, fy(legend_top + 0.1)), ncol=4, fontsize=8.6,

@@ -6,7 +6,7 @@
                                (*.lok, Temp, SolCoef*, FieldSetFile*), пофайловая сверка с исходником и объём;
   <имя>_build_CST2024.bas      макрос для CST 2024 и новее, строит модель с нуля: патч целиком как в
                                thick_fr4\\make_bas.py (patchlib.build), история МП из mslib.ms_vba с параметрами
-                               варианта (у двухслойной МП обе платы, компоненты ms и msl), порт, мониторы и зонды
+                               варианта (у МП из двух или трёх плат все платы: компоненты msl, ms, mst), порт, мониторы и зонды
                                дальнего поля, сетка, решатель TD;
 и README.txt по-русски: состав (у каждого проекта плата или обе платы МП, полоса расчёта, мониторы, сетка), модель
 (крепление на втулках и винтах как в паспорте, в модели не учтено), как открыть, происхождение (только программа и
@@ -311,20 +311,25 @@ def bas_header(it, full, steps, params, mesh, same, gpu_src):
     else:
         title = EN_TITLE.get(str(it.get("title", "")).strip().lower(), tr(it.get("title", "")))
         if len(boards) > 1:
-            des = "MS boards %s (lower) and %s (upper)" % (des_ascii(it.get("designation_low") or ""),
-                                                           des_ascii(it.get("designation_top") or ""))
+            en_nm = {1: [""], 2: ["lower", "upper"], 3: ["lower", "middle", "upper"]}.get(len(boards), [])
+            dl = ["%s (%s)" % (des_ascii(it.get(D.DES_KEY[role]) or ""), nm_) for (role, _), nm_ in zip(boards, en_nm)]
+            des = "MS boards " + (", ".join(dl[:-1]) + " and " + dl[-1])
         else:
             des = "MS board %s" % des_ascii(it.get("designation", ""))
         hdr.append('Antenna 2.45 GHz RHCP with ring metasurface %s "%s" (%s%s, %s)' % (
             tr(it["key"]), title, des_ascii(it.get("assembly") or ASSEMBLY), tr(it.get("execution") or ""), des))
-    hdr.append("Patch as made (%s): ground board FR4 %s mm, air %s mm, patch board FR4 %s mm (patch copper at h = %s mm)," % (
-        des_ascii(PATCH_DES), en1(P["hb"]), en1(P["ga"]), en1(P["td"]), en1(P["h"])))
+    hdr.append("Patch, nominal 40.1 mm variant (%s, the variant of the built sample is not established): ground "
+               "board FR4 %s mm," % (des_ascii(PATCH_DES), en1(P["hb"])))
+    hdr.append("  air %s mm, patch board FR4 %s mm (patch copper at h = %s mm)," % (
+        en1(P["ga"]), en1(P["td"]), en1(P["h"])))
     hdr.append("  patch %s x %s mm, corners cut %s mm, center short, feed disc D%s mm, SMA + %s mm coax to the port." % (
         en_g(P["Lx"]), en_g(P["Ly"]), en_g(P["c"]), en_g(2 * P["rd"]), en_g(P["Lcx"])))
-    for role, B in boards:
+    en_names = {1: [""], 2: ["lower", "upper"], 3: ["lower", "middle", "upper"]}.get(len(boards), [""] * len(boards))
+    comp = {"low": "msl", "top": "ms", "top2": "mst", "single": "ms"}
+    for (role, B), en_ in zip(boards, en_names):
         g = ms_geom(B)
-        what = {"low": "Metasurface, lower board (component msl)", "top": "Metasurface, upper board (component ms)"}.get(
-            role, "Metasurface")
+        what = ("Metasurface, %s board (component %s)" % (en_, comp.get(role, "ms"))) if len(boards) > 1 else \
+            "Metasurface"
         hdr.append("%s: FR4 %s x %s x %s mm (eps %s, tanD %s), bottom %s mm above the patch copper," % (
             what, en_g(g["Sm"]), en_g(g["Sm"]), en1(g["tm"]), en_g(g["eps"]), en_g(g["tand"]), en1(g["gm"])))
         hdr += ["  " + x for x in textwrap.wrap(ms_text_en(g) + ".", 108, break_on_hyphens=False)]
@@ -667,7 +672,7 @@ def check_bas(path, params, steps, n_rings):
         got = 0
         if msd:
             for ln in msd[0]["code"]:
-                mm = re.match(r'^\.Name "([RQ]\d+_\d+)"$', ln.strip())      # R верхняя (единственная), Q нижняя
+                mm = re.match(r'^\.Name "([RQT]\d+_\d+)"$', ln.strip())     # R основная, Q нижняя, T третья плата
                 if mm:
                     got += 1
         info["колец"] = got
@@ -852,6 +857,14 @@ def ru_dates(ds):
 def readme(rows, kit, ignore, base_p, dates):
     P = base_p
     two = [r["key"] for r in rows if r.get("two")]
+    by_n = {}
+    for r in rows:
+        if r.get("two"):
+            by_n.setdefault(int(r.get("n_boards") or 2), []).append(r["key"])
+    multi_t = ""
+    if by_n:
+        multi_t = ", " + ", ".join("у %s %s%s" % (D.join_and(ks), "по " if len(ks) > 1 else "", D.n_boards_text(n_))
+                                   for n_, ks in sorted(by_n.items())) + " одна над другой"
     fmid = (float(P["fmin"]) + float(P["fmax"])) / 2
     ffs = sorted({f for r in rows for f in r["ff"]})
     f_lo = ffs[0] if ffs else fmid
@@ -859,8 +872,8 @@ def readme(rows, kit, ignore, base_p, dates):
     f_lo_hi = max(lows) if lows else f_lo
     L = ["02_CST. Расчётные модели антенны с метаповерхностями (%s)" % (kit.get("assembly") or ASSEMBLY), "",
          "Здесь лежат проекты CST Studio Suite 2026 с результатами расчёта и макросы, которые строят те же модели с нуля "
-         "в CST 2024 и новее. В каждой модели стоит изготовленный патч %s без изменений, над ним на расчётной высоте "
-         "плата метаповерхности (МП)%s." % (PATCH_DES, (", у %s две платы одна над другой" % ", ".join(two)) if two else ""),
+         "в CST 2024 и новее. В каждой модели стоит патч %s без изменений (%s), над ним на расчётной высоте "
+         "плата метаповерхности (МП)%s." % (PATCH_DES, D.PATCH_MODEL, multi_t),
          "", "СОСТАВ"]
     for k, r in enumerate(rows, 1):
         L.append("%d. %s.cst и папка %s, %s МБ." % (k, r["name"], r["name"], ru(r["copy"].get("mb", 0))))
@@ -888,8 +901,8 @@ def readme(rows, kit, ignore, base_p, dates):
           "В модели есть только платы МП, втулки и крепёж не учтены. На антенне плата МП стоит на полиамидных (нейлон) "
           "втулках ⌀5/⌀2,7 мм длиной, равной зазору, поставленных на угловые отверстия платы патча над стойками "
           "(верхние винты антенны снимаются), и крепится полиамидными винтами М2,5 или шпильками М2,5 с гайками, "
-          "ввинченными в стойки антенны. У МП из двух плат втулки стоят в два яруса (под нижней платой и между "
-          "платами), винт или шпилька одни на обе платы. Длины втулок и крепежа даны в паспорте.",
+          "ввинченными в стойки антенны. У МП из нескольких плат втулки стоят ярусами (под нижней платой и между "
+          "платами), винт или шпилька одни на все платы. Длины втулок и крепежа даны в паспорте.",
           "Порт волноводный в конце кабеля, S-параметры нормированы к 50 Ом. Границы открытые, нижняя граница проходит "
           "по плоскости порта." + ((
               " При расчёте CST предупреждает, что опорная частота открытой границы (%s ГГц, середина полосы расчёта) "
@@ -905,6 +918,9 @@ def readme(rows, kit, ignore, base_p, dates):
           "CST 2026 и новее. Открыть файл .cst, папка с тем же именем должна лежать рядом. Результаты уже посчитаны.",
           "CST 2024. Создать пустой проект (File, New Project, MW & RF & Optical), затем Home, Macros, Run VBA Macro и "
           "выбрать файл .bas. Модель строится в History List. После этого запустить расчёт (Simulation, Start).",
+          "Заголовок и комментарии в макросах написаны латиницей (по-английски), без русских букв, чтобы файл .bas "
+          "одинаково открывался в редакторе VBA CST при любой кодировке системы. То же описание моделей по-русски "
+          "дано в этом файле (разделы СОСТАВ и МОДЕЛЬ).",
           "Видеокарта. %s В макросах ускорение выключено, на процессоре расчёт идёт в несколько раз дольше. Чтобы "
           "включить ускорение, в начале макроса заменить useGPU = False на useGPU = True." % (
               "Исходные проекты считались на видеокарте." if all(r["gpu"] for r in rows) else
@@ -921,7 +937,9 @@ def readme(rows, kit, ignore, base_p, dates):
           "результаты открываются без них." % (", ".join(ignore), ru(sum(r["copy"].get("dropped_mb", 0) for r in rows),
                                                                     1)), "",
           "ПРОИСХОЖДЕНИЕ",
-          "Проекты CST Studio Suite 2026, расчёты %s. Параметры патча во всех моделях совпадают с изготовленным." %
+          "Проекты CST Studio Suite 2026, расчёты %s. Параметры патча во всех моделях одни и те же: номинальный "
+          "вариант 40,1 мм по документации патча, какой из вариантов патча установлен в изготовленном образце, не "
+          "установлено." %
           ru_dates(dates)]
     if all(r["same"] for r in rows):
         L.append("Шаги истории в макросах совпадают построчно с историей проектов.")
@@ -931,12 +949,12 @@ def readme(rows, kit, ignore, base_p, dates):
     for r in rows:
         if r.get("small"):
             L.append("У %s размеры в расчёте отличаются от чертежей не больше чем на %s мм (%s), это меньше допуска "
-                     "изготовления." % (r["key"], ru_g(D.GEOM_TOL), "; ".join(r["small"])))
+                     "изготовления." % (r["key"], ru_g(D.GEOM_TOL), ", ".join(r["small"])))
     return "\r\n".join(L) + "\r\n"
 
 
 def board_lines_ru(bi, it):
-    """Строки README о платах МП (по описанию набора): у двухслойной обе платы."""
+    """Строки README о платах МП (по описанию набора): у МП из нескольких плат каждая плата."""
     out = []
     layers = bi["layers"]
     for L_ in layers:
@@ -1083,11 +1101,12 @@ def build(kit_path, out, mesh_mode="project", base=True, allow_mismatch=False, m
             bi = D.board_info(it.get("params") or mp)          # описание плат по набору (как на чертежах)
             two = bool(bi["two"])
             if two:
-                for L_, k_ in zip(bi["layers"], ("designation_low", "designation_top")):
-                    L_["designation"] = it.get(k_) or ""
-                head = "%s, %s. Антенна %s%s с %s из двух плат, нижняя %s и верхняя %s." % (
+                for L_ in bi["layers"]:
+                    L_["designation"] = it.get(D.DES_KEY.get(L_["role"], "designation")) or ""
+                head = "%s, %s. Антенна %s%s с %s из %s: %s." % (
                     it["key"], it.get("title", ""), kit.get("assembly") or ASSEMBLY, ex, it["key"],
-                    it.get("designation_low") or "-", it.get("designation_top") or "-")
+                    {2: "двух плат", 3: "трёх плат"}.get(len(bi["layers"]), "%d плат" % len(bi["layers"])),
+                    D.join_and(["%s %s" % (L_["name"], L_["designation"] or "-") for L_ in bi["layers"]]))
             else:
                 head = "%s, %s. Антенна %s%s с платой %s %s." % (
                     it["key"], it.get("title", ""), kit.get("assembly") or ASSEMBLY, ex, it["key"],
@@ -1101,6 +1120,7 @@ def build(kit_path, out, mesh_mode="project", base=True, allow_mismatch=False, m
                          n_steps=b_info.get("шагов", 0), bas_info=b_info, project_cmp=c_info, copy=p_info,
                          cells=solver_cells(m), t_min=m.get("t_min"), gpu=gpu_src, same=same, ru=ru_lines,
                          rings=n_rings, errors=e_it, warnings=w_it, mesh=mesh, ff=ff, two=two, small=small,
+                         n_boards=(len(D.board_params(full)) if full.get("ms") else 0),
                          frange=(float(full["fmin"]), float(full["fmax"])), date=dates[-1] if dates else ""))
         ffs_all.append(tuple(ff))
         meshes.append(tuple(sorted(mesh.items())))

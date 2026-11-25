@@ -1,0 +1,8 @@
+[
+ ["e_chip0402", {}],
+ ["e_wire", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0}],
+ ["e_strap", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.30, "jterm": 0.15, "jh": 0.03, "jtk": 0.03, "jair": 0.0, "jeps": 1.0}],
+ ["e_chip0201", {"jtype": "top", "pjx": 0.30, "pjy": 0.25, "lj": 0.55, "jw": 0.30, "jterm": 0.15, "jh": 0.26, "jtk": 0.02, "jair": 0.03, "jeps": 9.8}],
+ ["e_via", {"jtype": "via", "pjx": 0.40, "pjy": 0.40, "lj": 0.75}],
+ ["e_strap_L20", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.30, "jterm": 0.15, "jh": 0.03, "jtk": 0.03, "jair": 0.0, "jeps": 1.0, "L": 2.0}]
+]

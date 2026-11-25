@@ -1,0 +1,10 @@
+[
+ ["d_base", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "fmin": 2.0, "fmax": 22.0}],
+ ["d_mask", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "fmin": 2.0, "fmax": 22.0, "mask": 1}],
+ ["d_hov6", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "fmin": 2.0, "fmax": 22.0, "hov": 0.6}],
+ ["d_lt05", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "fmin": 2.0, "fmax": 22.0, "lt": 0.5}],
+ ["d_wb15", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "fmin": 2.0, "fmax": 22.0, "wb": 0.15}],
+ ["d_s16", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.80, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "fmin": 2.0, "fmax": 22.0, "s": 0.16}],
+ ["d_w18", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "fmin": 2.0, "fmax": 22.0, "w": 0.18}],
+ ["d_L6", {"jtype": "top", "pjx": 0.30, "pjy": 0.20, "lj": 0.70, "jw": 0.15, "jterm": 0.15, "jh": 0.15, "jtk": 0.10, "jair": 0.0, "jeps": 1.0, "fmin": 2.0, "fmax": 22.0, "L": 6.0}]
+]
