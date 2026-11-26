@@ -692,12 +692,21 @@ def sec_assembly(ch):
         ov_t = fc(min(ov), 1) if max(ov) - min(ov) < 0.05 else "%s...%s" % (fc(min(ov), 1), fc(max(ov), 1))
         steps.append("%sавернуть на шпильки полиамидные гайки М2,5 до прилегания, без усилия, конец шпильки выходит "
                      "из гайки примерно на %s мм." % (("У %s н" % ks(studs)) if screws else "Н", ov_t))
-    # высоты плат после сборки (замечание контроля): отклонения длин втулок складываются по ярусам
+    # высоты плат после сборки (замечание контроля): высота платы над платой патча накопительная, допуск каждой платы
+    # по посчитанным отклонениям её высоты (поле tol набора, раздел 5), а не одно число в коде
     hts = [(it["key"], [float(b["gm"]) for b in boards_of(it) if b.get("gm") is not None]) for it in items]
     hts = [(k, h) for k, h in hts if h]
     if hts and hasattr(D, "height_check_text"):
+        tol_w, ref_w = "", ""
+        if hasattr(D, "height_tols"):
+            ents = [(it["key"], [b.get("name") or "" for b in boards_of(it)],
+                     D.height_tols(it.get("tol"), [b.get("name") or "" for b in boards_of(it)])) for it in items]
+            tol_w = D.height_tol_words(ents, ex_lead="не больше ")
+            if any(D.H_TOL_LABEL.match(str(t.get("label") or "")) and not t.get("missing")
+                   for it in items for t in it.get("tol") or []):
+                ref_w = "(такие отклонения высот посчитаны в разделе%s5)" % NB
         hc = D.height_check_text("(по низу каждой платы снизу вверх %s, как в разделе 2)" % ", ".join(
-            "у %s %s мм" % (k, " / ".join(fg(x) for x in h)) for k, h in hts))
+            "у %s %s мм" % (k, " / ".join(fg(x) for x in h)) for k, h in hts), tol_w, ref_w)
         steps.append(cap(hc) + ".")
     steps += ["Металлический крепёж не применять, он искажает поле. Ввинчивание в стойку %s...%s мм, у каждой МП "
               "указано ниже." % (fc(D.ENGAGE_MIN, 1), fc(D.ENGAGE_MAX, 1)),

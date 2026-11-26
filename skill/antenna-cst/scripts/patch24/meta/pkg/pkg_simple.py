@@ -1671,6 +1671,12 @@ def mount_note(it):
     a = mt.get("alt") if mt.get("fastener") == "stud" else None
     if a:                                   # допустимая замена шпильки, как в паспорте (раздел 2) и ТТ СБ
         s += " Если нет полиамидного прутка для шпилек, допустимая замена из полиамидных стоек М2,5: %s." % a["short"]
+        # стойки у платы с медью колец близко к отверстию (замечание контроля): ограничение размера под ключ, одни
+        # правила и данные с паспортом и ТТ СБ (pkg_mpdata.fastener_subst, it["alt_lims"] из build)
+        for q in it.get("alt_lims") or []:
+            s += (" Стойки %s %s берут с размером под ключ не больше %s мм (медь колец этой платы в %s мм от оси "
+                  "отверстия)." % ("над" if q["up"] else "под", ("%s платой" % D.name_gen(q["name"])) if q["name"]
+                                   else "платой МП", D.fg(q["d"]), D.fc(q["hc"], 1)))
     return s
 
 
@@ -2187,6 +2193,12 @@ def build(kit_path, out_dir, chars_path=None, draft=False):
     head = "Патч 2,45 ГГц с правой КП и набор метаповерхностей для лабораторной работы (%s)" % kit.get("assembly",
                                                                                                      ASSEMBLY)
     parts = D.parts_of(ch)
+    # ограничения допустимой замены крепежа у плат, где медь колец близко к отверстию (одни правила и данные с
+    # паспортом и ТТ СБ, pkg_mpdata.fastener_subst): стойки колонок у такой платы в абзаце крепления МП (mount_note)
+    sub = D.fastener_subst(D.subst_entries(ch), parts, (ch.get("base") or {}).get("f0") or D.F0) \
+        if hasattr(D, "fastener_subst") else None
+    for it in items:
+        it["alt_lims"] = [q for q in ((sub or {}).get("limits") or []) if q["key"] == it["key"] and q.get("alt")]
     # два листа, если правый столбец листа 1 не мельче FS_MIN1 и виды сверху на нём в М 1:1, иначе три (виды сверху
     # всех плат на отдельном листе 2, характеристики на листе 3)
     fs1 = fit_font(raw, items, parts, COL_BOTTOM)

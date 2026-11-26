@@ -1583,7 +1583,8 @@ def z_levels(d):
 def h_dims(d, letters):
     """Размеры зазоров справа снизу вверх: [(плата, надпись)]; h1, h2 у плат под верхней (снизу вверх), h у верхней
     или единственной; у платы, лежащей прямо на плате патча, размера нет. Размеры не справочные: их обеспечивают
-    подбором втулок с отклонением ±H_CHECK_TOL (пункт ТТ, замечание контроля о сложении допусков втулок по ярусам)."""
+    подбором втулок или стоек с отклонением по посчитанным отклонениям высоты платы (pkg_mpdata.height_tols, пункт ТТ;
+    высота накопительная, отклонения втулок и плат под платой складываются)."""
     out = []
     for i, b in enumerate(d["boards"]):
         if b["h"] < 0.05:
@@ -2254,19 +2255,50 @@ def sb_tt(D):
         t.append("На шпильки навернуть гайки поз. %d до прилегания без усилия." % studs[0]["pos_nut"])
     hl = [lab for d in D for _, lab in h_dims(d, True)]
     if hl:
-        # высоты плат над платой патча: отклонения длин втулок складываются по ярусам, а допуски МП считались на
-        # ±0,5 мм высоты платы (замечание контроля), поэтому размеры h не справочные и обеспечиваются подбором втулок
+        # высоты плат над платой патча накопительные (втулки и толщины плат под платой), поэтому размеры h не
+        # справочные и обеспечиваются подбором втулок, а в колонках из стоек по пункту о них и стоек; предельное
+        # отклонение каждого размера по посчитанным отклонениям высоты этой платы (поле tol набора,
+        # pkg_mpdata.height_tols, замечание контроля: у нижней платы МП-1 считалось ±0,3 мм)
         hs = sorted(set(hl), key=lambda s_: (s_ == "h", s_))
-        t.append("%s обеспечить подбором втулок, предельное отклонение ±%s мм." % (
+        alt_any = bool(studs) and all((d["mt"].get("alt") or {}).get("tt") or (d["mt"].get("alt") or {}).get("short")
+                                      for d in studs)
+        pairs = []
+        for d in D:
+            nms = [b["name"] for b in d["boards"]]
+            tl = mpd().height_tols(d["it"].get("tol"), nms) if hasattr(mpd(), "height_tols") else \
+                [float(getattr(mpd(), "H_CHECK_TOL", 0.5))] * len(nms)
+            for b, lab in h_dims(d, True):
+                i_ = next(i for i, b_ in enumerate(d["boards"]) if b_ is b)
+                pairs.append(((lab if len(D) > 1 else b["name"], d), tl[i_]))
+        if hasattr(mpd(), "tol_split"):
+            base_t, ex_t = mpd().tol_split(pairs)
+        else:
+            base_t, ex_t = float(getattr(mpd(), "H_CHECK_TOL", 0.5)), []
+        segs = []
+        for v, ws in ex_t:
+            if len(D) == 1:                    # одно исполнение: высоты без букв, исключения по именам плат
+                nm_ = ["%s платы" % NAME_GEN.get(w, w) if w else "платы" for w, _ in ws]
+                segs.append("%s ±%s мм" % (", ".join(nm_[:-1]) + " и " + nm_[-1] if len(nm_) > 1 else nm_[0],
+                                           f2(v, 1)))
+                continue
+            grp = {}
+            for lab in sorted({w for w, _ in ws}, key=lambda s_: (s_ == "h", s_)):
+                ds = [d for w, d in ws if w == lab]
+                have = [d for d in D if any(l_ == lab for _, l_ in h_dims(d, True))]
+                grp.setdefault("" if len(ds) == len(have) else exs_text(ds, prep=True), []).append(lab)
+            for wh, labs in grp.items():
+                segs.append("размер%s %s%s ±%s мм" % ("а" if len(labs) == 1 else "ов", ", ".join(labs),
+                                                      (" в " + wh) if wh else "", f2(v, 1)))
+        t.append("%s обеспечить подбором втулок%s, предельное отклонение ±%s мм%s." % (
             ("Размеры " + ", ".join(hs)) if len(D) > 1 else "Высоты плат над платой патча",
-            f2(getattr(mpd(), "H_CHECK_TOL", 0.5), 1)))
+            " или стоек" if alt_any else "", f2(base_t, 1), "".join(", " + s_ for s_ in segs)))
     if studs:
         alts = [(d["key"], (d["mt"].get("alt") or {}).get("tt") or (d["mt"].get("alt") or {}).get("short"))
                 for d in studs]
         if all(a for _, a in alts):             # допустимая замена шпильки, как в паспорте и на наглядном листе
             t.append("Допускается при отсутствии полиамидного прутка М2,5 вместо шпилек, гаек и втулок между платами "
                      "ставить колонки из полиамидных стоек М2,5 вилка-розетка (ВР, хвостовик %s мм) и розетка-розетка "
-                     "(РР) с винтом М2,5×%d сверху, ярусы снизу вверх. %s." % (
+                     "(РР) с полиамидным винтом М2,5×%d сверху, ярусы снизу вверх. %s." % (
                          f2(getattr(mpd(), "ALT_TAIL", 6.0)), getattr(mpd(), "ALT_TOP", 6), ". ".join(
                              "%s: %s" % (k, a) for k, a in alts)))
             alt_n = len(t)
@@ -2710,7 +2742,7 @@ def readme(out_dir, asm, D, listing):
                   for i_, t_ in enumerate(d["tiers"])]
             mnt = ", ".join("%s %s" % (w_, tier_text(t_)) for w_, t_ in zip(wh, d["tiers"]))
             mnt = mnt[:1].upper() + mnt[1:] + "."
-            gaps = "Зазоры %sh %s мм" % ("".join("h%d %s мм, " % (i_ + 1, f2(b["h"]))
+            gaps = "Высоты плат над платой патча %sh %s мм" % ("".join("h%d %s мм, " % (i_ + 1, f2(b["h"]))
                                                  for i_, b in enumerate(d["boards"][:-1])), f2(d["boards"][-1]["h"]))
         else:
             head = "  %s %s, %s, плата %s." % (d["key"], d["title"], ex, bl[0])
