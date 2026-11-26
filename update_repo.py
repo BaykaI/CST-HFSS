@@ -229,7 +229,8 @@ if os.environ.get("UPDATE_REPO_STAGE_ONLY") == "1":    # проверка пер
     print("в индексе %d файлов, коммит и отправка не выполнялись (UPDATE_REPO_STAGE_ONLY=1)" % len(staged))
     sys.exit(0)
 git("-c", "user.name=Константин", "-c", "user.email=noreply@local", "commit", "-q", "-m",
-    msg + "\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>")
+    msg if "Co-Authored-By:" in msg                     # строку соавторства передаёт вызывающий (своя модель)
+    else msg + "\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>")
 p = git("push", "-q", "origin", "main", check=False)
 if p.returncode != 0:
     sys.exit("push не прошёл (кто-то успел отправить раньше?) — повторить запуск, без --force:\n" + p.stderr)
