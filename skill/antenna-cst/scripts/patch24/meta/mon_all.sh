@@ -4,7 +4,7 @@
 M=/c/WORK/patch24/meta
 L=/c/WORK/lange/progress.log
 declare -A N
-for f in $L $M/runs_q5.log $M/runs_optq5.log $M/opt_*.log; do [ -f "$f" ] && N[$f]=$(wc -l < "$f"); done
+for f in $L $M/runs_q6.log $M/runs_optq6.log $M/opt_*.log; do [ -f "$f" ] && N[$f]=$(wc -l < "$f"); done
 t0=$(date +%s); k=0; c=0
 while true; do
   if [ -f $L ]; then
@@ -17,10 +17,10 @@ while true; do
       N[$L]=$m
     fi
   fi
-  for f in $M/runs_q5.log $M/runs_optq5.log; do
+  for f in $M/runs_q6.log $M/runs_optq6.log; do
     [ -f "$f" ] || continue
     n=${N[$f]:-0}; m=$(wc -l < "$f")
-    if [ $m -gt $n ]; then sed -n "$((n+1)),${m}p" "$f" | grep -E "ОШИБКА|Traceback|конец|остановлено|  (D3|B3|G3|H3|F[0-9A-Za-z]*|X_|FIN|TOL)[^ ]* \|" | sed -E "s/^/МП: /" | cut -c1-200; N[$f]=$m; fi
+    if [ $m -gt $n ]; then sed -n "$((n+1)),${m}p" "$f" | grep -E "ОШИБКА|Traceback|конец|остановлено|  (K[0-9A-Za-z]*|W[0-9A-Za-z]*|FIN|TOL)[^ ]* \|" | sed -E "s/^/МП: /" | cut -c1-200; N[$f]=$m; fi
   done
   for f in $M/opt_*.log; do
     [ -f "$f" ] || continue

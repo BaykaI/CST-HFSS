@@ -105,7 +105,7 @@ def evaluate(mode, d, W=None):
         D = d["DR"].get(2.45, 7.5)
         J = (-W["wG"] * (G - 7.0) + W["wE"] * max(0, 0.7 - Ea) + W["wK"] * max(0, Kmax - 1.6))
         s.update(Eax_min=Ea, G_mean=G, D=D)
-    elif mode in ("bw2", "dir2", "lp2", "bw3", "lp3", "dir3", "lp4", "lh1"):
+    elif mode in ("bw2", "dir2", "lp2", "bw3", "lp3", "dir3", "lp4", "lh1", "kbw"):
         return evaluate2(mode, d, W)
     else:
         raise ValueError(mode)
@@ -226,6 +226,18 @@ def evaluate2(mode, d, W=None):
              + 5.0 * max(0.0, Kmax - 1.40) + (1.5 * max(0.0, abs(cE - 2.455) - 0.02) / 0.03 if cE else 1.5)
              + 0.5 * dmin / 0.05)
         s.update(G_mean=G, D245=D, wE=wE, E07=bE, Ecore_min=Ec)
+    elif mode == "kbw":
+        # 25.11 10:25, пользователь: «первая должна давать шире полосу по КСВН». Главное - ширина связной полосы
+        # K_стU <= 1,4 вокруг f0 (у патча 231 МГц) и K_стU <= 2 (375 МГц); рабочая полоса целиком внутри с K_стU <= 1,3;
+        # КП патча сохранена (КЭ >= 0,7 на оси в 2,42-2,48, полоса КЭ не уже 60 МГц)
+        w2, b2 = band_width(f, k <= 2.0)
+        wE, bE = band_width(fa, ax >= 0.7)
+        Ec = float(inband(fa, ax, 2.42, 2.48).min())
+        G = float(np.mean([gl(d, "GR", q) for q in (2.40, 2.45, 2.50)]))
+        wke = float(W.get("wE", 1.0))                       # вес требований к КП (0 - только согласование)
+        J = (-wK / PATCH["wK"] - 0.3 * w2 / 0.375 + 6.0 * max(0.0, Kmax - 1.30)
+             + wke * (5.0 * max(0.0, 0.70 - Ec) + 2.0 * max(0.0, 0.06 - wE) / 0.06) + 0.3 * max(0.0, PATCH["G"] - 0.3 - G))
+        s.update(w2=w2, K2=b2, wE=wE, E07=bE, Ecore_min=Ec, G_mean=G)
     else:
         raise ValueError(mode)
     s["J"] = float(J)

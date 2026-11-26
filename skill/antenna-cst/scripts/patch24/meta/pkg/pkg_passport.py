@@ -12,6 +12,7 @@ r"""ПАСПОРТ.txt набора метаповерхностей (МП) к �
 фотошаблонов по платам). Служебных сведений (теги прогонов, пути, имена скриптов) в паспорте нет, они в журнале --log.
 Код выхода 0; 2 при ошибках сборки (файл не пишется, с --draft пишется с пометкой пробного выпуска) или тире в тексте."""
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -30,10 +31,20 @@ def nb(s):
     return s.replace(" ", NB)
 
 
+# число и единица измерения, «поз.», «п.», «табл.», «рис.» и номер не разрываются переносом строки (как в методических
+# указаниях, pkg_lab.Doc.rich)
+NB_UNIT = re.compile(r"(\d) (?=(?:(?:мм|см|мкм|МГц|ГГц|дБи|дБм|дБ|Ом|нс|мин|м|шт|ч)(?![А-Яа-яёЁ])|%|°))")
+NB_ABBR = re.compile(r"(?<![\w.])([Пп]оз\.|[Пп]\.|[Тт]абл\.|[Рр]ис\.) (?=\d)")
+
+
+def nb_text(s):
+    return NB_ABBR.sub("\\1" + NB, NB_UNIT.sub("\\1" + NB, s))
+
+
 # ------------------------------------------------------------------ текст
 def wrap_words(s, width):
     out = []
-    for para in str(s).split("\n"):
+    for para in nb_text(str(s)).split("\n"):
         cur = ""
         for w in para.split(" "):
             if cur and len(cur) + 1 + len(w) > width:
@@ -310,7 +321,8 @@ def sec_parts(ch):
     fast = ("одна шпилька М2,5 на стойку с гайкой сверху" if all_stud else
             "один винт М2,5 на стойку%s" % ((" (у %s шпилька М2,5 с гайкой сверху)" % D.join_and(studs)) if studs
                                            else ""))
-    L += para("Крепёж каждой МП только полиамидный (нейлон), металлический крепёж искажает поле. На каждую из 4 стоек "
+    L += para("Крепёж каждой МП только пластмассовый, основной вариант полиамид (нейлон), допустимые замены ниже, "
+              "металлический крепёж искажает поле. На каждую из 4 стоек "
               "антенны ставят втулки без резьбы ⌀5 мм с отверстием ⌀2,7 мм, их общая длина равна зазору (у МП из "
               "нескольких плат ярусами, под нижнюю плату и между платами). %s%s. Сквозь платы МП, втулки и плату "
               "патча %s мм "
@@ -343,7 +355,17 @@ def sec_parts(ch):
             L += para("Проверка составных втулок по высотам набора: %s. Втулки одинаковой длины у разных МП "
                       "взаимозаменяемы." % ", ".join(chk), indent=4)
     L += alt_lines(ch, indent=4)
+    L += subst_lines(ch, rows_p, indent=4)
     return L + [""]
+
+
+def subst_lines(ch, rows_p, indent=4):
+    """Допустимые замены крепежа (одни правила и данные с примечанием методических указаний и ТТ СБ):
+    pkg_mpdata.fastener_subst, позиции по составу (rows_p)."""
+    alt = any(it["mount"].get("alt") for it in ch["items"] if it["mount"].get("fastener") == "stud")
+    s = D.fastener_subst(D.subst_entries(ch), rows_p, ch["base"]["f0"],
+                         cols_ref=" (колонки каждой МП описаны выше)" if alt else "")
+    return para("%s. %s" % (s["head"], s["text"]), indent=indent) if s else []
 
 
 def alt_lines(ch, indent=4):
@@ -491,6 +513,9 @@ def conclusion(it):
                                                                               D.sgn_int(1000 * (fa - fb))))
     if s:
         out.append("Подробно: %s." % ", ".join(s))
+    elif k == "wide" and v.get("detail"):
+        # из чего состоит расширение полосы: подъём K_стU между двумя минимумами и сдвиг каждого края (из данных)
+        out.append("Подробно: %s." % D._join_sent(v["detail"]))
     for hd, lst in D.verdict_parts(v):
         out.append("%s: %s." % (hd, D._join_sent(lst)))
     return out
@@ -507,7 +532,8 @@ def sec_chars(ch):
               "%s мм, ёмкостный диск ⌀%s мм, центральная закоротка, фланец SMA %s мм и кабель %s мм. FR4 ε %s, "
               "tg δ %s. Полоса это участок всего диапазона расчёта (он указан у каждого расчёта ниже), содержащий "
               "f₀, края по интерполяции пересечения порога. Если такого участка нет, пишется «нет», ближайший участок "
-              "и перекрытие условия с рабочей полосой. Ширина полосы в процентах от её средней частоты. Совместная "
+              "и перекрытие условия с рабочей полосой. Ширина полосы в МГц это разность её напечатанных краёв (края "
+              "округлены до 1 МГц), в процентах она дана от средней частоты полосы. Совместная "
               "полоса это участок с f₀, где одновременно K_стU ≤ 1,4 и КЭ на оси ≥ 0,7, то есть где антенна сразу и "
               "согласована, и излучает круговую поляризацию. Минимумы "
               "K_стU ищутся во всём диапазоне расчёта, минимумы с K_стU больше %s (сильное рассогласование) не "
@@ -521,12 +547,12 @@ def sec_chars(ch):
               "большой оси эллипса поляризации в зените, при |КЭ| больше %s она не определена (эллипс почти круг). "
               "В выводах по расчёту характеристика названа сохранённой, если её отличие от патча не больше порога: "
               "%s. Отличие больше порога названо в пунктах «лучше, чем у патча» или «хуже, чем у "
-              "патча». Не оцениваются величины, у которых «лучше» и «хуже» не определены: %s. %s. Это же правило и "
+              "патча». Не оцениваются величины, у которых «лучше» и «хуже» не определены: %s. %s. %s. Это же правило и "
               "те же оценки у окраски сводного и наглядного листов.%s" % (
                   D.mesh_text(ch, word=False), ch.get("patch_model") or D.PATCH_MODEL,
                   fg(P["hb"]), fg(P["ga"]), fg(P["Lx"]), fg(P["Ly"]), fg(P["c"]), fg(2 * P["rd"]), fg(P["fl"]),
                   fg(P["Lcx"]), fc(P["eps"], 1), fc(P["tand"], 3), fc(D.MIN_SHOW_K, 0), fc(D.TAU_KE_MAX, 1),
-                  rule["thr"], rule["skip"], rule["minima"], (" " + cav + ".") if cav else ""))
+                  rule["thr"], rule["skip"], rule["minima"], rule["three"], (" " + cav + ".") if cav else ""))
     L.append("")
     for n, it in enumerate(items):
         bs = boards_of(it)
@@ -666,6 +692,13 @@ def sec_assembly(ch):
         ov_t = fc(min(ov), 1) if max(ov) - min(ov) < 0.05 else "%s...%s" % (fc(min(ov), 1), fc(max(ov), 1))
         steps.append("%sавернуть на шпильки полиамидные гайки М2,5 до прилегания, без усилия, конец шпильки выходит "
                      "из гайки примерно на %s мм." % (("У %s н" % ks(studs)) if screws else "Н", ov_t))
+    # высоты плат после сборки (замечание контроля): отклонения длин втулок складываются по ярусам
+    hts = [(it["key"], [float(b["gm"]) for b in boards_of(it) if b.get("gm") is not None]) for it in items]
+    hts = [(k, h) for k, h in hts if h]
+    if hts and hasattr(D, "height_check_text"):
+        hc = D.height_check_text("(по низу каждой платы снизу вверх %s, как в разделе 2)" % ", ".join(
+            "у %s %s мм" % (k, " / ".join(fg(x) for x in h)) for k, h in hts))
+        steps.append(cap(hc) + ".")
     steps += ["Металлический крепёж не применять, он искажает поле. Ввинчивание в стойку %s...%s мм, у каждой МП "
               "указано ниже." % (fc(D.ENGAGE_MIN, 1), fc(D.ENGAGE_MAX, 1)),
               "Для замены МП %s, снять платы и втулки. Для работы без МП вернуть на место исходные верхние винты "
@@ -700,16 +733,22 @@ def _tol_cols(kind):
         r = t.get("KE_axis_range")
         return "н/д" if not r else "%s...%s" % (fc(r[0], 2), fc(r[1], 2))
     cols = [("Вариант", 38, None), ("K_стU макс.", 7, lambda t, ref, f0: fc(t["K_max"]["K"], 2))]
+    if kind == "wide":
+        # между двумя минимумами K_стU поднимается («горб»): пока он не выше 1,4, полоса K_стU ≤ 1,4 не рвётся
+        cols = [("Вариант", 30, None), cols[1],
+                ("K_стU между мин.", 7, lambda t, ref, f0: fcn((t.get("K_hump") or {}).get("K"), 2))]
     if kind == "pol":
         cols += [("КЭ на оси на опорных частотах", 18, lambda t, ref, f0: trio(t["KE_axis_at"], ref)),
                  ("КЭ на оси в полосе", 11, kerng),
                  ("Мин. K_стU, МГц", 9, kmin),
                  ("Полоса K_стU ≤ 1,4", 9, lambda t, ref, f0: mhz(t.get("K_band_14")))]
     elif kind == "wide":
-        cols += [("КЭ на оси на опорных частотах", 18, lambda t, ref, f0: trio(t["KE_axis_at"], ref)),
-                 ("Совм. полоса", 8, lambda t, ref, f0: mhz(t.get("joint"))),
+        # свойство широкополосной МП это полоса согласования (полосы K_стU ≤ 1,4 и ≤ 2), сохраниться должна круговая
+        # поляризация на оси (КЭ на опорных частотах и полоса КЭ ≥ 0,7)
+        cols += [("Полоса K_стU ≤ 1,4", 11, lambda t, ref, f0: mhz(t.get("K_band_14"))),
+                 ("Полоса K_стU ≤ 2", 9, lambda t, ref, f0: mhz(t.get("K_band_20"))),
+                 ("КЭ на оси на опорных частотах", 18, lambda t, ref, f0: trio(t["KE_axis_at"], ref)),
                  ("КЭ ≥ 0,7 на оси", 9, lambda t, ref, f0: mhz(t.get("KE_band_axis"))),
-                 ("Мин. K_стU, МГц", 9, kmin),
                  ("G_R, дБи", 6, lambda t, ref, f0: fcn(t.get("GR_f0"), 2))]
     else:
         cols += [("КЭ на оси на опорных частотах", 18, lambda t, ref, f0: trio(t["KE_axis_at"], ref)),
@@ -727,6 +766,8 @@ def _tol_self(it):
                 KE_band_axis=(E.get("band_axis_0.7") or {}).get("mhz"), KE_cone_min=E.get("cone_min_band"),
                 KE_max=dict(f=(E.get("axis_max") or {}).get("f")), GR_f0=m["G"]["GR_at"].get(fk(it["f0"])),
                 K_band_14=(m["K"].get("band_1.4") or {}).get("mhz"), K_minima=m["K"].get("minima") or [],
+                K_hump=m["K"].get("hump"),
+                K_band_20=(m["K"].get("band_2.0") or {}).get("mhz"),
                 joint=(m.get("joint") or {}).get("mhz"), KE_axis_range=E.get("axis_range_band"))
 
 
@@ -736,9 +777,8 @@ def sec_tol(ch):
     if not any(it["tol"] for it in items):
         L += para("Расчёт допусков не проводился.")
         return L + [""]
-    L += para("K_стU макс. взят в рабочей полосе, полосы по общему правилу (участок, содержащий f₀), совместная полоса "
-              "это K_стU ≤ 1,4 и КЭ ≥ 0,7 на оси одновременно, минимумы K_стU во всём диапазоне расчёта, G_R на f₀. "
-              "У каждой МП в таблице её свойство и то, что должно сохраниться.")
+    L += para("K_стU макс. взят в рабочей полосе, полосы по общему правилу (участок, содержащий f₀), минимумы K_стU "
+              "во всём диапазоне расчёта, G_R на f₀. У каждой МП в таблице её свойство и то, что должно сохраниться.")
     L.append("")
     for it in items:
         if not it["tol"]:
@@ -773,9 +813,8 @@ def sec_tol(ch):
             mp_ = lambda s_: MESH_PREP.get(s_, s_)                                   # noqa: E731
             if tn:
                 # величина полосы, по которой сравнивают: у каждой МП своя (у поляризационной полоса K_стU ≤ 1,4)
-                key = "joint" if it["kind"] == "wide" else "KE_band_axis" if it["kind"] != "pol" else "K_band_14"
-                kname = {"joint": "совместной полосе", "KE_band_axis": "полосе КЭ ≥ 0,7 на оси",
-                         "K_band_14": "полосе K_стU ≤ 1,4"}.get(key)
+                key = "KE_band_axis" if it["kind"] not in ("pol", "wide") else "K_band_14"
+                kname = {"KE_band_axis": "полосе КЭ ≥ 0,7 на оси", "K_band_14": "полосе K_стU ≤ 1,4"}.get(key)
                 parts_n, parts_t = [], []
                 if key and None not in (nom.get(key), tn.get(key)):
                     parts_n.append("%d МГц по %s" % (abs(nom[key] - tn[key]), kname))
@@ -849,20 +888,45 @@ def sec_tol(ch):
                     D.join_and([k3(t_) for t_ in near]), fc(req, 1), fc(NEAR_K, 2)))
             if it["kind"] == "wide":
                 b0, b1 = D.rhu(it["band"][0] * 1000), D.rhu(it["band"][1] * 1000)
-                segs = [(t_, t_.get("joint_seg")) for t_ in ok if t_.get("joint_seg")]
+                segs = [(t_, t_.get("K_band_14_seg")) for t_ in ok if t_.get("K_band_14_seg")]
                 if segs:
                     tl, sl = min(segs, key=lambda p_: b0 - p_[1][0])
                     if b0 - sl[0] < 5:
-                        notes.append("при отклонении «%s» совместная полоса начинается на %d МГц, запас до нижнего "
+                        notes.append("при отклонении «%s» полоса K_стU ≤ 1,4 начинается на %d МГц, запас до нижнего "
                                      "края рабочей полосы %d МГц" % (tl["label"], sl[0], b0 - sl[0]))
                     tu, su = min(segs, key=lambda p_: p_[1][1] - b1)
                     if su[1] - b1 < 5:
-                        notes.append("при отклонении «%s» совместная полоса кончается на %d МГц, запас до верхнего "
+                        notes.append("при отклонении «%s» полоса K_стU ≤ 1,4 кончается на %d МГц, запас до верхнего "
                                      "края рабочей полосы %d МГц" % (tu["label"], su[1], su[1] - b1))
             if notes:
                 L += para("%s: %s. Поэтому у изготовленного образца значение у самой границы (например, "
                           "K_стU около %s на краю рабочей полосы) лежит в пределах допусков." % (
                               "У границы требования" if lv else "Наименьший запас", D._join_sent(notes), fc(req, 1)), 4)
+        if it["kind"] == "wide" and ok:              # подъём K_стU между двумя минимумами: цела ли полоса K_стU ≤ 1,4
+            hh = [(D.wide_hump({"hump": t_.get("K_hump")}), t_) for t_ in ok]
+            hh = [(h_, t_) for h_, t_ in hh if h_]
+            hn = D.wide_hump({"hump": (tn or nom).get("K_hump")})
+            req_ = fc(D.KEEP["k_req"], 1)
+            if hh and hn:
+                good_ = [(h_, t_) for h_, t_ in hh if h_["ok"]]
+                brk_ = [(h_, t_) for h_, t_ in hh if not h_["ok"]]
+                nomw = "у номинала%s %s" % (" на той же сетке" if tn else "", fc(hn["K"], 2))
+                if not brk_:
+                    hw, tw_ = max(good_, key=lambda p_: p_[0]["raw"])
+                    L += para("Подъём K_стU между двумя минимумами (столбец «K_стU между мин.») при отклонениях не "
+                              "выше %s (отклонение «%s»), %s. Запас до %s не меньше %s, полоса K_стU ≤ %s ни при одном "
+                              "из посчитанных отклонений не рвётся.%s" % (
+                                  fc(hw["K"], 2), tw_["label"], nomw, req_, fc(hw["margin"], 2), req_,
+                                  (" Отклонения без данных расчёта в эту оценку не входят." if len(ok) < len(it["tol"])
+                                   else "")), 4)
+                else:
+                    L += para("Подъём K_стU между двумя минимумами (столбец «K_стU между мин.») выше %s при %s %s, %s. "
+                              "При этих отклонениях полоса K_стU ≤ %s по правилу участка с f₀ обрывается у подъёма.%s" % (
+                                  req_, "отклонении" if len(brk_) == 1 else "отклонениях",
+                                  D.join_and(["«%s» (%s на %s МГц)" % (t_["label"], fc(h_["K"], 2), fmhz(h_["f"]))
+                                              for h_, t_ in brk_]), nomw, req_,
+                                  (" При остальных отклонениях подъём не выше %s." % fc(
+                                      max(h_["K"] for h_, _ in good_), 2)) if good_ else ""), 4)
         if it["kind"] == "pol" and ok:               # свойство при отклонениях: наибольший |КЭ| на оси в рабочей полосе
             rr = [(max(abs(float(a_)) for a_ in t_["KE_axis_range"]), t_["label"]) for t_ in ok
                   if t_.get("KE_axis_range")]
@@ -949,6 +1013,29 @@ def sec_lab(ch):
                   "прикладывают расчётное изменение от МП (разность строк «с МП» и «без МП, расчёт»)." % (
                       pm.get("date") or "", pm.get("note") or "", D.range_text(pm["range"], 2),
                       Km["band_1.4"]["mhz"] or 0, Kb["band_1.4"]["mhz"] or 0), 4)
+    for it in items:                             # у широкополосной МП опыт 1 главный: её свойство это полоса согласования
+        if it["kind"] != "wide":
+            continue
+        Km_, Kb_ = it["mp"]["K"], it["base"]["K"]
+        prs = [(thr_, D._seg(Km_.get(k_) or {}), D._seg(Kb_.get(k_) or {}))
+               for thr_, k_ in (("1,4", "band_1.4"), ("2", "band_2.0"))]
+        prs = [p_ for p_ in prs if p_[1] and p_[2]]
+        if not prs:
+            continue
+        sw = D.wide_sweep(it["mp"], it["base"])
+        det = (it.get("verdict") or {}).get("detail") or []
+        hm_ = D.wide_hump(it["mp"]["K"]) if hasattr(D, "wide_hump") else None
+        L += para("Для %s «%s» опыт 1 главный: её свойство это широкая полоса согласования. K_стU патча без МП и патча "
+                  "с %s снимают в одной и той же полосе %s и сравнивают ширину полос по уровням %s. По расчёту %s.%s%s" % (
+                      it["key"], it["title"], it["key"],
+                      ("не уже %s ГГц" % D.range_text(sw)) if sw else "обзора",
+                      " и ".join("K_стU ≤ %s" % p_[0] for p_ in prs),
+                      ", ".join("полоса K_стU ≤ %s %s" % (p_[0], D._pair(p_[1], p_[2])) for p_ in prs),
+                      (" %s." % cap(D._join_sent(det))) if det else "",
+                      (" Если у образца подъём K_стU между минимумами выше %s, полоса по правилу участка с f₀ "
+                       "обрывается у него, поэтому на образце кроме ширины полос записывают и наибольший K_стU между "
+                       "двумя минимумами, а также наибольший K_стU в рабочей полосе (как в бланке опыта 1 методических "
+                       "указаний)." % fc(D.KEEP["k_req"], 1)) if hm_ else ""), 4)
     L.append("")
     fz = far_zone(ch)
     L.append("  Опыт 2. КЭ вращением линейной антенны")
@@ -1014,6 +1101,24 @@ def sec_lab(ch):
         L += para("Прирост КУ у %s по расчёту %s дБ, это близко к погрешности метода сравнения. Поэтому %s и патч без "
                   "МП измеряют подряд, не трогая эталонную и передающую антенны и кабели, и сравнивают разность "
                   "показаний, а не абсолютные КУ." % (g["key"], fc(d_, 1), g["key"]), 4)
+        # другие МП набора, которые попутно тоже поднимают КУ правой КП больше порога: разница с направленной МП
+        # меньше, чем её прирост к патчу, и это названо числами (по округлённым значениям таблиц)
+        ga2 = round(D.at(g["mp"], "G", "GR_at", g["f0"]), 2)
+        for o in items:
+            if o is g or o["kind"] == "gain":
+                continue
+            oa, ob = D.at(o["mp"], "G", "GR_at", o["f0"]), D.at(o["base"], "G", "GR_at", o["f0"])
+            if oa is None or ob is None or abs(o["f0"] - g["f0"]) > 1e-9:
+                continue
+            oa2, ob2 = round(oa, 2), round(ob, 2)
+            if oa2 - ob2 < D.KEEP["g_same"] - 1e-9 or ga2 <= oa2:
+                continue
+            L += para("%s тоже поднимает КУ правой КП (на %s дБ, %s против %s дБи у патча) и сужает луч правой КП (%s "
+                      "против %s у патча, у %s %s). Поэтому G_R у %s выше, чем у %s, только на %s дБ (%s против %s дБи), "
+                      "и свойство %s оценивают сравнением с патчем без МП, а не с %s." % (
+                          o["key"], fc(oa2 - ob2, 2), fc(oa2, 2), fc(ob2, 2), beams_txt(o["mp"], o["f0"]),
+                          beams_txt(o["base"], o["f0"]), g["key"], beams_txt(g["mp"], g["f0"]), g["key"], o["key"],
+                          fc(ga2 - oa2, 2), fc(ga2, 2), fc(oa2, 2), g["key"], o["key"]), 4)
     L.append("")
     f0 = base["f0"]
     L.append("  Опыт 4. ДН и ширина главного лепестка поворотом исследуемой антенны")

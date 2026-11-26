@@ -148,7 +148,7 @@ def calc_text(e):
 
 
 def boards_text(it):
-    """«Плата МГТУ.758754.542» или «Платы МГТУ.758754.541 (нижняя) и МГТУ.758754.545 (верхняя)»."""
+    """«Плата МГТУ.758754.542» или «Платы МГТУ.758754.541 (нижняя) и МГТУ.758754.552 (верхняя)»."""
     bs = it.get("boards") or [it["board"]]
     if len(bs) > 1:
         return "Платы %s" % D.join_and(["%s (%s)" % (b.get("designation") or "-", b["name"]) for b in bs])
@@ -861,8 +861,9 @@ def fig_G(e, kit, path):
     gm, gb = m["GR_at"].get(fk(f0)), b["GR_at"].get(fk(f0))
     dm, db = m["DR_at"].get(fk(f0)), b["DR_at"].get(fk(f0))
     if None not in (gm, gb, dm, db):
+        # разности по напечатанным значениям таблицы (два знака), как в паспорте и методических указаниях
         note = "На %s ГГц метаповерхность меняет $G_R$ на %s дБ, $D_R$ на %s дБ. " % (
-            fc(f0, 2), D.fsign(gm - gb, 1), D.fsign(dm - db, 1))
+            fc(f0, 2), D.fsign(D.dprint(gm, gb), 2), D.fsign(D.dprint(dm, db), 2))
     else:
         note = "На %s ГГц у патча без МП нет расчёта дальнего поля. " % fc(f0, 2)
     fig.text(0.075, L.note_y, note + "Точки стоят на частотах мониторов дальнего поля расчёта.", fontsize=8.6,

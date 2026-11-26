@@ -206,6 +206,7 @@ for rel, pats, mb in EXTRA_PAT:
     if (WORK / rel).exists():
         copy_new(WORK / rel, pats, SKILL / "scripts" / rel, mb)
 copy_tree(WORK / "patch24" / "meta" / "panel", SRC + ["*.json", "*.txt", "*.png"], SKILL / "scripts" / "patch24" / "meta" / "panel")
+copy_tree(WORK / "patch24" / "meta" / "panel_k", SRC + ["*.json", "*.txt", "*.png"], SKILL / "scripts" / "patch24" / "meta" / "panel_k")   # модель связанных резонаторов МП-1 (25.11)
 copy_tree(WORK / "lange", SRC + ["*.json"], SKILL / "scripts" / "lange")    # мост Ланге (начат 24.11), без проектов CST
 # 3) библиотека — сначала перемещения/удаления из library_moves.json (общие для всех устройств), затем в обе стороны
 dst = REPO / "Антенны в продакшн"

@@ -911,8 +911,9 @@ def build_lab(kpath, stage, chars, work, log):
             nl = "\r\n" if "\r\n" in raw else "\n"
             key = "  ПАСПОРТ.txt"
             i = raw.rfind(nl + key)
-            if i >= 0 and LAB_DIR not in raw:
-                add = nl + "  %s" % LAB_DIR + nl + " " * 24 + "методические указания к лабораторной работе (DOCX и PDF)"
+            add = nl + "  %s" % LAB_DIR + nl + " " * 24 + "методические указания к лабораторной работе (DOCX и PDF)"
+            # строки ещё нет в перечне файлов (имя папки в тексте опытов строкой перечня не считается)
+            if i >= 0 and add not in raw:
                 pas.write_bytes((raw[:i] + add + raw[i:]).encode("utf-8"))
         except OSError as ex:
             log.warn("строка о методических указаниях не добавлена в ПАСПОРТ.txt (%s)" % ex)

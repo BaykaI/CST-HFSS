@@ -505,6 +505,20 @@ def gen_rough(sh, s="Ra 3,2"):
     sh.line((xe, y + 2 * h), (xs + 7.5, y + 2 * h), LW_THIN, track=False)   # полка основного знака - над всей записью, включая (√): ГОСТ 2.309 черт. 13
 
 
+def gen_rough_none(sh):
+    """Все поверхности детали не обрабатываются по этому чертежу (литьё, печать): знак без удаления материала
+    (с окружностью) в правом верхнем углу без параметра и без скобок (ГОСТ 2.309 п. 2.7, черт. 11), знак ×1,5."""
+    k = 1.5
+    h = 3.5 * k
+    t = math.tan(math.radians(30))
+    x = sh.W - 5 - 12 - 3 * h * t
+    y = sh.H - 5 - 8 - 2 * h
+    sh.line((x, y), (x - h * t, y + h), LW_THIN, track=False)
+    sh.line((x, y), (x + 2 * h * t, y + 2 * h), LW_THIN, track=False)
+    r = h / 3                                 # окружность вписана в угол 60° знака, касается сторон
+    sh.circle((x, y + 2 * r), r, LW_THIN, track=False)
+
+
 def _sym(sh, kind, cx, cy):
     L = lambda p, q: sh.line(p, q, LW_THIN, track=False)
     if kind == "flat":

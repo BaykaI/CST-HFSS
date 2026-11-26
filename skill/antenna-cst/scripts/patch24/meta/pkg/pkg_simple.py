@@ -96,7 +96,8 @@ def mm(v, n=1):
 
 
 def mhz(f):
-    return "%d" % int(round(f * 1000))
+    """Частота в МГц с округлением половины вверх, как во всех документах (pkg_mpdata.fmhz)."""
+    return D.fmhz(f)
 
 
 def sgn(v, n=2):
@@ -116,10 +117,11 @@ def wrapm(s, width_mm, fs, indent=""):
     """simple.wrap, но формулы $...$ считаются по видимой длине, а не по исходному тексту."""
     for m_, ph in _MATH:
         s = s.replace(m_, ph)
+    s = s.replace("\u00a0", "\x15")           # неразрывный пробел (число и единица): по нему строка не переносится
     s = S.wrap(s, width_mm, fs, indent)
     for m_, ph in _MATH:
         s = s.replace(ph, m_)
-    return s
+    return s.replace("\x15", " ")
 
 
 def text_h(ax, body, fs):
@@ -1130,7 +1132,12 @@ def right_column(ax, kit, items, fs, parts, rotation=True):
     other = [r["pos"] for r in parts if r["kind"] in ("screw", "bush", "nut", "stud")]
     note = "Поз. 1 это готовый патч %s, его не разбирать. Его 4 верхних винта снимаются и хранятся отдельно, " \
            "вместо них ставятся втулки и крепёж МП (%s)." % (kit.get("patch", PATCH), D.pos_text(other))
-    y = block2(ax, xt, y - 1.8, [note], wt, fs=fs)
+    notes_ = [note]
+    bush = [r["pos"] for r in parts if r["kind"] == "bush"]
+    if bush and hasattr(D, "SUB_MATS"):      # допустимая замена втулок одной строкой, условия в паспорте
+        notes_.append("Втулки %s допускается заменять гладкими втулками из %s (условия в паспорте, раздел 2)." % (
+            D.pos_text(bush), D.SUB_MATS))
+    y = block2(ax, xt, y - 1.8, notes_, wt, fs=fs)
     y = block2(ax, xt, y - 2.2, assembly_steps(items), wt, fs=fs, gap=0.7, title="Как поставить метаповерхность",
                tfs=8.8, num="1.")
     if rotation:
@@ -1180,7 +1187,7 @@ def assembly_steps(items):
         steps.append(s[:1].upper() + s[1:])
     if studs:
         steps.append("У %s ввернуть 4 шпильки через угловые отверстия платы Б в стойки патча на %d оборота после "
-                     "захода резьбы (%s мм), не до упора. Перед первой сборкой проверить свободную глубину резьбы "
+                     "захода резьбы (%s мм), не до упора. Перед первой сборкой проверить свободную глубину резьбы "
                      "стойки: до лёгкого упора должно быть не меньше %d оборотов, иначе ввинчивать на оборот меньше, "
                      "чем до упора (не меньше %d). Если до упора меньше %d оборотов, заменить нижний винт антенны более "
                      "коротким." % (D.join_and(studs), D.STUD_TURNS, fm(D.ENGAGE_STUD, 1),
@@ -1190,7 +1197,8 @@ def assembly_steps(items):
         t0 = tiers_of(it["mt"])[0]
         sp = tier_spans(t0)
         if sp:
-            s = " + ".join(mm(L, 2) for L, _ in sp) + " мм" + (" столбиком" if len(sp) > 1 else "")
+            # неразрывные пробелы: сумма длин втулок и «мм» не разрываются переносом строки
+            s = " + ".join(mm(L, 2) for L, _ in sp) + " мм" + (" столбиком" if len(sp) > 1 else "")
         else:
             s = "без втулок"
         low.append("у %s %s" % (it["key"], s))
@@ -1209,7 +1217,8 @@ def assembly_steps(items):
         if g is None:
             g = dict(cl=cl, its=[], names=[b["name"] for b in it["boards"]])
             groups.append(g)
-        g["its"].append((it["key"], [(" + ".join(mm(L, 2) for L, _ in x) + " мм") if x else "" for x in sps]))
+        g["its"].append((it["key"], [(" + ".join(mm(L, 2) for L, _ in x) + " мм") if x else ""
+                                     for x in sps]))
     for g in groups:
         ocl, has = g["cl"]
         keys = [k for k, _ in g["its"]]
@@ -1329,7 +1338,7 @@ TV_FIXED = LEAD_W + VIEW_DX + 2.0                             # ширина с�
 
 def board_label(b):
     """Подпись платы МП из нескольких плат под её видом сверху."""
-    return "%s плата %s, %s мм над патчем" % (b["name"].capitalize(), b["des"], mm(b["gm"], 2))
+    return "%s плата %s, %s\u00a0мм над патчем" % (b["name"].capitalize(), b["des"], mm(b["gm"], 2))
 
 
 def tv_group_h(it, ws_, k, draft):
@@ -1666,7 +1675,7 @@ def mount_note(it):
 
 
 def des_compact(des):
-    """Обозначения подряд без повторов кода: «МГТУ.758754.541, .542, .545, МГТУ.758755.546»."""
+    """Обозначения подряд без повторов кода: «МГТУ.758754.541, .542, .552, МГТУ.758755.546»."""
     out, prev = [], None
     for d in sorted(des):
         head, _, tail = d.rpartition(".")
@@ -1721,13 +1730,19 @@ def sheet2(Sh, kit, items, base, window, pdf, png, service, foot="", caveat="", 
     wl = 84.0 if nc <= 4 else 64.0
     wc = min(80.0, (S.W - 20.0 - wl) / nc)
     widths = [wl] + [wc] * nc
-    hi = {}
+    hi, parts = {}, {}
     for _, it, c, _ in cols[1:]:                     # строки вывода по своему изменению, строка вывода по выводу
         v = c.get("verdict") or {}
         for r_ in (v.get("marks") or {}):            # все строки по своему изменению: одна функция отметок со
             mk_ = D.row_mark(v, r_)                  # сводным листом и паспортом (pkg_mpdata.row_mark)
             if r_ in ROW_OF and mk_ in MARK_C:
                 hi[(it["key"], ROW_OF[r_])] = MARK_C[mk_]
+        # K_стU на краях рабочей полосы у широкополосной МП (её свойство, исключение правила трёх опорных частот, как
+        # в выводе паспорта): в строке K_стU на опорных частотах окрашено каждое значение на краю по своей отметке
+        for r_, iv in (("K_edge_lo", 0), ("K_edge_hi", -1)):
+            mk_ = D.row_mark(v, r_)
+            if mk_ in MARK_C:
+                parts.setdefault((it["key"], "Kref"), {})[iv] = MARK_C[mk_]
         col = {"есть": GOOD, "слабо": WEAK, "нет": BAD}.get(v.get("status"))
         if v.get("tone") == "mixed":                 # выражено ценой КП или согласования: не сплошной зелёный
             col = WEAK
@@ -1751,6 +1766,13 @@ def sheet2(Sh, kit, items, base, window, pdf, png, service, foot="", caveat="", 
             elif key == "verdict":
                 v = c.get("verdict") or {}
                 st = v.get("status")
+                rest_ = v.get("status_rest")
+                if it is not None and st and rest_ is not None:
+                    # сначала само свойство, затем остальные характеристики (после двоеточия только свойство, а не
+                    # перечень отмеченных жёлтым, замечание контроля)
+                    row.append("Свойство выражено: %s.%s" % (rich(v.get("text") or ""), (
+                        " " + rich(rest_[:1].upper() + rest_[1:]) + ".") if rest_ else ""))
+                    continue
                 row.append("" if it is None else ("%s: %s" % (rich(v.get("status_table") or v.get("status_text") or
                                                                    D.VERDICT_WORDS.get(st, st)),
                                                               rich(v.get("text") or "")))
@@ -1758,7 +1780,7 @@ def sheet2(Sh, kit, items, base, window, pdf, png, service, foot="", caveat="", 
             else:
                 row.append(cell2(c, key))
         rows.append(row)
-    yb = table2(ax, x0, 271.0, widths, rows, cols, hi, [k for _, k in spec])
+    yb = table2(ax, x0, 271.0, widths, rows, cols, hi, [k for _, k in spec], parts=parts)
     xl_ = S.swatch_legend(ax, x0, yb - 3.6, [(GOOD, "#999999", "с МП лучше, чем без МП"),
                                             (WEAK, "#999999", "хуже, требование выполнено"),
                                             (BAD, "#999999", "требование не выполнено")], fs=6.8)
@@ -1862,7 +1884,33 @@ def cell2(c, key):
     return ""
 
 
-def table2(ax, x0, ytop, widths, rows, cols, hi, keys):
+def mark_values(ax, x0, ytop, s, fs, marks, sep=" / "):
+    """Подсветка отдельных значений однострочной ячейки «1,12 / 1,13 / 1,27»: marks {номер значения (-1 последнее):
+    цвет}. Прямоугольник под значением без рамки, ниже текста и над заливкой ячейки (проверка наездов и линий его не
+    видит). Положение значения по отрисовке: ширина «префикс + значение» минус ширина значения."""
+    vals = s.split(sep)
+    r = ax.figure.canvas.get_renderer()
+    inv = ax.transData.inverted()
+
+    def size(txt):
+        t = ax.text(0, 0, txt, fontsize=fs, ha="left", va="top")
+        bb = t.get_window_extent(r)
+        t.remove()
+        (a0, b0), (a1, b1) = inv.transform([(bb.x0, bb.y0), (bb.x1, bb.y1)])
+        return abs(a1 - a0), abs(b1 - b0)
+    for iv, col in sorted(marks.items()):
+        k = iv % len(vals)
+        pre = (sep.join(vals[:k]) + sep) if k else ""
+        w_, h_ = size(vals[k])
+        xa = x0 + ((size(pre + vals[k])[0] - w_) if pre else 0.0)
+        ax.add_patch(Rectangle((xa - 0.7, ytop - h_ - 0.35), w_ + 1.4, h_ + 0.7, fc=col, ec="none", lw=0,
+                               zorder=12.5))
+
+
+def table2(ax, x0, ytop, widths, rows, cols, hi, keys, parts=None):
+    """Таблица листа характеристик. hi {(ключ МП, строка): цвет ячейки}; parts {(ключ МП, строка): {номер значения:
+    цвет}} - окраска отдельных значений ячейки (K_стU на краях рабочей полосы у широкополосной МП)."""
+    parts = parts or {}
     fs, pad = 6.8, 0.8
     lh = fs * 0.3528 * 1.22
     y = ytop
@@ -1895,6 +1943,9 @@ def table2(ax, x0, ytop, widths, rows, cols, hi, keys):
             else:
                 ax.text(x + pad, y - pad - 0.1, cc, fontsize=fs, ha="left", va="top", zorder=13, linespacing=1.22,
                         weight="bold" if (i == 0 or j == 0) else "normal")
+                pk = (cols[j - 1][1]["key"], keys[i]) if (i > 0 and j > 0 and cols[j - 1][1] is not None) else None
+                if pk in parts and cc and "\n" not in cc:
+                    mark_values(ax, x + pad, y - pad - 0.1, cc, fs, parts[pk])
             x += w
         y -= h
     return y
@@ -1947,6 +1998,23 @@ def _axes_common(axp, ylabel, c, win):
     S.commas(axp)
 
 
+def fit_ticks(axp, ticks, drop, fs=6.6, k=0.8):
+    """Деления оси y без наезда подписей: если соседние подписи стоят теснее k кеглей (высота цифр около 0,72 кегля,
+    порог с небольшим запасом; так бывает на низких осях, когда
+    таблица над графиками выросла), по очереди убираются деления из drop (от менее важных к более важным). На осях
+    обычной высоты набор делений не меняется."""
+    lo, hi = axp.get_ylim()
+    h_pt = axp.get_position().height * axp.figure.get_figheight() * 72.0
+    ticks = [t for t in ticks if lo - 1e-9 <= t <= hi + 1e-9]
+    for d in [None] + list(drop):
+        if d is not None and d in ticks:
+            ticks = [t for t in ticks if t != d]
+        gaps = [(b - a) / max(hi - lo, 1e-9) * h_pt for a, b in zip(ticks, ticks[1:])]
+        if not gaps or min(gaps) >= k * fs:
+            break
+    return ticks
+
+
 def plot_k(axp, c, c0, col, nm, win):
     ymax = 3.0
     for cc, cl, lw, ls, zz in ((c0, PATCH_C, 1.1, (0, (4, 2)), 3), (c, col, 1.7, "-", 4)):
@@ -1956,7 +2024,7 @@ def plot_k(axp, c, c0, col, nm, win):
     axp.axhline(KTH, color="#777777", lw=0.6, ls=(0, (1, 1.5)), zorder=2)
     _axes_common(axp, KST, c, win)
     axp.set_ylim(1.0, ymax)
-    axp.yaxis.set_major_locator(FixedLocator([1.0, 1.4, 2.0, 2.5, 3.0]))
+    axp.yaxis.set_major_locator(FixedLocator(fit_ticks(axp, [1.0, 1.4, 2.0, 2.5, 3.0], (2.5,))))
     S.commas(axp)
     axp.set_title(nm, fontsize=7.6, weight="bold", loc="left", pad=3)
     marks = []
@@ -2028,8 +2096,9 @@ def plot_e(axp, c, c0, col, win):
     axp.axhline(0.0, color="#999999", lw=0.4, zorder=2)
     _axes_common(axp, "КЭ на оси", c, win)
     axp.set_ylim(lo, 1.0)
-    axp.yaxis.set_major_locator(FixedLocator([-0.2, 0.0, 0.2, 0.4, 0.7, 1.0] if lo > -0.5 else
-                                             [-1.0, -0.7, -0.4, 0.0, 0.4, 0.7, 1.0]))
+    axp.yaxis.set_major_locator(FixedLocator(
+        fit_ticks(axp, [-0.2, 0.0, 0.2, 0.4, 0.7, 1.0], (0.2, -0.2, 0.4, 1.0)) if lo > -0.5 else
+        fit_ticks(axp, [-1.0, -0.7, -0.4, 0.0, 0.4, 0.7, 1.0], (-0.4, 0.4, -1.0, 1.0))))
     S.commas(axp)
 
 
@@ -2047,10 +2116,9 @@ def read_text(items=()):
             "0 у линейной. Положительный КЭ у правой поляризации, отрицательный у левой. Правая значит, что вслед "
             "уходящей волне вектор E вращается по часовой стрелке, на виде сверху (навстречу волне) против часовой.",
             "Цветом отмечено отличие от патча больше порога: " + rule["thr"] + ". Не окрашены величины, у которых "
-            "«лучше» и «хуже» не определены: " + rule["skip"] + ". " + rule["minima"] + ". В строках с тремя опорными "
-            "частотами оценивается значение на f₀ (у КПД наибольшее снижение из трёх), " + KST + " на опорных "
-            "частотах не окрашен: согласование оценивается по наибольшему " + KST + " в рабочей полосе и по полосам. "
-            "Допуски в паспорте, раздел 5.",
+            "«лучше» и «хуже» не определены: " + rule["skip"] + ". " + rule["minima"] + ". " +
+            rule.get("three_sheet", "В строках с тремя опорными частотами оценивается значение на f₀") +
+            ". Допуски в паспорте, раздел 5.",
             "КУ " + GR_M + " реализованный коэффициент усиления по правой круговой составляющей в зените, с потерями и "
             "рассогласованием, КНД " + DR_M + " = " + GR_M + " / КПД, $D$ то же по обеим поляризациям (полная "
             "мощность). " + TH05 + " это ширина луча по половинной мощности (уровень -3 дБ) в сечениях φ = 0° и 90°, "
