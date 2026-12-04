@@ -177,3 +177,17 @@ CST. Связанное: [[antenna-dualband-design]], [[waveguide-magic-tee]].
 
 - **Монитор дальнего поля вне полосы решателя молча не считается** (24.11, patch24\meta): монитор 1,95 ГГц при FrequencyRange 2,0-2,9 даёт ошибку только на экспорте (SelectTreeItem "Farfieldsf1950 [1]"), решатель уже отработал. Сдвигать fmin/fmax вместе со списком частот.
 - **Загрузка железа TD (24.11):** RTX 4070 SUPER на модели 0,3-0,7 млн ячеек занята на 25 %, два TD-расчёта на одной видеокарте идут параллельно без ошибок лицензии; TD на свободном Ryzen 9 7950X не медленнее видеокарты (2,3 мин против 2,2). Пока процессор занят FD-решателем, видеокарта TD втрое медленнее (6-7 мин). Схема: обработчики gpu, gpu2, cpu из одной очереди с захватом вариантов.
+
+## 04.12.2026, второй ПК (CST 2024 + AEDT 2024 R2), лабораторные МАиМУ
+- Python 3.9 из Visual Studio удалён; для `cst.interface`/`cst.results` CST 2024 подходит Python 3.10 из Ansys:
+  `C:\Program Files\AnsysEM\v242\Win64\commonfiles\CPython\3_10\winx64\Release\python\python.exe`.
+- `MeshAdaption3D .MultiFrequencyRefinement` есть только в CST 2026; в CST 2024 это ошибка VBA (и модальный диалог).
+- Сохранённая пользователем нормировка ДН (Norm. Custom) попадает в `FarfieldPlot.GetList`: перед расчётом списка
+  ставить `.DBUnit "0"` и `.SetLogNorm 0`, оси явно (`SetAxesType "user"`, `Thetastart`, `Phistart`).
+- Поля мониторов в точках плоскости: `ASCIIExport` (`.Mode "FixedWidth"`, `.StepX/Y/Z`, `.SetSubvolume`,
+  `.UseSubvolume True`, `.Execute`) работает и в тихом режиме после переоткрытия проекта.
+- HFSS Transient Network: S-параметры через API/отчёты не отдаются; сигналы порта лежат в
+  `<проект>.aedtresults/<дизайн>.results/DV*_Data.transient/data.td` (метки `i` падающий, `o` отражённый),
+  S11 = FFT(o)/FFT(i) совпал с МКЭ в пределах 0,2 по КСВН.
+- HFSS: дизайн, пересобранный с тем же именем в том же процессе, не пересчитывается (брать новое имя); имя только
+  что удалённого дизайна `InsertDesign` не принимает. `DirTotal` по сфере из двух сечений неверен - при PEC брать GainTotal.
