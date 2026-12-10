@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MetaGeometryFile version="20200202" creator="TetMesher">
+  <Components>
+    <Shape name="Ports\port1 (feed)" id="0" visible="1" material="" line_material="$WireMaterial$">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list="695"/>
+      <MeshGroup2D>
+        <Pos list=""/>
+        <Neg list=""/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list=""/>
+    </Shape>
+    <Shape name="Components\air_0:brick" id="1" visible="1" material="air_0" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="905 907 929 932 944 945 951 955 975"/>
+        <Neg list="740 741 742 743 744 745 746 747 750 752 753 754 755 756 758 759 760 763 764 766 769 770 771 772 773 774 775 778 779 781 782 783 785 786 790 791 794 800 801 802 803 805 806 813 814 816 818 819 826 827 828 830 832 834 835 838 839 841 843 844 847 849 851 857 858 859 860 861 862 863 864 865 866 867 869 870 871 872 875 876 877 878 881 882 883 884 885 886 887 888 889 890 893 895 896 897 898 899 901 902 986 988 994 1000"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1007 1022 1043 1049"/>
+    </Shape>
+    <Shape name="Components\pin:Pin8" id="2" visible="1" material="PEC" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="842 843 844 847 854 748 762 850 852 937 938 946 960 974"/>
+        <Neg list="748 762 845 846 850 852"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1008 1009 1010 1015 1019"/>
+    </Shape>
+    <Shape name="Components\sh:jr0" id="3" visible="1" material="Cu" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="848 849 851 845 939 947"/>
+        <Neg list=""/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1011"/>
+    </Shape>
+    <Shape name="Components\pin:Pin4" id="4" visible="1" material="PEC" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="835 836 837 838 839 841 784 812 817 821 824 949 950 953 962 965 968"/>
+        <Neg list="784 787 812 817 821 824 840"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1012 1013 1014 1016 1017 1018"/>
+    </Shape>
+    <Shape name="Components\xb:skirt_0" id="5" visible="1" material="XD_1800_600" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="897 898 899 901 902 903 935"/>
+        <Neg list="900"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1020"/>
+    </Shape>
+    <Shape name="Components\pin:Pin5" id="6" visible="1" material="PEC" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="828 829 830 831 832 834 780 809 811 820 822 904 909 913 924 925 930"/>
+        <Neg list="780 788 809 811 820 822 833"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1021 1025 1028 1036 1037 1041"/>
+    </Shape>
+    <Shape name="Components\xb:floor_0" id="7" visible="1" material="XD_2600_1000" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="862 863 864 900 906 943"/>
+        <Neg list="873 891 894"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1023"/>
+    </Shape>
+    <Shape name="Components\feed:FeedPin" id="8" visible="1" material="PEC" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="785 786 797 798 800 801 802 749 751 804 807 823 908 910 922 927 928 933 934 936 942 952 954 972"/>
+        <Neg list="749 751 799 804 807 823"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1024 1026 1035 1039 1040 1044"/>
+    </Shape>
+    <Shape name="Components\sh:fIs" id="9" visible="1" material="Cu" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="803 805 825 799 911 971"/>
+        <Neg list=""/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1027"/>
+    </Shape>
+    <Shape name="Components\sh:disk" id="10" visible="1" material="Cu" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="781 782 783 792 787 788 912 914 967 969"/>
+        <Neg list=""/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1029"/>
+    </Shape>
+    <Shape name="Components\cu:gnd" id="11" visible="1" material="Cu" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="758 759 760 777 853 846 917 956 989"/>
+        <Neg list="767"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1030"/>
+    </Shape>
+    <Shape name="Components\board:Sub" id="12" visible="1" material="FR4" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="875 876 877 878 918 973"/>
+        <Neg list="853 854 855 879"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1031"/>
+    </Shape>
+    <Shape name="Components\xb:frame_0" id="13" visible="1" material="XD_2600_1000" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="857 858 859 860 861 919 958"/>
+        <Neg list="880"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1032"/>
+    </Shape>
+    <Shape name="Components\cube:Cube" id="14" visible="1" material="Al" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="869 870 873 879 880 881 882 883 884 885 886 887 888 889 892 920 959"/>
+        <Neg list=""/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1033"/>
+    </Shape>
+    <Shape name="Components\xb:cap_0" id="15" visible="1" material="XD_2600_1000" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="871 872 890 891 893 894 895 896 921 957"/>
+        <Neg list="874 892"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1034"/>
+    </Shape>
+    <Shape name="Components\slab:D1" id="16" visible="1" material="Diel1" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="790 791 806 826 827 915 926 966 970"/>
+        <Neg list="789 792 797 808 825 829 836"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1038"/>
+    </Shape>
+    <Shape name="Components\sh:hat" id="17" visible="1" material="Cu" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="794 795 796 810 813 814 816 818 819 833 840 916 931 940 948 964"/>
+        <Neg list="765"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1042"/>
+    </Shape>
+    <Shape name="Components\slab:D0" id="18" visible="1" material="Diel1" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="750 752 753 754 755 763 764 923 941 961 963 987"/>
+        <Neg list="768 776 798 810 831 837 842 848"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1045"/>
+    </Shape>
+    <Shape name="Components\[9,0]air_0:brick" id="19" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="1004 1005"/>
+        <Neg list="1001 1002 1003 1006"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1046"/>
+    </Shape>
+    <Shape name="Components\[3,0]air_0:brick" id="20" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="997 998 999 1000"/>
+        <Neg list="995 996"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1047"/>
+    </Shape>
+    <Shape name="Components\[2,0]air_0:brick" id="21" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="992 993 994 1002"/>
+        <Neg list="990 991"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1048"/>
+    </Shape>
+    <Shape name="Components\[11,0]air_0:brick" id="22" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="981 983 984 1001"/>
+        <Neg list="982 985"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1050"/>
+    </Shape>
+    <Shape name="Components\[10,0]air_0:brick" id="23" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="976 978 979 1003"/>
+        <Neg list="977 980"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1051"/>
+    </Shape>
+    <Shape name="Components\xb:stop_0" id="24" visible="1" material="XD_2600_1000" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="867 874"/>
+        <Neg list="868"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1052"/>
+    </Shape>
+    <Shape name="Components\xb:bump11_0" id="25" visible="1" material="XD_3500_5000" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="865 866 868"/>
+        <Neg list="856"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1053"/>
+    </Shape>
+    <Shape name="Components\pin:Pin0" id="26" visible="1" material="PEC" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="756 766 768 769 855 757 761 765 767 793 815"/>
+        <Neg list="757 761 793 815"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1054 1056 1057 1058 1060"/>
+    </Shape>
+    <Shape name="Components\slab:D6" id="27" visible="1" material="Diel2" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="778 779 856"/>
+        <Neg list="795"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1055"/>
+    </Shape>
+    <Shape name="Components\slab:D2" id="28" visible="1" material="Diel2" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="770 771 772 773 774 775 776"/>
+        <Neg list="777"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1059"/>
+    </Shape>
+    <Shape name="Components\slab:D14" id="29" visible="1" material="Diel2" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="746 747 808"/>
+        <Neg list=""/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1061"/>
+    </Shape>
+    <Shape name="Components\slab:D10" id="30" visible="1" material="Diel2" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="740 741 742 743 744 745 789"/>
+        <Neg list="796"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1062"/>
+    </Shape>
+    <Shape name="Components\[7,0]air_0:brick" id="31" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="736 737 738 982"/>
+        <Neg list="735 739"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1063"/>
+    </Shape>
+    <Shape name="Components\[5,0]air_0:brick" id="32" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="732 733 734 985 991"/>
+        <Neg list="731"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1064"/>
+    </Shape>
+    <Shape name="Components\[8,0]air_0:brick" id="33" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="727 728 729 977 995"/>
+        <Neg list="730"/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1065"/>
+    </Shape>
+    <Shape name="Components\[6,0]air_0:brick" id="34" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="724 725 726 980 990 996"/>
+        <Neg list=""/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1066"/>
+    </Shape>
+    <Shape name="Components\[4,0]air_0:brick" id="35" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="721 722 723 731 739 986"/>
+        <Neg list=""/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1067"/>
+    </Shape>
+    <Shape name="Components\[1,0]air_0:brick" id="36" visible="0" material="" line_material="">
+      <MeshGroup0D list=""/>
+      <MeshGroup1D list=""/>
+      <MeshGroup2D>
+        <Pos list="719 720 730 735 988 1006"/>
+        <Neg list=""/>
+        <DS list=""/>
+      </MeshGroup2D>
+      <MeshGroup3D list="1068"/>
+    </Shape>
+  </Components>
+  <Materials>
+    <Material name="PEC" priority="1">
+      <Drawstyle color="0.800000012 0.800000012 0.800000012" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="Vacuum" priority="1">
+      <Drawstyle color="0.5 0.800000012 1" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="air_0" priority="1">
+      <Drawstyle color="0.600000024 0.600000024 0.600000024" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="FR4" priority="1">
+      <Drawstyle color="0.200000003 0.600000024 0.200000003" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="Cu" priority="1">
+      <Drawstyle color="1 0.600000024 0.200000003" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="Al" priority="1">
+      <Drawstyle color="0.75 0.75 0.800000012" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="PTFE" priority="1">
+      <Drawstyle color="0.899999976 0.899999976 0.899999976" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="Diel1" priority="1">
+      <Drawstyle color="0.5 0.699999988 0.899999976" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="Diel2" priority="1">
+      <Drawstyle color="0.5 0.699999988 0.899999976" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="XD_2600_1000" priority="1">
+      <Drawstyle color="0.600000024 0.600000024 0.899999976" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="XD_3500_5000" priority="1">
+      <Drawstyle color="0.600000024 0.600000024 0.899999976" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="XD_1800_600" priority="1">
+      <Drawstyle color="0.600000024 0.600000024 0.899999976" transparency="0" linestrength="1"/>
+    </Material>
+    <Material name="$NFSMaterial$" priority="1">
+      <Drawstyle color="0 1 1" transparency="0" linestrength="1"/>
+    </Material>
+  </Materials>
+  <Groups/>
+  <SimulationDomain min="-235.168304 -235.168304 -385.168304" max="235.168304 235.168304 122.168312"/>
+  <MeshType type="TETRAHEDRAL"/>
+  <HexMesh>
+    <Dimensions nx="151" ny="151" nz="151"/>
+    <MeshPlanesX values="-235.16830444335938 -232.03272705078126 -228.89714965820312 -225.76157226562501 -222.62599487304686 -219.49041748046875 -216.35484008789061 -213.21926269531247 -210.08368530273432 -206.94810791015618 -203.81253051757807 -200.67695312499993 -197.54137573242178 -194.40579833984364 -191.2702209472655 -188.13464355468739 -184.99906616210924 -181.86348876953116 -178.72791137695307 -175.59233398437499 -172.45675659179693 -169.32117919921885 -166.18560180664076 -163.05002441406268 -159.91444702148459 -156.77886962890651 -153.64329223632845 -150.50771484375036 -147.37213745117228 -144.23656005859419 -141.10098266601611 -137.96540527343805 -134.82982788085994 -131.69425048828188 -128.5586730957038 -125.42309570312571 -122.28751831054763 -119.15194091796954 -116.01636352539148 -112.8807861328134 -109.74520874023531 -106.60963134765724 -103.47405395507914 -100.33847656250107 -97.202899169922972 -94.067321777344915 -90.931744384766844 -87.796166992188745 -84.660589599610674 -81.525012207032574 -78.389434814454503 -75.253857421876432 -72.118280029298333 -68.982702636720276 -65.847125244142177 -62.711547851564106 -59.575970458986035 -56.440393066407935 -53.304815673829872 -50.169238281251772 -47.033660888673701 -43.89808349609563 -40.762506103517538 -37.626928710939467 -34.491351318361367 -31.35577392578308 -28.220196533204788 -25.084619140626469 -21.949041748048177 -18.813464355469858 -15.677886962891563 -12.54230957031327 -9.4067321777349502 -6.2711547851566598 -3.1355773925783388 -4.6835191974681225e-14 3.1355773925782673 6.271154785156587 9.4067321777348809 12.542309570313172 15.677886962891492 18.813464355469783 21.949041748048074 25.084619140626366 28.220196533204714 31.355773925783005 34.491351318361303 37.626928710939595 40.762506103517886 43.898083496096234 47.033660888674525 50.169238281252817 53.304815673831108 56.440393066409399 59.575970458987747 62.711547851566046 65.847125244144337 68.982702636722621 72.118280029300919 75.25385742187926 78.389434814457559 81.525012207035857 84.660589599614141 87.79616699219244 90.931744384770781 94.067321777349079 97.202899169927363 100.33847656250566 103.47405395508395 106.6096313476623 109.74520874024059 112.88078613281888 116.01636352539718 119.15194091797547 122.28751831055382 125.42309570313211 128.55867309571039 131.6942504882887 134.82982788086699 137.96540527344533 141.10098266602361 144.23656005860192 147.37213745118021 150.50771484375849 153.64329223633686 156.77886962891515 159.91444702149343 163.05002441407171 166.18560180664997 169.32117919922831 172.45675659180662 175.59233398438491 178.72791137696319 181.86348876954148 184.99906616211985 188.13464355469813 191.27022094727641 194.4057983398547 197.54137573243301 200.67695312501135 203.81253051758964 206.94810791016795 210.08368530274623 213.21926269532452 216.35484008790286 219.49041748048117 222.62599487305945 225.76157226563774 228.89714965821602 232.03272705079439 235.16830444335938"/>
+    <MeshPlanesY values="-235.16830444335938 -232.03272705078126 -228.89714965820312 -225.76157226562501 -222.62599487304686 -219.49041748046875 -216.35484008789061 -213.21926269531247 -210.08368530273432 -206.94810791015618 -203.81253051757807 -200.67695312499993 -197.54137573242178 -194.40579833984364 -191.2702209472655 -188.13464355468739 -184.99906616210924 -181.86348876953116 -178.72791137695307 -175.59233398437499 -172.45675659179693 -169.32117919921885 -166.18560180664076 -163.05002441406268 -159.91444702148459 -156.77886962890651 -153.64329223632845 -150.50771484375036 -147.37213745117228 -144.23656005859419 -141.10098266601611 -137.96540527343805 -134.82982788085994 -131.69425048828188 -128.5586730957038 -125.42309570312571 -122.28751831054763 -119.15194091796954 -116.01636352539148 -112.8807861328134 -109.74520874023531 -106.60963134765724 -103.47405395507914 -100.33847656250107 -97.202899169922972 -94.067321777344915 -90.931744384766844 -87.796166992188745 -84.660589599610674 -81.525012207032574 -78.389434814454503 -75.253857421876432 -72.118280029298333 -68.982702636720276 -65.847125244142177 -62.711547851564106 -59.575970458986035 -56.440393066407935 -53.304815673829872 -50.169238281251772 -47.033660888673701 -43.89808349609563 -40.762506103517538 -37.626928710939467 -34.491351318361367 -31.35577392578308 -28.220196533204788 -25.084619140626469 -21.949041748048177 -18.813464355469858 -15.677886962891563 -12.54230957031327 -9.4067321777349502 -6.2711547851566598 -3.1355773925783388 -4.6835191974681225e-14 3.1355773925782673 6.271154785156587 9.4067321777348809 12.542309570313172 15.677886962891492 18.813464355469783 21.949041748048074 25.084619140626366 28.220196533204714 31.355773925783005 34.491351318361303 37.626928710939595 40.762506103517886 43.898083496096234 47.033660888674525 50.169238281252817 53.304815673831108 56.440393066409399 59.575970458987747 62.711547851566046 65.847125244144337 68.982702636722621 72.118280029300919 75.25385742187926 78.389434814457559 81.525012207035857 84.660589599614141 87.79616699219244 90.931744384770781 94.067321777349079 97.202899169927363 100.33847656250566 103.47405395508395 106.6096313476623 109.74520874024059 112.88078613281888 116.01636352539718 119.15194091797547 122.28751831055382 125.42309570313211 128.55867309571039 131.6942504882887 134.82982788086699 137.96540527344533 141.10098266602361 144.23656005860192 147.37213745118021 150.50771484375849 153.64329223633686 156.77886962891515 159.91444702149343 163.05002441407171 166.18560180664997 169.32117919922831 172.45675659180662 175.59233398438491 178.72791137696319 181.86348876954148 184.99906616211985 188.13464355469813 191.27022094727641 194.4057983398547 197.54137573243301 200.67695312501135 203.81253051758964 206.94810791016795 210.08368530274623 213.21926269532452 216.35484008790286 219.49041748048117 222.62599487305945 225.76157226563774 228.89714965821602 232.03272705079439 235.16830444335938"/>
+    <MeshPlanesZ values="-385.16830444335938 -381.78606033325195 -378.40381622314453 -375.02157211303711 -371.63932800292969 -368.25708389282227 -364.87483978271484 -361.49259567260737 -358.11035156249994 -354.72810745239252 -351.3458633422851 -347.96361923217768 -344.5813751220702 -341.19913101196278 -337.81688690185536 -334.43464279174793 -331.05239868164051 -327.67015457153309 -324.28791046142572 -320.90566635131836 -317.52342224121099 -314.14117813110363 -310.75893402099626 -307.37668991088884 -303.99444580078148 -300.61220169067411 -297.22995758056675 -293.84771347045938 -290.46546936035202 -287.0832252502446 -283.70098114013723 -280.31873703002987 -276.9364929199225 -273.55424880981514 -270.17200469970777 -266.78976058960041 -263.40751647949298 -260.02527236938562 -256.64302825927825 -253.26078414917089 -249.87854003906352 -246.49629592895613 -243.11405181884876 -239.7318077087414 -236.34956359863401 -232.96731948852664 -229.58507537841928 -226.20283126831188 -222.82058715820452 -219.43834304809715 -216.05609893798976 -212.67385482788239 -209.29161071777503 -205.90936660766764 -202.52712249756027 -199.14487838745291 -195.76263427734554 -192.38039016723815 -188.99814605713078 -185.61590194702342 -182.23365783691602 -178.85141372680866 -175.46916961670129 -172.0869255065939 -168.70468139648654 -165.32243728637891 -161.94019317627132 -158.5579490661637 -155.17570495605608 -151.79346084594846 -148.41121673584087 -145.02897262573325 -141.64672851562563 -138.264484405518 -134.88224029541038 -131.49999618530279 -128.11775207519514 -124.73550796508754 -121.35326385497991 -117.97101974487231 -114.58877563476469 -111.20653152465708 -107.82428741454946 -104.44204330444185 -101.05979919433423 -97.677555084226626 -94.295310974119005 -90.913066864011398 -87.530822753903777 -84.148578643796171 -80.76633453368855 -77.384090423580943 -74.001846313473322 -70.619602203365716 -67.237358093258095 -63.855113983150481 -60.472869873042868 -57.090625762935254 -53.70838165282764 -50.326137542720026 -46.943893432612413 -43.561649322504799 -40.179405212397185 -36.797161102289564 -33.414916992181951 -30.03267288207434 -26.650428771966727 -23.268184661859109 -19.885940551751496 -16.503696441643882 -13.121452331536268 -9.7392082214286546 -6.35696411132104 -2.9747200012134263 0.40752410889418794 3.7897682190018021 7.1720123291094158 10.554256439217031 13.936500549324645 17.318744659432259 20.700988769539872 24.083232879647486 27.4654769897551 30.847721099862714 34.229965209970331 37.612209320077945 40.994453430185558 44.376697540293172 47.758941650400736 51.14118576050835 54.523429870615963 57.905673980723577 61.287918090831191 64.670162200938805 68.052406311046425 71.434650421154032 74.816894531261653 78.19913864136926 81.58138275147688 84.963626861584487 88.345870971692108 91.728115081799729 95.110359191907335 98.492603302014956 101.87484741212256 105.25709152223018 108.63933563233779 112.02157974244541 115.40382385255302 118.78606796266064 122.16831207275391"/>
+  </HexMesh>
+  <Symmetries>
+    <SymmetryX distance="0"/>
+    <SymmetryY distance="0"/>
+  </Symmetries>
+  <UnitCell/>
+  <GeometryFile filename="3d.slim" type="slim" scale_factor_to_meter="0.001"/>
+</MetaGeometryFile>

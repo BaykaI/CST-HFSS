@@ -1,0 +1,23 @@
+G04 Antenna B8+B3 on box face, board P1_GND (MGTU.758755.593), FR4 0.5 mm, single-sided, TOP copper*
+G04 Units mm, origin = lower left corner of the board, view from the copper side (top)*
+%TF.GenerationSoftware,cube_ant,gen_pcb.py,1.0*%
+%TF.CreationDate,2026-12-10T15:16:24+03:00*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Copper,L1,Top*%
+%TF.FilePolarity,Positive*%
+%TF.Part,Single*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+G75*
+G01*
+%TA.AperFunction,Conductor*%
+G36*
+X500000Y500000D02*
+X99500000Y500000D01*
+X99500000Y99500000D01*
+X500000Y99500000D01*
+X500000Y500000D01*
+G37*
+%TD.AperFunction*%
+M02*

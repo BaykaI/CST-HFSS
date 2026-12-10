@@ -1,0 +1,38 @@
+G04 Antenna B8+B3 on box face, board P3_DISK (MGTU.758754.595), FR4 0.764 mm, single-sided, TOP copper*
+G04 Units mm, origin = lower left corner of the board, view from the copper side (top)*
+%TF.GenerationSoftware,cube_ant,gen_pcb.py,1.0*%
+%TF.CreationDate,2026-12-10T15:16:24+03:00*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Copper,L1,Top*%
+G04 Annular gaps around jumper rings and the feed island are capacitors: keep this copper exactly as in the file, no etch compensation change, no fill in the gaps*
+%TF.FilePolarity,Positive*%
+%TF.Part,Single*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+%TA.AperFunction,OtherPad,FeedIsland-CapacitorGap0.300mm-KeepExact*%
+%ADD10C,8.630000*%
+%TD*%
+G75*
+G01*
+%TA.AperFunction,Conductor*%
+G36*
+X31827000Y2000000D02*
+X31827000Y27212000D01*
+G02*
+X27212000Y31827000I0J4615000D01*
+X31827000Y36442000I4615000J0D01*
+X36442000Y31827000I0J-4615000D01*
+X31827000Y27212000I-4615000J0D01*
+G01*
+X31827000Y2000000D01*
+G03*
+X61654000Y31827000I0J29827000D01*
+X31827000Y61654000I-29827000J0D01*
+X2000000Y31827000I0J-29827000D01*
+X31827000Y2000000I29827000J0D01*
+G37*
+%TD.AperFunction*%
+D10*
+X31827000Y31827000D03*
+M02*

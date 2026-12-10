@@ -1,0 +1,38 @@
+{
+ "tag": "C24W_h10P_dx15",
+ "out": "C24W_h10P_dx15_fd",
+ "project": "C:\\WORK\\cube_ant\\fdcheck\\C24W_h10P_dx15_fd\\C24W_h10P_dx15.cst",
+ "sym": true,
+ "dS": 0.01,
+ "checks": 2,
+ "minp": 3,
+ "maxp": 10,
+ "adapt": [
+  0.88,
+  0.92,
+  0.96,
+  1.71,
+  1.795,
+  1.88
+ ],
+ "f1": 0.8,
+ "f2": 2.0,
+ "cpw": 6,
+ "cpb": 10,
+ "threads": 16,
+ "bc": "Default",
+ "de_pid": 32500,
+ "started": "2026-12-10 00:27:21",
+ "ff_freqs": [
+  0.88,
+  0.92,
+  0.96,
+  1.71,
+  1.795,
+  1.88
+ ],
+ "ff_dth": 5.0,
+ "ff_dph": 10.0,
+ "mesh0": "cells=19688 emin=0,017 emax=102,68 type=Tetrahedral",
+ "t_mesh0_min": 0.07007786035537719
+}

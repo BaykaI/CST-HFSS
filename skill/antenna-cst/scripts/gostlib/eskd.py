@@ -337,7 +337,7 @@ class Sheet:
         T(55, H - 12, code, min(S50, 66 / (cw(1.0) * max(len(code), 1))), rot=180)
         self.keepout.append((20, H - 19, 90, H - 5))
         T(X(95), 2.4, "Копировал")
-        T(X(160), 2.4, "Формат %s" % self.fmt)
+        T(X(160), 2.4, "Формат %s" % self.fmt.replace("A", "А"))
 
     @property
     def stamp_top(self):

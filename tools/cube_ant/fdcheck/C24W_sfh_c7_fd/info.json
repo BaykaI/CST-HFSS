@@ -1,0 +1,38 @@
+{
+ "tag": "C24W_sfh_c7",
+ "out": "C24W_sfh_c7_fd",
+ "project": "C:\\WORK\\cube_ant\\fdcheck\\C24W_sfh_c7_fd\\C24W_sfh_c7.cst",
+ "sym": true,
+ "dS": 0.01,
+ "checks": 2,
+ "minp": 3,
+ "maxp": 10,
+ "adapt": [
+  0.88,
+  0.92,
+  0.96,
+  1.71,
+  1.795,
+  1.88
+ ],
+ "f1": 0.8,
+ "f2": 2.0,
+ "cpw": 6,
+ "cpb": 10,
+ "threads": 16,
+ "bc": "Default",
+ "de_pid": 30424,
+ "started": "2026-12-09 21:27:35",
+ "ff_freqs": [
+  0.88,
+  0.92,
+  0.96,
+  1.71,
+  1.795,
+  1.88
+ ],
+ "ff_dth": 5.0,
+ "ff_dph": 10.0,
+ "mesh0": "cells=19628 emin=0,017 emax=102,68 type=Tetrahedral",
+ "t_mesh0_min": 0.04334456125895182
+}

@@ -1,0 +1,468 @@
+----------------------------------------------------------------------
+  3D mesh modifications    :	1
+  Mesh adaptation pass     :	1
+  Simulation point         :	0.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	3 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	21383
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	1
+  Mesh adaptation pass     :	1
+  Simulation point         :	0.92 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	3 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	21383
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	1
+  Mesh adaptation pass     :	1
+  Simulation point         :	0.96 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	3 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	21383
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	1
+  Mesh adaptation pass     :	1
+  Simulation point         :	1.71 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	4 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	21383
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	1
+  Mesh adaptation pass     :	1
+  Simulation point         :	1.795 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	4 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	21383
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	1
+  Mesh adaptation pass     :	1
+  Simulation point         :	1.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	4 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	21383
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	1
+  Mesh adaptation pass     :	2
+  Simulation point         :	0.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	5 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	25957
+  Delta calculation        
+  All S-Parameters         :	0.0437428
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	2
+  Mesh adaptation pass     :	2
+  Simulation point         :	0.92 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	4 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	25957
+  Delta calculation        
+  All S-Parameters         :	0.0424085
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	2
+  Mesh adaptation pass     :	2
+  Simulation point         :	0.96 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	4 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	25957
+  Delta calculation        
+  All S-Parameters         :	0.0681609
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	2
+  Mesh adaptation pass     :	2
+  Simulation point         :	1.71 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	6 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	25957
+  Delta calculation        
+  All S-Parameters         :	0.49539
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	2
+  Mesh adaptation pass     :	2
+  Simulation point         :	1.795 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	6 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	25957
+  Delta calculation        
+  All S-Parameters         :	0.237311
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	2
+  Mesh adaptation pass     :	2
+  Simulation point         :	1.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	7 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	25957
+  Delta calculation        
+  All S-Parameters         :	0.380678
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	2
+  Mesh adaptation pass     :	3
+  Simulation point         :	0.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	5 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	33058
+  Delta calculation        
+  All S-Parameters         :	0.0130174
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	3
+  Mesh adaptation pass     :	3
+  Simulation point         :	0.92 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	5 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	33058
+  Delta calculation        
+  All S-Parameters         :	0.0205373
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	3
+  Mesh adaptation pass     :	3
+  Simulation point         :	0.96 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	5 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	33058
+  Delta calculation        
+  All S-Parameters         :	0.0292269
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	3
+  Mesh adaptation pass     :	3
+  Simulation point         :	1.71 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	8 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	33058
+  Delta calculation        
+  All S-Parameters         :	0.107574
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	3
+  Mesh adaptation pass     :	3
+  Simulation point         :	1.795 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	7 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	33058
+  Delta calculation        
+  All S-Parameters         :	0.0509229
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	3
+  Mesh adaptation pass     :	3
+  Simulation point         :	1.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	9 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	33058
+  Delta calculation        
+  All S-Parameters         :	0.0788848
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	3
+  Mesh adaptation pass     :	4
+  Simulation point         :	0.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	8 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	46149
+  Delta calculation        
+  All S-Parameters         :	0.000510557
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	4
+  Simulation point         :	0.92 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	7 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	46149
+  Delta calculation        
+  All S-Parameters         :	0.00490647
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	4
+  Simulation point         :	0.96 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	7 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	46149
+  Delta calculation        
+  All S-Parameters         :	0.00780194
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	4
+  Simulation point         :	1.71 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	11 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	46149
+  Delta calculation        
+  All S-Parameters         :	0.0199656
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	4
+  Simulation point         :	1.795 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	9 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	46149
+  Delta calculation        
+  All S-Parameters         :	0.00598216
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	4
+  Simulation point         :	1.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	11 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	46149
+  Delta calculation        
+  All S-Parameters         :	0.0198024
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	5
+  Simulation point         :	0.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	11 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	74503
+  Delta calculation        
+  All S-Parameters         :	0.000232585
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Total solver time        :	11 s
+
+  Desired accuracy limit reached, mesh adaptation stopped.
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	5
+  Simulation point         :	0.92 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	7 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	74503
+  Delta calculation        
+  All S-Parameters         :	0.00401072
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Total solver time        :	7 s
+
+  Desired accuracy limit reached, mesh adaptation stopped.
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	5
+  Simulation point         :	0.96 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	6 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	74503
+  Delta calculation        
+  All S-Parameters         :	0.00528687
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Total solver time        :	6 s
+
+  Desired accuracy limit reached, mesh adaptation stopped.
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	5
+  Simulation point         :	1.71 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	14 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	74503
+  Delta calculation        
+  All S-Parameters         :	0.0258962
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	5
+  Simulation point         :	1.795 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	13 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	74503
+  Delta calculation        
+  All S-Parameters         :	0.0117408
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	5
+  Simulation point         :	1.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	16 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	74503
+  Delta calculation        
+  All S-Parameters         :	0.0193286
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	4
+  Mesh adaptation pass     :	6
+  Simulation point         :	1.71 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	6 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	99143
+  Delta calculation        
+  All S-Parameters         :	0.015251
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	5
+  Mesh adaptation pass     :	6
+  Simulation point         :	1.795 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	6 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	99143
+  Delta calculation        
+  All S-Parameters         :	0.00668254
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	5
+  Mesh adaptation pass     :	6
+  Simulation point         :	1.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	6 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	99143
+  Delta calculation        
+  All S-Parameters         :	0.00829433
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	5
+  Mesh adaptation pass     :	7
+  Simulation point         :	1.71 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	9 s
+  Mesh refinement time     :	1 s
+  Number of mesh cells     :	128887
+  Delta calculation        
+  All S-Parameters         :	0.00624823
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	6
+  Mesh adaptation pass     :	7
+  Simulation point         :	1.795 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	9 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	128887
+  Delta calculation        
+  All S-Parameters         :	0.00147434
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Total solver time        :	10 s
+
+  Desired accuracy limit reached, mesh adaptation stopped.
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	6
+  Mesh adaptation pass     :	7
+  Simulation point         :	1.88 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	4 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	128887
+  Delta calculation        
+  All S-Parameters         :	0.00342869
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Total solver time        :	4 s
+
+  Desired accuracy limit reached, mesh adaptation stopped.
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  3D mesh modifications    :	6
+  Mesh adaptation pass     :	8
+  Simulation point         :	1.71 GHz
+----------------------------------------------------------------------
+  Solver time w/o ref.     :	11 s
+  Mesh refinement time     :	0 s
+  Number of mesh cells     :	140997
+  Delta calculation        
+  All S-Parameters         :	0.00418491
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Total solver time        :	12 s
+
+  Desired accuracy limit reached, mesh adaptation stopped.
+----------------------------------------------------------------------
+

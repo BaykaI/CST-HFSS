@@ -1,0 +1,9 @@
+fd2runs C24W_h10P_sk16_fd -> runs\FSH_c10_fd_sk16 (проект сборки C24W_h10P_sk16), 10.12.2026 01:13
+  история проекта до шагов fdcheck совпадает построчно с cubelib.build(params): 17 шагов
+  шаги fdcheck: fdcheck: delete farfield monitors, fdcheck: farfield monitors, fdcheck: frequency range, fdcheck: symmetry planes, fdcheck: tetrahedral mesh, fdcheck: mesh adaptation, fdcheck: FD solver
+  K_стU: B8 1.3116 (края 1.3116 / 1.3071), B3 1.3502 (края 1.2686 / 1.2901); по res.npz fdcheck B8 1.3116, B3 1.3502
+  сверка с res.npz: S1,1 0.0e+00, K_стU 0.0e+00, метрики полос с fdcheck 4.9e-05
+  КПД по балансу мощности (излучательный / полный, %): 880 МГц 95.8/94.0, 920 МГц 95.8/94.2, 960 МГц 95.5/93.8, 1710 МГц 88.0/86.8, 1795 МГц 89.1/87.4, 1880 МГц 86.9/85.5
+  ДН: выгрузка fdcheck (ff.npz), 6 частот, сетка 5° по θ и 10° по φ, ff.npz; КПД по ДН и по балансу мощности расходятся до 5.3e-04
+  s11.npz: 1201 точек 0.800-2.000 ГГц; metrics.json: K B8 1.3116, B3 1.3502, полосы K_стU ≤ 1,5 [0.83, 1.011] / [1.689, 1.895], Q 2.8 / 3.8, тетраэдров 154749
+  итог: ошибок нет

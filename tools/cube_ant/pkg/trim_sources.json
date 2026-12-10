@@ -1,0 +1,64 @@
+{
+ "_about": "Источники чисел пакета по тегу для trimdata.py: yield - json доли годных (суперпозиция одиночных отклонений, fdretune\\mc_fz.py), yield_nom - номинал, по которому он посчитан (metrics.json fd.src_fd), estat - таблица ёмкости перемычки от радиуса кольца при том же зазоре (электростатика, RJ мм, CJ пФ), proc - параметры порядка подрезки платы шляпы под подрезку (выемка, места и порядок, оценки по электростатике, диапазон измерения). Ключ --yield сборщика заменяет yield.",
+ "FZ_c18_fd": {
+  "yield": "C:\\WORK\\cube_ant\\fdretune\\mc_fz.json",
+  "yield_nom": "FZ_c18_fd",
+  "estat": "C:\\WORK\\cube_ant\\fdretune\\fz_tab_18.json",
+  "proc": {
+   "notch_l": 1.0,
+   "notch_d": 0.1,
+   "notch_d_max": 0.2,
+   "order": [
+    0,
+    90,
+    270,
+    45,
+    315,
+    135,
+    225,
+    180
+   ],
+   "c_notch_pct": 1.0,
+   "c_deep_pct": 0.7,
+   "c_cut_estat_pct": 1.6,
+   "c_cut_fd_pct": [
+    1.4,
+    1.5
+   ],
+   "meas_ghz": [
+    1.6,
+    2.0
+   ],
+   "source": "электростатика при меди 18 мкм и сдвиги резонансов расчёта с выемками (C:\\WORK\\cube_ant\\fdretune\\ФИНАЛ.md, разд. 4 и 4.1)"
+  }
+ },
+ "FS_c3_fd": {
+  "yield": "C:\\WORK\\cube_ant\\fdretune\\mc_fs.json",
+  "yield_nom": "FS_c3_fd",
+  "estat": "C:\\WORK\\cube_ant\\fdretune\\fs_tab_18.json",
+  "proc": {
+   "notch_l": 1.0,
+   "notch_d": 0.1,
+   "notch_d_max": 0.2,
+   "order": [
+    0,
+    90,
+    270,
+    45,
+    315,
+    135,
+    225,
+    180
+   ],
+   "c_notch_pct": 0.8,
+   "c_deep_pct": 0.9,
+   "c_cut_estat_pct": 1.6,
+   "c_cut_fd_pct": 1.4,
+   "meas_ghz": [
+    1.6,
+    2.0
+   ],
+   "source": "электростатика итога на покупных стойках при меди 18 мкм (C:\\WORK\\cube_ant\\fdretune\\fs_etch.json) и расчёты частотным решателем платы под подрезку до и после трёх выемок 1 x 0,2 (C:\\WORK\\cube_ant\\fdretune\\mc_fs.json, notch_fd)"
+  }
+ }
+}

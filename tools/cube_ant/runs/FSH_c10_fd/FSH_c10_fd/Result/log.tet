@@ -1,0 +1,182 @@
+[23:00:33] -------- TetMesher Log --------
+[23:00:33] Build Number: 20251022; ID: 2026.1 Release from 2025-10-22 (change 1489198); Date: 2025-10-22; ACIS version: 35.0.0, SPAresabs & SPAresnor: 1e-06, 1e-10; Problem class: High Frequency
+[23:00:34] Temporary directory: "C:\WORK\cube_ant\fdcheck\C24W_sfh_c10_fd\C24W_sfh_c10\Temp\1-temp.tet"
+[23:00:34] - Reading information
+[23:00:34] - Building single body
+[23:00:34] Choosing Advanced Parallel Boolean Loop...
+[23:00:34] Volume Attributes enabled
+[23:00:34] Volume Attributes enabled
+[23:00:34] Attaching Volume Attributes
+[23:00:34] Sorted out 13 special bodies.
+[23:00:34] Use Own Incremental Booleans.
+[23:00:34] Processing 24 entities in parallel.
+[23:00:34] Queue Size: 1
+[23:00:34] Combining solid feed:FeedPin and solid pin:Pin8 (Pair #1 out of 12)
+[23:00:34] Combining solid sh:fIs and solid sh:jr0 (Pair #2 out of 12)
+[23:00:34] Combining solid xb:floor_0 and solid xb:stop_0 (Pair #3 out of 12)
+[23:00:34] Combining solid slab:D10 and solid slab:D14 (Pair #4 out of 12)
+[23:00:34] Combining solid pin:Pin0 and solid sh:disk (Pair #5 out of 12)
+[23:00:34] Combining solid sh:hat and solid slab:D1 (Pair #6 out of 12)
+[23:00:34] Combining solid slab:D2 and solid slab:D6 (Pair #7 out of 12)
+[23:00:34] Combining solid pin:Pin4 and solid pin:Pin5 (Pair #8 out of 12)
+[23:00:34] Combining solid cu:gnd and solid slab:D0 (Pair #9 out of 12)
+[23:00:34] Combining solid xb:bump11_0 and solid xb:frame_0 (Pair #10 out of 12)
+[23:00:34] Combining solid board:Sub and solid xb:skirt_0 (Pair #11 out of 12)
+[23:00:34] Adding solid cube:Cube to solid xb:cap_0 (Pair #12 out of 12)
+[23:00:34] Processing 12 entities in parallel.
+[23:00:34] Queue Size: 1
+[23:00:34] Combining Compound Body and Compound Body (Pair #1 out of 6)
+[23:00:34] Combining Compound Body and Compound Body (Pair #2 out of 6)
+[23:00:34] Adding Compound Body to Compound Body (Pair #3 out of 6)
+[23:00:34] Adding Compound Body to Compound Body (Pair #4 out of 6)
+[23:00:34] Adding Compound Body to Compound Body (Pair #5 out of 6)
+[23:00:34] Adding Compound Body to Compound Body (Pair #6 out of 6)
+[23:00:34] Processing 6 entities.
+[23:00:34] Queue Size: 1
+[23:00:34] Adding Compound Body to Compound Body (Pair #1 out of 3)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Adding Compound Body to Compound Body (Pair #2 out of 3)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Adding Compound Body to Compound Body (Pair #3 out of 3)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Processing 3 entities.
+[23:00:34] Queue Size: 1
+[23:00:34] Adding Compound Body to Compound Body (Pair #1 out of 1)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Processing 2 entities.
+[23:00:34] Queue Size: 1
+[23:00:34] Adding Compound Body to Compound Body (Pair #1 out of 1)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Exiting Boolean Unite Module.
+[23:00:34] Use Own Incremental Booleans.
+[23:00:34] Processing 14 entities in parallel.
+[23:00:34] Queue Size: 1
+[23:00:34] Combining background material (extended) and discrete port 1 (Pair #1 out of 7)
+[23:00:34] Combining background material (extended) and background material (extended) (Pair #2 out of 7)
+[23:00:34] Combining background material (extended) and background material (extended) (Pair #3 out of 7)
+[23:00:34] Combining background material (extended) and background material (extended) (Pair #4 out of 7)
+[23:00:34] Adding background material (extended) to background material (extended) (Pair #5 out of 7)
+[23:00:34] Adding background material to background material (extended) (Pair #6 out of 7)
+[23:00:34] Combining Compound Body and background material (extended) (Pair #7 out of 7)
+[23:00:34] Processing 7 entities.
+[23:00:34] Queue Size: 1
+[23:00:34] Adding Compound Body to Compound Body (Pair #1 out of 3)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Adding Compound Body to Compound Body (Pair #2 out of 3)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Adding Compound Body to Compound Body (Pair #3 out of 3)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Processing 4 entities.
+[23:00:34] Queue Size: 1
+[23:00:34] Adding Compound Body to Compound Body (Pair #1 out of 2)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Adding Compound Body to Compound Body (Pair #2 out of 2)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Processing 2 entities.
+[23:00:34] Queue Size: 1
+[23:00:34] Adding Compound Body to Compound Body (Pair #1 out of 1)
+[23:00:34]  Try Boolean: non-reg unite without fuzzy
+[23:00:34] Exiting Boolean Unite Module.
+[23:00:34] - Storing model cells
+[23:00:34] [CADSurf] MeshGems Version: MeshGems-Core 2025 1.0.0
+[23:00:34] [CADSurf] Setting Triangle as default element type
+[23:00:34] [CADSurf] 	Calculating min. mesh size for CADSurf...
+[23:00:34] [CADSurf] 	Diagonal of model + background box: 790.126
+[23:00:34] [CADSurf] 	Min. mesh size by diagonal (1e-3 x diagonal): 0.790126
+[23:00:34] [CADSurf] 	Diagonal of model: 541.82
+[23:00:34] [CADSurf] 	Min. mesh size of model: 25.9138
+[23:00:34] [CADSurf] 	Max. cell defined by user (near to model): 33.7
+[23:00:34] [CADSurf] 	Min. cell defined by user: 0
+[23:00:34] [CADSurf] 	Min. cell used for calculation: 0.337
+[23:00:34] [CADSurf] 	Note: min. mesh size by diagonal is too large, consider using (0.01 x max. cell = 0.337)
+[23:00:34] [CADSurf] CADSurf "min_size" is set to min. cell: 0.337
+[23:00:34] [CADSurf] 	 Max user size    = 5.4357280382750453e+01
+[23:00:34] [CADSurf] 	 Surface mesh size modification factor  = 1.0000000000000000e+00
+[23:00:34] [CADSurf] 	 Global size near = 3.3700000000000003e+01
+[23:00:34] [CADSurf] 	 Global size far  = 5.4357280382750453e+01
+[23:00:34] [CADSurf] == CADSurf Parameters == 
+[23:00:34] [CADSurf] === Begin: PreCAD-related parameters ===
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "use_precad",  "yes")
+[23:00:34] [CADSurf] Bounding box diagonal = 7.9012619820852922e+02
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "remove_nano_edges",  "0")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "discard_input_topology",  "0")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "process_3d_topology",  "0")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "discard_input_2d_topology",  "0")
+[23:00:34] [CADSurf] Default periodic tolerance (1e-4*diag) = 7.9012619820852920e-02
+[23:00:34] [CADSurf] Minimum periodic tolerance = 1.0000000000000001e-05
+[23:00:34] [CADSurf] Setting it to max( 1.0000000000000001e-05, 7.9012619820852920e-02 )
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "periodic_tolerance",  "0.07901261982085292")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "remove_duplicate_cad_faces",  "0")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "remove_tiny_uv_edges",  "0")
+[23:00:34] [CADSurf] === End: PreCAD-related parameters ===
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "verbose",  "3")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "geometric_size_mode",  "local")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "physical_size_mode",  "local")
+[23:00:34] [CADSurf] 	 Upper size bound = 5.4357280382750453e+01
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "max_size",  "54.357280382750453")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "min_size",  "0.33700000000000002")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "max_number_of_points_per_patch",  "0")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "element_generation",  "local")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "gradation",  "1.5")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "volume_gradation",  "2")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "patch_independent",  "0")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "remove_tiny_edges",  "0")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "optimise_tiny_edges",  "0")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "tiny_edge_respect_geometry",  "1")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "CheckWellDefined",  "8")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "anisotropic",  "1")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "anisotropic_ratio",  "5")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "correct_surface_intersections",  "1")
+[23:00:34] [CADSurf] meshgems_cadsurf_set_param(css, "intersection_processing_max_cost",  "15")
+[23:00:34] [CADSurf] ==
+[23:00:34] [CADSurf] Geometric refinement uses "min_size" setting.
+[23:00:35] [CADSurf] Status: OK
+[23:00:35] [CADSurf] Number of intersecting edges: 0, total edge count: 1688
+[23:00:35] [CADSurf] Number of intersecting faces: 0
+[23:00:35] [CADSurf] - Mesh stats: N=3878, E=1688, T=9065, Q=0
+[23:00:35] [CADSurf] Testing watertightness
+[23:00:35] [CADSurf] - OK
+[23:00:35] Surface mesh intersection check
+[23:00:35] - surface mesh is free from self-intersections
+[23:00:35] - OK
+[23:00:35] Srf mesh has intersections = false
+[23:00:35] runCVMResilient Flag = false
+[23:00:35] enforceCVMResilient = false
+[23:00:35] runCVMResilient = false
+[23:00:35] Creating volume mesh from surface mesh
+[23:00:35] [SrfToVol] Running CVM
+[23:00:35] [SrfToVol] Surface to volume mesh: verifying input data
+[23:00:35] [SrfToVol] Not meshed regions = 1008 1009 1010 1011 1012 1013 1014 1015 1016 1017 1018 1019 1021 1024 1025 1026 1027 1028 1029 1030 1033 1035 1036 1037 1039 1040 1041 1042 1044 1054 1056 1057 1058 1060 
+
+[23:00:35] [SrfToVol] Generate volume mesh for 28 subdomains using 16 threads 
+ 
+[23:00:35] [SrfToVol] Assembling volume mesh
+[23:00:35] [SrfToVol] Volume mesh generated - Status = ok
+[23:00:35] [SrfToVol] - Volume mesh stats: Nb nodes = 4889, Nb edges = 1621, Nb surface elements = 8317, Nb tets = 19788
+[23:00:35] Creating mesh topology.
+[23:00:35] Using mesh topology.
+[23:00:35] Writing ACIS sat.tet file because UIDs may have changed.
+[23:00:35] Using generalized mesh output routines.
+[23:00:35] Writing Bc file
+[23:00:35] Running model geometry simplification... 
+[23:00:35] Model geometry simplification: 0.000402 s
+[23:00:35] Writing topot.tet...
+[23:00:35] Done (topot.tet)
+[23:00:35] Writing moegeom.tet ...
+[23:00:35] Done (moegeom.tet) 
+[23:00:35] Writing gex file for volume mesh
+[23:00:35] Creating volume mesh from surface mesh - done
+[23:00:35] Mesh curving:
+[23:00:35]     number of threads: 16
+[23:00:35] Curving elements
+[23:00:35]  Curve elements, order = 3
+
+[23:00:36] Running ConnectivityCheck ...
+[23:00:36] Connectivity Check: Mesh I/O took 0.021241 seconds.
+[23:00:36] Connectivity Check: Computation took 0.025097 seconds.
+[23:00:36] Running ConnectivityCheck ... done
+[23:00:36] 
+#### Feedback Report Begins ####
+#### Feedback Report Ends ####
+
+[23:00:36] Done

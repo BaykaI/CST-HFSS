@@ -1,0 +1,44 @@
+M48
+; Antenna B8+B3 on box face, board P2_HAT (MGTU.758755.594), FR4 0.764 mm, single-sided, drill
+; NON-PLATED holes only, finished diameters, units mm
+; origin = lower left corner of the board, view from the copper side (top)
+; #@! TF.GenerationSoftware,cube_ant,gen_pcb.py,1.0
+; #@! TF.CreationDate,2026-12-10T15:16:24+03:00
+; #@! TF.FileFunction,NonPlated,1,1,NPTH
+FMAT,2
+METRIC
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T1C1.000
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T2C1.500
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T3C1.700
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T4C2.200
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T5C3.200
+%
+G90
+G05
+T1
+X43.0000Y50.0000
+X57.0000Y50.0000
+T2
+X50.0000Y50.0000
+T3
+X50.0000Y67.5660
+X32.4340Y50.0000
+X67.5660Y50.0000
+X50.0000Y32.4340
+T4
+X25.1870Y74.8130
+X74.8130Y74.8130
+X25.1870Y25.1870
+X74.8130Y25.1870
+T5
+X4.0000Y96.0000
+X96.0000Y96.0000
+X4.0000Y4.0000
+X96.0000Y4.0000
+T0
+M30

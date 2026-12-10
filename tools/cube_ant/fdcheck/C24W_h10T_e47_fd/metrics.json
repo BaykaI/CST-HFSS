@@ -1,0 +1,796 @@
+{
+ "tag": "C24W_h10T_e47",
+ "out": "C24W_h10T_e47_fd",
+ "project": "C:\\WORK\\cube_ant\\fdcheck\\C24W_h10T_e47_fd\\C24W_h10T_e47.cst",
+ "sym": true,
+ "dS": 0.01,
+ "checks": 2,
+ "minp": 3,
+ "maxp": 10,
+ "adapt": [
+  0.88,
+  0.92,
+  0.96,
+  1.71,
+  1.795,
+  1.88
+ ],
+ "f1": 0.8,
+ "f2": 2.0,
+ "cpw": 6,
+ "cpb": 10,
+ "threads": 16,
+ "bc": "Default",
+ "de_pid": 19056,
+ "started": "2026-12-09 23:30:34",
+ "ff_freqs": [
+  0.88,
+  0.92,
+  0.96,
+  1.71,
+  1.795,
+  1.88
+ ],
+ "ff_dth": 5.0,
+ "ff_dph": 10.0,
+ "mesh0": "cells=19721 emin=0,017 emax=102,68 type=Tetrahedral",
+ "t_mesh0_min": 0.0707066257794698,
+ "solver": "ok=1 cells=148759",
+ "t_solve_min": 5.7773872534434,
+ "orig_unchanged": true,
+ "f_range": [
+  0.8,
+  2.0
+ ],
+ "n_points": 1201,
+ "run_ids": [
+  0
+ ],
+ "metrics": {
+  "B8": {
+   "kmax": 1.3401,
+   "f_kmax": 0.88,
+   "kedge": [
+    1.3401,
+    1.26
+   ],
+   "kc": 1.252,
+   "mins": [
+    [
+     0.939,
+     1.236
+    ]
+   ],
+   "band15": [
+    0.8425,
+    1.0073
+   ],
+   "w15": 164.8
+  },
+  "B3": {
+   "kmax": 1.5518,
+   "f_kmax": 1.791,
+   "kedge": [
+    1.1215,
+    1.2407
+   ],
+   "kc": 1.5499,
+   "mins": [
+    [
+     1.703,
+     1.106
+    ],
+    [
+     1.864,
+     1.006
+    ]
+   ],
+   "band15": null,
+   "w15": null
+  }
+ },
+ "log": {
+  "passes": [
+   {
+    "pass_": 1,
+    "f": 0.88,
+    "dof": 146204,
+    "cells": 21338,
+    "t_solve": 2.0,
+    "t_total": 3.0
+   },
+   {
+    "pass_": 1,
+    "f": 0.92,
+    "dof": 146204,
+    "cells": 21338,
+    "t_solve": 2.0,
+    "t_total": 3.0
+   },
+   {
+    "pass_": 1,
+    "f": 0.96,
+    "dof": 146204,
+    "cells": 21338,
+    "t_solve": 2.0,
+    "t_total": 3.0
+   },
+   {
+    "pass_": 1,
+    "f": 1.71,
+    "dof": 146204,
+    "cells": 21338,
+    "t_solve": 4.0,
+    "t_total": 4.0
+   },
+   {
+    "pass_": 1,
+    "f": 1.795,
+    "dof": 146204,
+    "cells": 21338,
+    "t_solve": 4.0,
+    "t_total": 4.0
+   },
+   {
+    "pass_": 1,
+    "f": 1.88,
+    "dof": 146204,
+    "cells": 21338,
+    "t_solve": 5.0,
+    "t_total": 6.0
+   },
+   {
+    "pass_": 2,
+    "f": 0.88,
+    "dof": 178962,
+    "cells": 26162,
+    "t_solve": 4.0,
+    "dS": 0.0383029,
+    "t_total": 4.0
+   },
+   {
+    "pass_": 2,
+    "f": 0.92,
+    "dof": 178962,
+    "cells": 26162,
+    "t_solve": 3.0,
+    "dS": 0.0567889,
+    "t_total": 4.0
+   },
+   {
+    "pass_": 2,
+    "f": 0.96,
+    "dof": 178962,
+    "cells": 26162,
+    "t_solve": 3.0,
+    "dS": 0.0917084,
+    "t_total": 4.0
+   },
+   {
+    "pass_": 2,
+    "f": 1.71,
+    "dof": 178962,
+    "cells": 26162,
+    "t_solve": 6.0,
+    "dS": 0.465687,
+    "t_total": 7.0
+   },
+   {
+    "pass_": 2,
+    "f": 1.795,
+    "dof": 178962,
+    "cells": 26162,
+    "t_solve": 4.0,
+    "dS": 0.214816,
+    "t_total": 5.0
+   },
+   {
+    "pass_": 2,
+    "f": 1.88,
+    "dof": 178962,
+    "cells": 26162,
+    "t_solve": 7.0,
+    "dS": 0.350207,
+    "t_total": 8.0
+   },
+   {
+    "pass_": 3,
+    "f": 0.88,
+    "dof": 226656,
+    "cells": 33191,
+    "t_solve": 5.0,
+    "dS": 0.0124863,
+    "t_total": 6.0
+   },
+   {
+    "pass_": 3,
+    "f": 0.92,
+    "dof": 226656,
+    "cells": 33191,
+    "t_solve": 5.0,
+    "dS": 0.0179427,
+    "t_total": 6.0
+   },
+   {
+    "pass_": 3,
+    "f": 0.96,
+    "dof": 226656,
+    "cells": 33191,
+    "t_solve": 5.0,
+    "dS": 0.0233457,
+    "t_total": 6.0
+   },
+   {
+    "pass_": 3,
+    "f": 1.71,
+    "dof": 226656,
+    "cells": 33191,
+    "t_solve": 7.0,
+    "dS": 0.103183,
+    "t_total": 8.0
+   },
+   {
+    "pass_": 3,
+    "f": 1.795,
+    "dof": 226656,
+    "cells": 33191,
+    "t_solve": 6.0,
+    "dS": 0.0442413,
+    "t_total": 8.0
+   },
+   {
+    "pass_": 3,
+    "f": 1.88,
+    "dof": 226656,
+    "cells": 33191,
+    "t_solve": 9.0,
+    "dS": 0.0705689,
+    "t_total": 10.0
+   },
+   {
+    "pass_": 4,
+    "f": 0.88,
+    "dof": 309488,
+    "cells": 45425,
+    "t_solve": 7.0,
+    "dS": 0.00224026,
+    "t_total": 8.0
+   },
+   {
+    "pass_": 4,
+    "f": 0.92,
+    "dof": 309488,
+    "cells": 45425,
+    "t_solve": 6.0,
+    "dS": 0.00413415,
+    "t_total": 7.0
+   },
+   {
+    "pass_": 4,
+    "f": 0.96,
+    "dof": 309488,
+    "cells": 45425,
+    "t_solve": 6.0,
+    "dS": 0.00744287,
+    "t_total": 7.0
+   },
+   {
+    "pass_": 4,
+    "f": 1.71,
+    "dof": 309488,
+    "cells": 45425,
+    "t_solve": 9.0,
+    "dS": 0.0163538,
+    "t_total": 10.0
+   },
+   {
+    "pass_": 4,
+    "f": 1.795,
+    "dof": 309488,
+    "cells": 45425,
+    "t_solve": 8.0,
+    "dS": 0.00764396,
+    "t_total": 10.0
+   },
+   {
+    "pass_": 4,
+    "f": 1.88,
+    "dof": 309488,
+    "cells": 45425,
+    "t_solve": 11.0,
+    "dS": 0.0168908,
+    "t_total": 12.0
+   },
+   {
+    "pass_": 5,
+    "f": 0.88,
+    "t_setup": 3.0,
+    "dof": 492050,
+    "cells": 73161,
+    "t_solve": 0.0,
+    "dS": 0.00148919,
+    "t_total": 5.0
+   },
+   {
+    "pass_": 5,
+    "f": 0.92,
+    "t_setup": 1.0,
+    "dof": 492050,
+    "cells": 73161,
+    "t_solve": 0.0,
+    "dS": 0.00114518,
+    "t_total": 1.0
+   },
+   {
+    "pass_": 5,
+    "f": 0.96,
+    "t_setup": 1.0,
+    "dof": 492050,
+    "cells": 73161,
+    "t_solve": 0.0,
+    "dS": 0.00205543,
+    "t_total": 1.0
+   },
+   {
+    "pass_": 5,
+    "f": 1.71,
+    "t_setup": 1.0,
+    "dof": 492050,
+    "cells": 73161,
+    "t_solve": 0.0,
+    "dS": 0.025213,
+    "t_total": 2.0
+   },
+   {
+    "pass_": 5,
+    "f": 1.795,
+    "t_setup": 3.0,
+    "dof": 492050,
+    "cells": 73161,
+    "t_solve": 0.0,
+    "dS": 0.00998414,
+    "t_total": 5.0
+   },
+   {
+    "pass_": 5,
+    "f": 1.88,
+    "t_setup": 1.0,
+    "dof": 492050,
+    "cells": 73161,
+    "t_solve": 0.0,
+    "dS": 0.017087,
+    "t_total": 2.0
+   },
+   {
+    "pass_": 6,
+    "f": 1.71,
+    "t_setup": 5.0,
+    "dof": 644270,
+    "cells": 96118,
+    "t_solve": 0.0,
+    "dS": 0.0142117,
+    "t_total": 7.0
+   },
+   {
+    "pass_": 6,
+    "f": 1.88,
+    "t_setup": 5.0,
+    "dof": 644270,
+    "cells": 96118,
+    "t_solve": 0.0,
+    "dS": 0.00736708,
+    "t_total": 7.0
+   },
+   {
+    "pass_": 7,
+    "f": 1.71,
+    "t_setup": 7.0,
+    "dof": 839554,
+    "cells": 125287,
+    "t_solve": 0.0,
+    "dS": 0.00586437,
+    "t_total": 10.0
+   },
+   {
+    "pass_": 7,
+    "f": 1.88,
+    "t_setup": 7.0,
+    "dof": 839554,
+    "cells": 125287,
+    "t_solve": 0.0,
+    "dS": 0.00184497,
+    "t_total": 10.0
+   },
+   {
+    "pass_": 8,
+    "f": 1.71,
+    "t_setup": 8.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "dS": 0.00379133,
+    "t_total": 12.0
+   }
+  ],
+  "sweep": [
+   {
+    "f": 0.88,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 4.0
+   },
+   {
+    "f": 0.92,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 4.0
+   },
+   {
+    "f": 0.96,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 4.0
+   },
+   {
+    "f": 1.795,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 4.0
+   },
+   {
+    "f": 1.88,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 4.0
+   },
+   {
+    "f": 2.0,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 0.8,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 1.957,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 1.354,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 0.825,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 1.131,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 1.53,
+    "t_setup": 3.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 1.248,
+    "t_setup": 4.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 1.466,
+    "t_setup": 4.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 1.58,
+    "t_setup": 4.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 1.503,
+    "t_setup": 4.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 5.0
+   },
+   {
+    "f": 1.03,
+    "t_setup": 4.0,
+    "dof": 996374,
+    "cells": 148759,
+    "t_solve": 0.0,
+    "t_total": 6.0
+   }
+  ],
+  "summary": {
+   "conv_lines": [
+    "All broadband sweep convergence criteria have been satisfied after"
+   ],
+   "sweep_samples": 18,
+   "solver_s": 331.0,
+   "peak_mem_gb": 7.056
+  },
+  "warnings": []
+ },
+ "tree": [
+  "1D Results\\Adaptive Meshing\\f=0.88\\Meshcells",
+  "1D Results\\Adaptive Meshing\\f=0.88\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=0.88\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=0.88\\Solvertime",
+  "1D Results\\Adaptive Meshing\\f=0.92\\Meshcells",
+  "1D Results\\Adaptive Meshing\\f=0.92\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=0.92\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=0.92\\Solvertime",
+  "1D Results\\Adaptive Meshing\\f=0.96\\Meshcells",
+  "1D Results\\Adaptive Meshing\\f=0.96\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=0.96\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=0.96\\Solvertime",
+  "1D Results\\Adaptive Meshing\\f=1.71\\Meshcells",
+  "1D Results\\Adaptive Meshing\\f=1.71\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=1.71\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=1.71\\Solvertime",
+  "1D Results\\Adaptive Meshing\\f=1.795\\Meshcells",
+  "1D Results\\Adaptive Meshing\\f=1.795\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=1.795\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=1.795\\Solvertime",
+  "1D Results\\Adaptive Meshing\\f=1.88\\Meshcells",
+  "1D Results\\Adaptive Meshing\\f=1.88\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=1.88\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=1.88\\Solvertime",
+  "1D Results\\Balance\\Balance [1]",
+  "1D Results\\Convergence\\Equation System Solver\\Number of Iterations\\[1]",
+  "1D Results\\Convergence\\Equation System Solver\\Relative Residual\\[1]",
+  "1D Results\\Convergence\\S-Parameters\\All S-Parameters",
+  "1D Results\\Discrete Ports\\Currents\\Port 1 [1]",
+  "1D Results\\Discrete Ports\\Voltages\\Port 1 [1]",
+  "1D Results\\Efficiencies\\Rad. Efficiency [1]",
+  "1D Results\\Efficiencies\\Tot. Efficiency [1]",
+  "1D Results\\Materials\\Al\\Surface Impedance\\Z' (FD - Interpolated)",
+  "1D Results\\Materials\\Al\\Surface Impedance\\Z' (Fit)",
+  "1D Results\\Materials\\Al\\Surface Impedance\\Z' (Theory)",
+  "1D Results\\Materials\\Al\\Surface Impedance\\Z'' (FD - Interpolated)",
+  "1D Results\\Materials\\Al\\Surface Impedance\\Z'' (Fit)",
+  "1D Results\\Materials\\Al\\Surface Impedance\\Z'' (Theory)",
+  "1D Results\\Materials\\Cu\\Surface Impedance\\Z' (FD - Interpolated)",
+  "1D Results\\Materials\\Cu\\Surface Impedance\\Z' (Fit)",
+  "1D Results\\Materials\\Cu\\Surface Impedance\\Z' (Theory)",
+  "1D Results\\Materials\\Cu\\Surface Impedance\\Z'' (FD - Interpolated)",
+  "1D Results\\Materials\\Cu\\Surface Impedance\\Z'' (Fit)",
+  "1D Results\\Materials\\Cu\\Surface Impedance\\Z'' (Theory)",
+  "1D Results\\Materials\\Diel1\\Dispersive\\Eps TangD (Fit)",
+  "1D Results\\Materials\\Diel1\\Dispersive\\Eps' (FD - Fit)",
+  "1D Results\\Materials\\Diel1\\Dispersive\\Eps' (Fit)",
+  "1D Results\\Materials\\Diel1\\Dispersive\\Eps'' (FD - Fit)",
+  "1D Results\\Materials\\Diel1\\Dispersive\\Eps'' (Fit)",
+  "1D Results\\Materials\\Diel2\\Dispersive\\Eps TangD (Fit)",
+  "1D Results\\Materials\\Diel2\\Dispersive\\Eps' (FD - Fit)",
+  "1D Results\\Materials\\Diel2\\Dispersive\\Eps' (Fit)",
+  "1D Results\\Materials\\Diel2\\Dispersive\\Eps'' (FD - Fit)",
+  "1D Results\\Materials\\Diel2\\Dispersive\\Eps'' (Fit)",
+  "1D Results\\Materials\\FR4\\Dispersive\\Eps TangD (Fit)",
+  "1D Results\\Materials\\FR4\\Dispersive\\Eps' (FD - Fit)",
+  "1D Results\\Materials\\FR4\\Dispersive\\Eps' (Fit)",
+  "1D Results\\Materials\\FR4\\Dispersive\\Eps'' (FD - Fit)",
+  "1D Results\\Materials\\FR4\\Dispersive\\Eps'' (Fit)",
+  "1D Results\\Materials\\PTFE\\Dispersive\\Eps TangD (Fit)",
+  "1D Results\\Materials\\PTFE\\Dispersive\\Eps' (Fit)",
+  "1D Results\\Materials\\PTFE\\Dispersive\\Eps'' (Fit)",
+  "1D Results\\Materials\\XD_1800_600\\Dispersive\\Eps TangD (Fit)",
+  "1D Results\\Materials\\XD_1800_600\\Dispersive\\Eps' (FD - Fit)",
+  "1D Results\\Materials\\XD_1800_600\\Dispersive\\Eps' (Fit)",
+  "1D Results\\Materials\\XD_1800_600\\Dispersive\\Eps'' (FD - Fit)",
+  "1D Results\\Materials\\XD_1800_600\\Dispersive\\Eps'' (Fit)",
+  "1D Results\\Materials\\XD_2600_1000\\Dispersive\\Eps TangD (Fit)",
+  "1D Results\\Materials\\XD_2600_1000\\Dispersive\\Eps' (FD - Fit)",
+  "1D Results\\Materials\\XD_2600_1000\\Dispersive\\Eps' (Fit)",
+  "1D Results\\Materials\\XD_2600_1000\\Dispersive\\Eps'' (FD - Fit)",
+  "1D Results\\Materials\\XD_2600_1000\\Dispersive\\Eps'' (Fit)",
+  "1D Results\\Materials\\XD_3500_5000\\Dispersive\\Eps TangD (Fit)",
+  "1D Results\\Materials\\XD_3500_5000\\Dispersive\\Eps' (FD - Fit)",
+  "1D Results\\Materials\\XD_3500_5000\\Dispersive\\Eps' (Fit)",
+  "1D Results\\Materials\\XD_3500_5000\\Dispersive\\Eps'' (FD - Fit)",
+  "1D Results\\Materials\\XD_3500_5000\\Dispersive\\Eps'' (Fit)",
+  "1D Results\\Power\\Excitation [1]\\Loss in Dielectrics",
+  "1D Results\\Power\\Excitation [1]\\Loss in Metals",
+  "1D Results\\Power\\Excitation [1]\\Loss per Material\\Metal loss in Al"
+ ],
+ "adapt_results": [
+  "1D Results\\Adaptive Meshing\\f=0.88\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=0.88\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=0.92\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=0.92\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=0.96\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=0.96\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=1.71\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=1.71\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=1.795\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=1.795\\S-Parameters\\S1,1",
+  "1D Results\\Adaptive Meshing\\f=1.88\\S-Parameters\\Delta\\All S-Parameters",
+  "1D Results\\Adaptive Meshing\\f=1.88\\S-Parameters\\S1,1"
+ ],
+ "ff": {
+  "0.880": {
+   "gz": -103.07613278818486,
+   "gn": -105.5772376695177,
+   "gmax": 3.1243790741532247,
+   "gmax_dir": [
+    60.0,
+    180.0
+   ],
+   "belt_mean": 1.0500068493734611,
+   "belt_min": -2.363933604108774,
+   "ripple": 1.5528709731693406,
+   "ripple_mean": 0.9435529122856596,
+   "updown": 2.5322941619134207,
+   "vpol": 0.9711897470042816,
+   "chk": 1.0353840617666727,
+   "rad": 0.95779770801679,
+   "tot": 0.937563074496137
+  },
+  "0.920": {
+   "gz": -102.75726491961912,
+   "gn": -105.23202922500258,
+   "gmax": 2.7562963871614743,
+   "gmax_dir": [
+    65.0,
+    180.0
+   ],
+   "belt_mean": 1.0772199286387854,
+   "belt_min": -2.659526736779507,
+   "ripple": 1.4194408290248544,
+   "ripple_mean": 0.8418868575891643,
+   "updown": 3.0662298911692525,
+   "vpol": 0.9600213551124156,
+   "chk": 1.0293007137275512,
+   "rad": 0.957545308993916,
+   "tot": 0.945554372488129
+  },
+  "0.960": {
+   "gz": -101.74226400877691,
+   "gn": -104.99073720019021,
+   "gmax": 2.510334926561091,
+   "gmax_dir": [
+    35.0,
+    230.0
+   ],
+   "belt_mean": 0.8492517853841262,
+   "belt_min": -2.566024581210702,
+   "ripple": 1.7699667910522794,
+   "ripple_mean": 0.44952253268168374,
+   "updown": 3.5782273422075006,
+   "vpol": 0.9528245628356267,
+   "chk": 1.012398617722555,
+   "rad": 0.954413916844719,
+   "tot": 0.941784080533006
+  },
+  "1.710": {
+   "gz": -87.35695520370768,
+   "gn": -95.51709202458616,
+   "gmax": 3.6895253909279804,
+   "gmax_dir": [
+    50.0,
+    110.0
+   ],
+   "belt_mean": 0.9777301224015522,
+   "belt_min": -2.4407070921048577,
+   "ripple": 0.9432223110439307,
+   "ripple_mean": 0.5206734953407297,
+   "updown": 6.26630387286804,
+   "vpol": 0.9902269092998429,
+   "chk": 1.008890743056101,
+   "rad": 0.875091164913235,
+   "tot": 0.872220798147649
+  },
+  "1.795": {
+   "gz": -86.65920362629912,
+   "gn": -94.32316793997876,
+   "gmax": 3.593017157923555,
+   "gmax_dir": [
+    55.0,
+    250.0
+   ],
+   "belt_mean": 1.3074602595324847,
+   "belt_min": -2.6419830140438147,
+   "ripple": 1.6498785906615656,
+   "ripple_mean": 0.8787990443678761,
+   "updown": 6.016274193694252,
+   "vpol": 0.9905069877653266,
+   "chk": 1.0039435557360408,
+   "rad": 0.890654312521682,
+   "tot": 0.849237968509165
+  },
+  "1.880": {
+   "gz": -86.4242697314812,
+   "gn": -93.90596307265605,
+   "gmax": 3.2838280920490375,
+   "gmax_dir": [
+    60.0,
+    250.0
+   ],
+   "belt_mean": 1.594759519847158,
+   "belt_min": -1.9148999943478093,
+   "ripple": 1.7527166324496029,
+   "ripple_mean": 1.2505867523054637,
+   "updown": 5.392728316636843,
+   "vpol": 0.9860769448270716,
+   "chk": 1.0071067198446308,
+   "rad": 0.86970160906889,
+   "tot": 0.859662464826273
+  }
+ },
+ "eff": {
+  "0.880": [
+   0.95779770801679,
+   0.937563074496137
+  ],
+  "0.920": [
+   0.957545308993916,
+   0.945554372488129
+  ],
+  "0.960": [
+   0.954413916844719,
+   0.941784080533006
+  ],
+  "1.710": [
+   0.875091164913235,
+   0.872220798147649
+  ],
+  "1.795": [
+   0.890654312521682,
+   0.849237968509165
+  ],
+  "1.880": [
+   0.86970160906889,
+   0.859662464826273
+  ]
+ },
+ "t_ff_min": 0.4854161739349365
+}
